@@ -297,7 +297,7 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `schema:addressCountry` | `ha:hasAddressCountry` | **CHANGE** | G | Preserve country nodes; resolve literal countries to entities; M12. |
 | `schema:addressLocality` | `ha:hasAddressLocality` | **MAP** | G | — |
 | `schema:addressRegion` | `ha:hasAddressRegion` | **MAP** | G | — |
-| `schema:alternateName` | `ha:hasAlternateName` | **MAP** | D | Preserve language tags; target range now agrees; M07. |
+| `schema:alternateName` | `ha:hasAlternateName` | **MAP** | D | Preserve language-tagged alternate names on intellectual entities and newspapers (M07). |
 | `schema:artMedium` | `ha:hasArtMedium` | **MAP** | D | Preserve language tags; target range now agrees; M07. |
 | `schema:artform` | `ha:hasArtform` | **MAP** | D | Preserve language tags; target range now agrees; M07. |
 | `schema:birthDate` | `ha:hasBirthDate` | **CHANGE** | G | Validate and retype the EDTF literal while preserving its lexical form (M06). |
@@ -322,7 +322,7 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `schema:deathDate` | `ha:hasDeathDate` | **CHANGE** | G | Validate and retype the EDTF literal while preserving its lexical form (M06). |
 | `schema:deathPlace` | `ha:hasDeathPlace` | **CHANGE** | G | Source literal must become a resolved place entity; M12. |
 | `schema:depth` | `ha:hasDepth` | **MAP** | D | — |
-| `schema:description` | `ha:hasDescription` | **MAP** | D | — |
+| `schema:description` | `ha:hasDescription` | **MAP** | D | Preserve language-tagged descriptions on the original subjects, including physical carriers, files, representations and collections (M07). |
 | `schema:duration` | `ha:hasDuration` | **MAP** | D, O | — |
 | `schema:email` | `ha:hasEmail` | **MAP** | G | — |
 | `schema:endDate` | `ha:hasEndDate` | **MAP** | D | Preserve `xsd:dateTime` on newspapers (M06). |
@@ -346,7 +346,7 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `schema:materialExtent` | `ha:hasMaterialExtent` | **MAP** | D | — |
 | `schema:mentions` | `ha:mentions` | **MAP** | D | — |
 | `schema:model` | `ha:hasModel` | **MAP** | E | Preserve `xsd:string` values on hardware and software agents (M13). |
-| `schema:name` | `ha:hasName` | **CHANGE** | D, E, G | Preserve language-tagged names. Tag plain-string country names with `nl` (M07). |
+| `schema:name` | `ha:hasName` | **CHANGE** | D, E, G | Preserve language-tagged names, including on physical carriers and PREMIS hardware and software agents. Tag plain-string country names with `nl` (M07). |
 | `schema:position` | `ha:hasPosition` | **MAP** | D | Preserve `xsd:integer`. The collection domain covers the mapped series (M10). |
 | `schema:postOfficeBoxNumber` | `ha:hasPostOfficeBoxNumber` | **MAP** | G | — |
 | `schema:postalCode` | `ha:hasPostalCode` | **MAP** | G | — |
@@ -382,7 +382,7 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `bf:supplement` | `ha:hasSupplement` | **MAP** | D | — |
 | `bf:supplementTo` | `ha:isSupplementTo` | **MAP** | D | — |
 | `dct:available` | `ha:hasAvailabilityDate` | **CHANGE** | D | Convert `xsd:dateTime` to `edtf:EDTF` where time and offset can be preserved (M06). |
-| `dct:description` | `ha:hasDescription` | **MAP** | G | — |
+| `dct:description` | `ha:hasDescription` | **MAP** | G | Preserve language-tagged descriptions on organizations, which are covered through `ha:Thing`. Align the draft organization shape's path (M07). |
 | `dct:format` | `ha:hasFormat` on files only | **CHANGE** | D, O | Preserve file-format links. On intellectual entities, retain the source string in provenance and review any class derivation under M03. |
 | `dct:license` | `ha:hasReuseCondition` | **MAP** | R | Preserve license IRIs on intellectual entities and digital representations (M17). |
 | `dct:rights` | `ha:hasRightsStatement` (statement IRIs) | **MAP** | D, R | Preserve both values when present. See M14/M17. |
@@ -468,7 +468,7 @@ The following model changes resolve migration findings. The REVIEW and UNMAPPED 
 
 | Resolved finding | Effect on the plan |
 | --- | --- |
-| `ha:hasIdentifier` covers Mediahaven fragments and records. The model distinguishes string identifiers from local identifier nodes and primary selections. | Keep identifier strings, including both Mediahaven contexts, and reuse existing local identifier nodes and primary selections (M01). |
+| `ha:hasIdentifier` covers physical carriers, PREMIS hardware and software agents, and Mediahaven fragments and records. The model distinguishes string identifiers from local identifier nodes and primary selections. | Keep identifier strings on their original subjects and reuse existing local identifier nodes and primary selections (M01). |
 | `ha:hasCastMember` ranges over `ha:CastMemberEntry`. | Apply the work → cast entry → performer transformation in M02. |
 | `ha:hasCreator`, `ha:hasContributor`, `ha:hasPublisher` and `ha:hasProducer` accept `ha:Agent` or `ha:Role`. The publisher domain includes `ha:Newspaper`. | Preserve contextual roles and use `ha:Agent` for existing agents whose specific type is unknown. Keep newspaper-series publishers on the series (M02). |
 | `ha:Post` inherits the `ha:Role` restriction requiring an `rdf:value` that is a `ha:Agent`. `ha:isHeldBy` links a post to a `ha:Person` and entails that `rdf:value`. | Preserve at least one person as the holder of each post. Keep role types optional and align draft SHACL with the holder requirement (M02). |
@@ -478,6 +478,7 @@ The following model changes resolve migration findings. The REVIEW and UNMAPPED 
 | `ha:hasRegionY` now references `ebucore:regionDelimY`. | Apply the same nonnegative-pixel conversion as for X (M05). |
 | `ha:hasMeasurementValue` is a one-way subproperty of `rdf:value`. | No reverse measurement inference is declared; retain context-specific conversions (M05). |
 | Creation, publication, availability, birth and death dates range over `edtf:EDTF`. Creation dates cover files and Mediahaven fragments, and publication dates cover digital representations. | Keep dates on their original subjects and preserve precision and uncertainty during datatype normalization (M06). |
+| `ha:hasName` and `ha:hasDescription` cover `premis:Object`, `ha:Thing`, `ha:PhysicalCarrier`, `premis:HardwareAgent` and `premis:SoftwareAgent`. `ha:hasAlternateName` covers `premis:Object` and `ha:Thing`. | Preserve names on physical carriers and PREMIS hardware and software agents, and descriptions on physical carriers (M07). |
 | The nine text properties in M07 range over `rdf:langString`. `ha:hasAbstract` uses `ha:hasDescription` as its superproperty, and `ha:hasCoverage` accepts language-tagged text and resources. | Preserve language tags on descriptive text and temporal coverage, and keep spatial coverage IRIs. Tag plain-string country names with `nl`. The draft synopsis datatype still needs alignment (M07/M12). |
 | The PREMIS extract uses `dct:description` for the `premis:note` superproperty and `dct:date` for the start and end date superproperties. | Keep the PREMIS predicates and their literals. Queries that relied on the former superproperty links need the current predicates (M06/M07). |
 | `ha:hasLanguage` covers intellectual entities, digital representations, captioning and subtitling. | Convert codes to `xsd:language` on the mapped subjects. The draft shapes still expect `xsd:string` (M07/M08). |
@@ -499,7 +500,7 @@ The following model changes resolve migration findings. The REVIEW and UNMAPPED 
 
 ### M01 — Separate literal identifiers, local identifier nodes and primary identifiers
 
-The domain of `ha:hasIdentifier` includes `premis:Object`, `ha:Thing`, `ha:Collection`, `ha:MediahavenFragment` and `ha:MediahavenRecord`. `ha:hasLocalIdentifier` covers `premis:Object` and `ha:Thing`, including collections through their superclass. `ha:hasPrimaryLocalIdentifier` has domain `premis:Object`.
+The domain of `ha:hasIdentifier` includes `premis:Object`, `ha:Thing`, `ha:PhysicalCarrier`, `premis:HardwareAgent`, `premis:SoftwareAgent`, `ha:MediahavenFragment` and `ha:MediahavenRecord`. Both `ha:hasIdentifier` and `ha:hasLocalIdentifier` cover collections through `ha:Thing`. The domain of `ha:hasLocalIdentifier` is the union of `premis:Object` and `ha:Thing`. `ha:hasPrimaryLocalIdentifier` has domain `premis:Object`.
 
 - Map string-valued `schema:identifier` and `org:identifier` to `ha:hasIdentifier`. Preserve the exact strings, including leading zeroes. Keep Mediahaven fragment and record identifiers on their respective resources. Both draft Mediahaven shapes already check `ha:hasIdentifier` as `xsd:string`. Map serial numbers to `ha:hasSerialNumber`, which shares that range.
 - Map `premis:identifier` links from intellectual entities to existing `haObj:LocalIdentifier` nodes to `ha:hasLocalIdentifier`. Retype the nodes to `ha:LocalIdentifier` and keep their identities and `rdf:value` strings. Retain `premis:identifier` links outside this local-identifier context.
@@ -624,9 +625,13 @@ Keep rights dates under `premis:startDate` and `premis:endDate`. The PREMIS extr
 
 ### M07 — Preserve multilingual text, language codes and URI node kinds
 
-Most source `schema:name` values, organization `skos:prefLabel` / `skos:altLabel`, and descriptive fields are `rdf:langString`. The target ranges for `ha:hasName`, `ha:hasAlternateName`, `ha:hasAbstract`, `ha:hasGenre`, `ha:hasKeywords`, `ha:hasTemporal`, `ha:hasArtform`, `ha:hasArtMedium` and `ha:hasCreditText` are now `rdf:langString`, matching `ha:hasDescription`. Preserve all language tags during direct predicate mappings. The former direct-range conflicts are resolved; the remaining exceptions are described below.
+Most source `schema:name` values, organization `skos:prefLabel` / `skos:altLabel`, and descriptive fields are `rdf:langString`. The target ranges for `ha:hasName`, `ha:hasAlternateName`, `ha:hasAbstract`, `ha:hasGenre`, `ha:hasKeywords`, `ha:hasTemporal`, `ha:hasArtform`, `ha:hasArtMedium` and `ha:hasCreditText` are `rdf:langString`, matching `ha:hasDescription`. Preserve all language tags during direct predicate mappings.
 
-For organization labels, map `skos:prefLabel` to `ha:hasName` and `skos:altLabel` to `ha:hasAlternateName` in that context, preserving every language-tagged value. This follows their naming function and compatible target ranges; the target does not assert a global equivalence with the SKOS predicates. Keep SKOS labels on concepts, especially `ha:RoleType`, rather than renaming all occurrences globally.
+Map names, alternate names and descriptions on subjects covered by `premis:Object` or `ha:Thing`. The `premis:Object` branch covers intellectual entities, files and representations. The `ha:Thing` branch covers series, seasons, episodes, places, archive components, collections and organizations. The domains of `ha:hasName` and `ha:hasDescription` also explicitly include `ha:PhysicalCarrier`, `premis:HardwareAgent` and `premis:SoftwareAgent`. This covers the required names on those classes and the optional descriptions on physical carriers. Map `schema:description` and organization `dct:description` to `ha:hasDescription` on the original subject.
+
+The comment above `ha:DescriptionNameShape` still refers to the former `xsd:string` RDFS range. The shared name check, `ha:EventNameShape`, and the person and brand name checks already use `rdf:langString`.
+
+For organization labels, map `skos:prefLabel` to `ha:hasName` and `skos:altLabel` to `ha:hasAlternateName`, preserving every language-tagged value. Keep SKOS labels on concepts, especially `ha:RoleType`. The draft `ha:OrganizationShape` still uses the SKOS paths, requires a `skos:prefLabel`, and checks descriptions on the undeclared path `ha:description`. Align these checks with the mapped predicates and preserve the source values.
 
 Preserve the lexical form of each plain-string country name and add the default language tag `nl` when mapping it to `ha:hasName`. Preserve any existing language tag. Align `ha:CountryShape` with `rdf:langString` before validating the converted names. Review other untagged names separately.
 
@@ -839,7 +844,7 @@ A rule that cannot establish its preconditions must produce an exception record 
 
 ### 5. Validate coverage, semantics and application behavior
 
-Write migration-specific acceptance checks from the agreed mapping decisions and source requirements. Align the draft target SHACL checks before using them for acceptance. Check the identifier paths (M01), role types and direct agents (M02), file-only format mappings (M03), decimal offsets (M04), variable recording speed (M05), date datatypes (M06), country-name and language-code datatypes (M07), subtitle and caption paths (M08), membership and publication-issue typing (M10), production-method and frequency concept types (M11), creation-place path (M12), Mediahaven provenance and fixity creator resources (M13), metadata scope class (M17), and the allowed event outcome IRIs.
+Write migration-specific acceptance checks from the agreed mapping decisions and source requirements. Align the draft target SHACL checks before using them for acceptance. Check the identifier paths (M01), role types and direct agents (M02), file-only format mappings (M03), decimal offsets (M04), variable recording speed (M05), date datatypes (M06), name and description subject types, organization text paths, country-name and language-code datatypes (M07), subtitle and caption paths (M08), membership and publication-issue typing (M10), production-method and frequency concept types (M11), creation-place path (M12), Mediahaven provenance and fixity creator resources (M13), metadata scope class (M17), and the allowed event outcome IRIs.
 
 | Check | Acceptance criterion |
 | --- | --- |
