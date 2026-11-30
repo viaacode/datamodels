@@ -719,7 +719,7 @@ ha:fail a owl:NamedIndividual, skos:Concept, premis:OutcomeStatus ;
     skos:definition "The event did not succeed in producing the intended result."@en ;
     rdfs:label "fail"@en ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/eventOutcome/fai> ;
-    skos:prefLabel "fail" ;
+    skos:prefLabel "fail"@en ;
      .
 
 ha:hasAddressCountry a rdf:Property ;
@@ -1390,7 +1390,7 @@ ha:hasPageNumber a rdf:Property ;
     skos:definition "Specifies the position of a newspaper page within its newspaper issue."@en, "Geeft de positie van een krantenpagina binnen haar kranteneditie aan."@nl, "Indique la position d’une page de journal dans son numéro."@fr ;
     rdfs:domain ha:NewspaperIssuePage ;
     rdfs:isDefinedBy ha: ;
-    rdfs:range rdfs:Literal ;
+    rdfs:range xsd:integer ;
     rdfs:subPropertyOf ha:hasPosition ;
      .
 
@@ -1890,13 +1890,13 @@ ha:none a owl:NamedIndividual, skos:Concept ;
 ha:success a owl:NamedIndividual, skos:Concept, premis:OutcomeStatus ;
     rdfs:label "success"@en ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/eventOutcome/suc> ;
-    skos:prefLabel "success" ;
+    skos:prefLabel "success"@en ;
      .
 
 ha:warning a owl:NamedIndividual, skos:Concept, premis:OutcomeStatus ;
     rdfs:label "warning"@en ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/eventOutcome/war> ;
-    ha:hasAuthoritativeLabel "warning" ;
+    ha:hasAuthoritativeLabel "warning"@en ;
      .
 
 # ! should we expand the scope to all objects?
