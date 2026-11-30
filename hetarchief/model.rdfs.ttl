@@ -1,3 +1,5 @@
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix schema: <http://schema.org/> .
 PREFIX bibframe: <http://id.loc.gov/ontologies/bibframe/>
 PREFIX dc: <http://purl.org/dc/elements/1.1/>
 PREFIX dct: <http://purl.org/dc/terms/>
@@ -938,11 +940,11 @@ ha:hasCharacterName a rdf:Property ;
 
 ha:hasClassification a rdf:Property, owl:ObjectProperty ;
     rdfs:label "has classification"@en, "heeft classificatie"@nl, "a pour classification"@fr ;
-    skos:definition "Classifies an organization using a concept from a controlled classification scheme."@en, "Classificeert een organisatie met een begrip uit een gecontroleerd classificatieschema."@nl, "Classe une organisation au moyen d’un concept issu d’un schéma de classification contrôlé."@fr ;
-    rdfs:domain ha:Organization ;
+    skos:definition "Classifies an intellectual entity or organization using a concept from a controlled classification scheme."@en, "Classificeert een organisatie met een begrip uit een gecontroleerd classificatieschema."@nl, "Classe une organisation au moyen d’un concept issu d’un schéma de classification contrôlé."@fr ;
+    rdfs:domain [ owl:unionOf ( ha:Organization premis:IntellectualEntity ) ] ;
     rdfs:isDefinedBy ha: ;
     rdfs:range skos:Concept ;
-    rdfs:seeAlso org:classification ;
+    rdfs:seeAlso org:classification, schema:additionalType, dct:type;
      .
 
 ha:hasCollectionSize a rdf:Property ;
