@@ -1,6 +1,6 @@
 # Migration legacy ontologies to the new hetarchief model
 
-Prepared from the workspace sources on 24 November 2026. Updated on 27 November 2026 with the migration decisions and on 30 November 2026 with the object classification changes (M18).
+Prepared from the workspace sources on 24 November 2026. Updated on 27 November 2026 with the migration decisions and on 30 November 2026 with the representation predicate renames (M16) and object classification changes (M03 and M18).
 
 Most used terms have a clear destination in the consolidated `ha:` namespace, while PREMIS, PROV and ODRL terms largely retain their external IRIs. A complete migration cannot be implemented as a namespace replacement: several properties change their value structure or meaning, and some target declarations conflict with the source shapes. The tables below distinguish direct mappings, required transformations and unresolved decisions.
 
@@ -239,20 +239,20 @@ Apply mappings by subject type and graph context. In particular, the same contri
 
 | Source term | Target term / action | Status | Used in | Notes |
 | --- | --- | --- | --- | --- |
-| `haObj:hasAccessCopy` | `ha:hasAccessCopy` | **MAP** | O | — |
+| `haObj:hasAccessCopy` | `ha:hasAccessRepresentation` | **MAP** | O | M16. |
 | `haObj:hasCarrierCopy` | `ha:hasCarrierRepresentation` | **MAP** | D, O | — |
 | `haObj:hasFragmentRepresentation` | `ha:hasFragmentRepresentation` | **MAP** | O | Links the intellectual entity to its `ha:MediaFragment`; M04. |
-| `haObj:hasIIIFCopy` | `ha:hasIIIFCopy` | **MAP** | O | — |
-| `haObj:hasMasterCopy` | `ha:hasMasterCopy` | **MAP** | O | — |
-| `haObj:hasMezzanineCopy` | `ha:hasMezzanineCopy` | **MAP** | O | — |
-| `haObj:hasTranscriptionCopy` | `ha:hasTranscriptionCopy` | **MAP** | O | — |
-| `haObj:isAccessCopyOf` | `ha:isAccessCopyOf` | **MAP** | O | Preserve representation-to-intellectual-entity direction; current target domain/range agree; M16. |
+| `haObj:hasIIIFCopy` | `ha:hasIIIFRepresentation` | **MAP** | O | M16. |
+| `haObj:hasMasterCopy` | `ha:hasMasterRepresentation` | **MAP** | O | M16. |
+| `haObj:hasMezzanineCopy` | `ha:hasMezzanineRepresentation` | **MAP** | O | M16. |
+| `haObj:hasTranscriptionCopy` | `ha:hasTranscriptionRepresentation` | **MAP** | O | M16. |
+| `haObj:isAccessCopyOf` | `ha:isAccessRepresentationOf` | **MAP** | O | Preserve representation-to-intellectual-entity direction (M16). |
 | `haObj:isCarrierCopyOf` | `ha:isCarrierRepresentationOf` | **MAP** | O | — |
 | `haObj:isFragmentRepresentationOf` | `ha:isFragmentRepresentationOf` | **MAP** | O | Links the `ha:MediaFragment` to the intellectual entity it represents; M04. |
-| `haObj:isIIIFCopyOf` | `ha:isIIIFCopyOf` | **MAP** | O | — |
-| `haObj:isMasterCopyOf` | `ha:isMasterCopyOf` | **MAP** | O | — |
-| `haObj:isMezzanineCopyOf` | `ha:isMezzanineCopyOf` | **MAP** | O | — |
-| `haObj:isTranscriptionCopyOf` | `ha:isTranscriptionCopyOf` | **MAP** | O | — |
+| `haObj:isIIIFCopyOf` | `ha:isIIIFRepresentationOf` | **MAP** | O | M16. |
+| `haObj:isMasterCopyOf` | `ha:isMasterRepresentationOf` | **MAP** | O | M16. |
+| `haObj:isMezzanineCopyOf` | `ha:isMezzanineRepresentationOf` | **MAP** | O | M16. |
+| `haObj:isTranscriptionCopyOf` | `ha:isTranscriptionRepresentationOf` | **MAP** | O | M16. |
 | `haObj:preservationProblem` | `ha:hasPreservationProblem` | **MAP** | D | — |
 | `haObj:primaryIdentifier` | `ha:hasPrimaryLocalIdentifier` | **MAP** | O | Primary identifier node stays distinct from generic identifier links; M01. |
 | `mh:record` | `ha:hasRecord` | **MAP** | O | — |
@@ -383,7 +383,7 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `bf:supplementTo` | `ha:isSupplementTo` | **MAP** | D | — |
 | `dct:available` | `ha:hasAvailabilityDate` | **CHANGE** | D | Convert `xsd:dateTime` to `edtf:EDTF` where time and offset can be preserved (M06). |
 | `dct:description` | `ha:hasDescription` | **MAP** | G | Preserve language-tagged descriptions on organizations, which are covered through `ha:Thing`. Align the draft organization shape's path (M07). |
-| `dct:format` | `ha:hasFormat` on files only | **CHANGE** | D, O | Preserve file-format links. On intellectual entities, retain the source string in provenance and review any class derivation under M03. |
+| `dct:format` | `ha:hasFormat` on files only | **CHANGE** | D, O | Preserve file-format links. On intellectual entities, retain the source string in provenance and use it as evidence for typing and classification under M03. |
 | `dct:license` | `ha:hasReuseCondition` | **MAP** | R | Preserve license IRIs on intellectual entities and digital representations (M17). |
 | `dct:rights` | `ha:hasRightsStatement` (statement IRIs) | **MAP** | D, R | Preserve both values when present. See M14/M17. |
 | `foaf:homepage` | `ha:hasHomepage` | **CHANGE** | G | Source IRI becomes an xsd:anyURI literal if following the declared range; M07. |
@@ -493,7 +493,7 @@ The following model changes resolve migration findings. The REVIEW and UNMAPPED 
 | `ha:hasBirthPlace` ranges over `ha:Place`, and `ha:hasCreationPlace` covers collections and intellectual entities. | Preserve the creation-place links on newspapers. Birth and death place strings still need resolution (M12). |
 | `ha:hasModel` has a domain covering hardware and software, and `ha:hasCreator` includes `premis:Fixity`. | Preserve model strings on both agent types. Convert each fixity creator string to a direct link to a `prov:Agent` (M13). |
 | `ha:fromMediahavenFragment` links a preservation object to a Mediahaven fragment. `ha:hasDerivationSource` and `ha:isDerivationSourceOf` are inverses between preservation objects. | Rewrite Mediahaven-specific PROV links and preserve the direction of PREMIS derivations. Align the three draft Mediahaven provenance checks (M13). |
-| The inverse access-copy domain/range agree with source direction. | Preserve representation → intellectual entity edges (M16). |
+| The access, IIIF, master, mezzanine and transcription predicate pairs now use representation names. | Rename the predicates using the crosswalk and preserve both link directions (M16). |
 | The draft constraint shape checks the operator and right operand against the left operand. | Preserve valid constraint combinations while rewriting operand IRIs and retaining the datatypes of timestamps and offsets (M17). |
 | `ha:PublicDomainStatus` is equivalent to `copyrightStatus:pub` and is a subclass of `premis:RightsStatus`. | Convert both legacy public-domain patterns to status instances typed `ha:PublicDomainStatus` (M17). |
 | `ha:fail`, `ha:success` and `ha:warning` have type `premis:OutcomeStatus` and appear in the draft SHACL allowed list. | Map the event outcome IRIs directly. |
@@ -560,17 +560,17 @@ The draft `ha:PostShape` still requires `ha:hasRole` pointing to `ha:Role` and h
 
 On `premis:File` subjects, source `dct:format` points to a `dct:FileFormat` resource. Map the predicate to `ha:hasFormat`, preserve the object IRI and retype the format resource to `ha:FileFormat`.
 
-Skip the `ha:hasFormat` mapping for every `premis:IntellectualEntity`, including instances of its subclasses. Remove the required `ha:hasFormat` constraint from the draft intellectual-entity shape. The nine source `dct:format` strings (`description/description.shacl.ttl:464`) can inform class derivation where the evidence supports it.
+Skip the `ha:hasFormat` mapping for every `premis:IntellectualEntity`, including instances of its subclasses. Remove the required `ha:hasFormat` constraint from the draft intellectual-entity shape. The nine source `dct:format` strings (`description/description.shacl.ttl:464`) can inform typing and `ha:hasClassification` where the evidence supports it. The proposed concept IDs below refer to the [object-type scheme in M18](#proposed-object-type-concepts).
 
 | Source string | Candidate target treatment | Confidence / limitation |
 | --- | --- | --- |
-| `audio` | Classify as `ha:Recording` | Preserve the audio distinction as a classification concept. |
-| `video` | Classify as `ha:Recording` | Preserve the video distinction as a classification concept. |
-| `film` | Classify as `ha:Recording` | Preserve the film distinction as a classification concept. |
-| `image` | Classify using M18 | Distinguish captured images, qualifying publications and other works. |
+| `audio` | Type as `ha:Recording` and classify as `audio` | Use for recorded sound. |
+| `video` | Type as `ha:Recording` and classify as `video` | Use for moving images originating from a video carrier or created digitally. |
+| `film` | Type as `ha:Recording` and classify as `film-content` | Use for moving images originating from a photographic film carrier. |
+| `image` | Type using M18 and classify as `still-image` | Apply the concept where the entity represents a still image. |
 | `paper` | Classify the work by its content using M18 | Use independent evidence to identify a text or publication on paper. |
-| `newspaper` | Classify individual issues as `ha:WrittenWork` | Use `ha:Newspaper` for the series. Preserve the issue distinction as a classification concept. |
-| `newspaperpage` | Classify logical pages as `ha:WrittenWork` | Preserve the page distinction as a classification concept and check parent-issue links. |
+| `newspaper` | Type individual issues as `ha:WrittenWork` and classify as `newspaper-issue` | Use `ha:Newspaper` for the series. |
+| `newspaperpage` | Type logical pages as `ha:WrittenWork` and classify as `newspaper-issue-page` | Check parent-issue links. |
 | `videofragment` | Classify the intellectual content and model its fragment representation separately | Do not map |
 | `audiofragment` | Classify the intellectual content and model its fragment representation separately | Do not map |
 
@@ -728,9 +728,11 @@ Keep language-tagged text under `dct:rights` in D and map rights-statement IRIs 
 
 `haOrg:requestForm` describes a string containing the URL of a request form. `ha:hasContentRequestFormTemplate` describes a URI template whose placeholders are replaced with content-specific values. Preserve existing templates verbatim. Plain URLs are accepted as constant templates.
 
-### M16 — Preserve inverse access-copy direction
+### M16 — Rename digital representation predicates and preserve their directions
 
-Map `haObj:isAccessCopyOf` directly to `ha:isAccessCopyOf`: digital representation → intellectual entity. The current workspace target declares domain `ha:DigitalRepresentation`, range `premis:IntellectualEntity`, and inverse `ha:hasAccessCopy` (`hetarchief/model.rdfs.ttl:2128`), which agree with this direction. Preserve the source edge; check its inverse against the corresponding intellectual-entity-to-representation link.
+Apply the [property crosswalk](#legacy-object-and-mediahaven-properties) to the access, IIIF, master, mezzanine and transcription predicates. Each `ha:has…Representation` predicate links a `premis:IntellectualEntity` to a `ha:DigitalRepresentation` and is a subproperty of `ha:isRepresentedBy`. Each `ha:is…RepresentationOf` predicate links the representation back to the intellectual entity and is a subproperty of `ha:represents`. In particular, map `haObj:isAccessCopyOf` to `ha:isAccessRepresentationOf` in the source direction and check its inverse against `ha:hasAccessRepresentation`.
+
+The draft `ha:ObjectIntellectualEntityShape` and `ha:ObjectDigitalRepresentationShape` still use the five `ha:has…Copy` and five `ha:is…CopyOf` paths, respectively. Update those paths and their labels and messages for acceptance, retaining the value classes and inverse-path cardinalities. The draft review comment about reversed access-copy domain and range describes an earlier RDFS declaration.
 
 ### M17 — Migrate rights values as well as predicates
 
@@ -760,15 +762,27 @@ Map `dct:license` to `ha:hasReuseCondition` on both intellectual entities and di
 
 `ha:WrittenWork` covers text or a publication prepared by someone and recorded on a medium. `ha:Recording` covers recorded sound, images or both. Both are direct subclasses of `premis:IntellectualEntity`. Classify physical embodiments independently as `ha:FilmCarrierRepresentation` for analog film, `ha:AudiovisualAndPhotoCarrierRepresentation` for non-film media holding analog or digital audio, video or photos, or `ha:WrittenWorkCarrierRepresentation` for bound or unbound flat material bearing text or images. Use `premis:IntellectualEntity` and `ha:CarrierRepresentation` directly when no subclass applies.
 
-| Former class | Migration treatment |
-| --- | --- |
-| `ha:Audio`, `ha:Video`, `ha:Film`, `ha:SilentFilm`, `ha:SoundFilm`, `ha:DVD`, `ha:DVDChapter` | Use `ha:Recording` for the recorded content. Classify its carrier representation by medium. |
-| `ha:Image` | Use `ha:Recording` for captured images, `ha:WrittenWork` for qualifying publications and `premis:IntellectualEntity` otherwise. |
-| `ha:PublicationIssue`, `ha:NewspaperIssue`, `ha:NewspaperIssuePage` | Use `ha:WrittenWork` for issues and logical pages. Retain `ha:Newspaper` for the series. |
-| `ha:MaterialArtwork`, `ha:TwoDimensionalArtwork`, `ha:ThreeDimensionalArtwork` | Classify the work by its content and the physical embodiment by its medium. |
-| `ha:AudiovisualCarrierRepresentation` | Use `ha:AudiovisualAndPhotoCarrierRepresentation` for non-film media. Check the actual medium if the former type was applied more broadly. |
+### Proposed object-type concepts
 
-Record each distinction lost in reclassification, such as silent film, DVD chapter or audiovisual carrier, with `ha:hasClassification` on the migrated entity or carrier representation. The property also covers organizations. Reuse a `skos:Concept` that captures the full source meaning or add a concept to the appropriate scheme. Preserve the original wording and language tags as SKOS labels.
+M03 covers the concepts derived from `dct:format`. Apply the additional concepts below with `ha:hasClassification`.
+
+Use `skos:inScheme` to link the proposed concepts in M03 and M18 to the object-type scheme. Form each concept IRI by appending `/` and its ID to the scheme IRI. [Object-type scheme](https://data.hetarchief.be/id/object-type)
+
+| Proposed concept ID | Classification subject |
+| --- | --- |
+| `silent-film`, `sound-film` | The `ha:Recording` for a film originally produced without or with synchronized sound, respectively. |
+| `dvd-content`, `dvd-chapter` | The `ha:Recording` for the complete recorded content of a DVD or for one chapter, respectively. |
+| `publication-issue` | The `ha:WrittenWork` for an individual issue of a serial publication. |
+| `material-artwork`, `two-dimensional-artwork`, `three-dimensional-artwork` | The `premis:IntellectualEntity` for the physical artwork, with the subject typed by its content. |
+| `audiovisual-carrier-representation` | The `ha:CarrierRepresentation` for archived audio or video, with the subject typed by its medium. |
+
+For the `image` case in M03, use `ha:Recording` for captured images, `ha:WrittenWork` for qualifying publications and `premis:IntellectualEntity` otherwise.
+
+- Copy the labels and definitions for each distinction to `skos:prefLabel` and `skos:definition`, preserving English, Dutch and French. Reuse an existing concept where it covers the full meaning. The distinction-specific text is in `hetarchief/model.rdfs.ttl` at `9760eda^`.
+- Preserve broader types with `skos:broader`. Link `silent-film` and `sound-film` to `film-content`, `newspaper-issue` to `publication-issue`, and `two-dimensional-artwork` and `three-dimensional-artwork` to `material-artwork`.
+- On the physical DVD, use `premis:medium` with the existing `https://data.hetarchief.be/id/carrier-type/dvd` concept. [Carrier types](terms/carriers.skos.ttl)
+
+### Related property migrations
 
 - Use `ha:hasClassification` on the carrier representation for legacy art-form values. For artistic-medium values that describe the carrier material, use `ha:hasMaterial` on the physical carrier. Preserve artistic-medium detail or language-tagged wording through classification on the carrier representation wherever the material mapping loses it.
 - Move ownership of the physical embodiment to `ha:hasOwner` on its carrier representation. Use `ha:hasRightsHolder` for rights in the work. Use the carrier representation as the collection member when membership concerns the physical embodiment. Preserve the inverse direction in `ha:isPartOf` and the M10 collection fallback for unclassified parents.
@@ -824,7 +838,7 @@ The draft event shape already accepts `ha:fail`, `ha:success` and `ha:warning`. 
 | `https://data.hetarchief.be/id/edition-type/` with local names `morning-edition`, `afternoon-edition`, `evening-edition`, `weekend-edition` | Keep all four concept IRIs under `ha:hasEdition`. | MAP (M10/M11). |
 | `https://data.hetarchief.be/id/production-method/` with local names `handwritten`, `typed`, `printed` | Keep all three IRIs under `ha:hasProductionMethod` and load their `ha:ProductionMethod` types from the target vocabulary. | MAP (M11). |
 | `https://data.hetarchief.be/id/color-type/` with local names `BandW`, `Color`, `Colorized`, `Composite`, `Tinted`, `Toned`, `UnknownColorType` | Keep all seven IRIs under `ha:hasFilmColorType`. | KEEP. |
-| The nine `dct:format` strings | Preserve the strings in provenance and use them as evidence for class derivation under M03. | REVIEW for class derivation only. |
+| The nine `dct:format` strings | Preserve the strings in provenance and use them as evidence for typing and object-type classification under M03. | REVIEW for typing and classification. |
 
 ### Supporting vocabularies in `hetarchief/terms/`
 
@@ -880,7 +894,7 @@ Write migration-specific acceptance checks from the agreed mapping decisions and
 | Value preservation | All multilingual texts, date precision, identifier lexical forms, checksum values, measurement units and status notes survive or have an explicit loss/exception decision. |
 | Context rules | Validate work and role chains with and without `ha:hasRoleType`. Each post has at least one explicit `rdf:value` pointing to a `ha:Person` identified as its holder. Check publisher links on newspaper series. Each fixity creator string yields a direct `ha:hasCreator` link to a `prov:Agent`. Confirm the M02 `ha:Agent` fallback and verify that model strings and generic generated resources retain their original scope. |
 | File formats | File-format links retain their concept IRIs. Migration emits zero `ha:hasFormat` triples for intellectual entities. Their source format strings remain in provenance. |
-| Relations | Structural membership, generic membership and inclusion retain their distinct predicates. Check issue–page and DVD–chapter pairs, and check that unclassified generic membership parents are explicitly typed `ha:Collection` and their links are preserved. Test episodes as parents and members, and physical carriers and carrier representations as members in both directions. Check membership and derivation inverses for unsupported type inferences. Each Mediahaven derivation retains its source fragment, with the fragment-to-record link preserved separately. Check inverse-copy and sequence directions and keep newspaper predecessors at series level. |
+| Relations | Structural membership, generic membership and inclusion retain their distinct predicates. Check issue–page and DVD–chapter pairs, and check that unclassified generic membership parents are explicitly typed `ha:Collection` and their links are preserved. Test episodes as parents and members, and physical carriers and carrier representations as members in both directions. Check membership and derivation inverses for unsupported type inferences. Each Mediahaven derivation retains its source fragment, with the fragment-to-record link preserved separately. Check both directions of the renamed representation predicate pairs (M16) and preserve sequence direction and newspaper predecessors at series level. |
 | Media | Source-file links connect `ha:MediaFile` and `ha:MediaFragment` in the original direction. Media files have a qualifying MIME type. Fragments preserve intellectual-entity and annotation links, and converted offsets use `xsd:decimal` seconds with source precision. |
 | Rights | Policy targets, actions, permissions/prohibitions, constraints and motivations retain their behavior. Validate each constraint's left operand, operator and right operand together. Every legacy public-domain status maps to a `ha:PublicDomainStatus` instance. Record any missing basis as a validation exception. |
 | Counts | Reconcile changes using per-rule counts. Track newly created measurement nodes, any materialized PREMIS identifier links, and merged annotation-subject triples. |
@@ -897,4 +911,4 @@ Keep a mapping-version identifier, baseline counts, conversion/exception totals 
 
 All five source shape files, the target RDFS model and its three supplied external extracts were parsed as Turtle. The crosswalk contains one entry for each of the **90 classes and 211 properties** found through active shape statements. The controlled-value crosswalk and M03 account for all **64 distinct values** from active source `sh:in` lists. Direct MAP/CHANGE/KEEP destinations were checked for declaration in the inspected target definitions, with the explicitly retained foundational RDF/SKOS terms allowed.
 
-The 27 November review checked the mapping decisions against the target RDFS, draft SHACL and vocabularies at that time. M18 records the 30 November classification changes and the corresponding draft SHACL conflicts. The marked REVIEW and UNMAPPED cases identify exceptions to automatic migration. Production profiling and validation belong to the execution phase.
+The 27 November review checked the mapping decisions against the target RDFS, draft SHACL and vocabularies at that time. M03 and M18 record the 30 November classification changes. M16 records the representation predicate renames. M16 and M18 identify the corresponding draft SHACL conflicts. The marked REVIEW and UNMAPPED cases identify exceptions to automatic migration. Production profiling and validation belong to the execution phase.

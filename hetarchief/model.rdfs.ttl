@@ -1847,14 +1847,14 @@ ha:hasAbstract a rdf:Property ;
     rdfs:subPropertyOf ha:hasDescription ;
      .
 
-ha:hasAccessCopy a rdf:Property ; # ! Change to hasAccessRepresentation?
+ha:hasAccessRepresentation a rdf:Property ; # ! Change to hasAccessRepresentation?
     rdfs:domain premis:IntellectualEntity ;
     rdfs:range ha:DigitalRepresentation ;
     rdfs:label "has access representation"@en, "heeft toegangsrepresentatie"@nl, "a pour représentation d’accès"@fr ;
     skos:definition "Relates an intellectual entity to a digital representation prepared for consultation by users."@en, "Verbindt een intellectuele entiteit met een digitale representatie die voor raadpleging door gebruikers is voorbereid."@nl, "Relie une entité intellectuelle à une représentation numérique préparée pour la consultation par les utilisateurs."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:isRepresentedBy ;
-    owl:inverseOf ha:isAccessCopyOf ;
+    owl:inverseOf ha:isAccessRepresentationOf ;
      .
 
 ha:hasAccountManager a rdf:Property ;
@@ -1916,14 +1916,14 @@ ha:hasHigherPriorityThan a rdf:Property ;
      .
 
 # ! Do we want to keep this or do we simplify it by e.g., linking to the manifest root? 
-ha:hasIIIFCopy a rdf:Property ; # ! change to ha:hasIIIFRepresentation?
+ha:hasIIIFRepresentation a rdf:Property ; # ! change to ha:hasIIIFRepresentation?
     rdfs:domain premis:IntellectualEntity ;
     rdfs:range ha:DigitalRepresentation ;
     rdfs:label "has IIIF representation"@en, "heeft IIIF-representatie"@nl, "a pour représentation IIIF"@fr ;
     skos:definition "Relates an intellectual entity to a digital representation made available through the International Image Interoperability Framework (IIIF)."@en, "Verbindt een intellectuele entiteit met een digitale representatie die via het International Image Interoperability Framework (IIIF) beschikbaar is."@nl, "Relie une entité intellectuelle à une représentation numérique accessible au moyen de l’International Image Interoperability Framework (IIIF)."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:isRepresentedBy ;
-    owl:inverseOf ha:isIIIFCopyOf ;
+    owl:inverseOf ha:isIIIFRepresentationOf ;
      .
 
 # ! If we need a generic hasImage, resolve the semantics of hasTumbnailUrl, hasLogo, etc.
@@ -1945,24 +1945,24 @@ ha:hasLowerPriorityThan a rdf:Property ;
     owl:inverseOf ha:hasHigherPriorityThan ;
      .
 
-ha:hasMasterCopy a rdf:Property ;
+ha:hasMasterRepresentation a rdf:Property ;
     rdfs:domain premis:IntellectualEntity ;
-    rdfs:range ha:DigitalRepresentation ; # ! change to ha:hasMasterRepresentation?
+    rdfs:range ha:DigitalRepresentation ;
     rdfs:label "has preservation master representation"@en, "heeft preservatiemasterrepresentatie"@nl, "a pour représentation maître de conservation"@fr ;
     skos:definition "Relates an intellectual entity to the digital master representation retained for long-term preservation."@en, "Verbindt een intellectuele entiteit met de digitale masterrepresentatie die voor duurzame bewaring wordt behouden."@nl, "Relie une entité intellectuelle à la représentation numérique maître conservée pour la préservation à long terme."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:isRepresentedBy ;
-    owl:inverseOf ha:isMasterCopyOf ;
+    owl:inverseOf ha:isMasterRepresentationOf ;
      .
 
-ha:hasMezzanineCopy a rdf:Property ; #! ha:hasMezzanineRepresentation?
+ha:hasMezzanineRepresentation a rdf:Property ;
     rdfs:domain premis:IntellectualEntity ;
     rdfs:range ha:DigitalRepresentation ;
     rdfs:label "has mezzanine representation"@en, "heeft mezzaninerepresentatie"@nl, "a pour représentation intermédiaire"@fr ;
     skos:definition "Relates an intellectual entity to a digital representation used as an intermediate source for producing delivery or access versions."@en, "Verbindt een intellectuele entiteit met een digitale representatie die als tussenbron dient om distributie- of toegangsversies te maken."@nl, "Relie une entité intellectuelle à une représentation numérique servant de source intermédiaire pour produire des versions de diffusion ou d’accès."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:isRepresentedBy ;
-    owl:inverseOf ha:isMezzanineCopyOf ;
+    owl:inverseOf ha:isMezzanineRepresentationOf ;
      .
 
 ha:hasNumberOfPages a rdf:Property ;
@@ -2022,14 +2022,14 @@ ha:hasTemporal a rdf:Property ;
     rdfs:subPropertyOf ha:hasCoverage ;
      .
 
-ha:hasTranscriptionCopy a rdf:Property ; # ! ha:hasTranscriptionRepresentation ?
+ha:hasTranscriptionRepresentation a rdf:Property ;
     rdfs:domain premis:IntellectualEntity ;
     rdfs:range ha:DigitalRepresentation ;
     rdfs:label "has transcription representation"@en, "heeft transcriptierepresentatie"@nl, "a pour représentation de transcription"@fr ;
     skos:definition "Relates an intellectual entity to a digital representation containing a transcription of its spoken content."@en, "Verbindt een intellectuele entiteit met een digitale representatie die een transcriptie van haar gesproken inhoud bevat."@nl, "Relie une entité intellectuelle à une représentation numérique contenant une transcription de son contenu parlé."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:isRepresentedBy ;
-    owl:inverseOf ha:isTranscriptionCopyOf ;
+    owl:inverseOf ha:isTranscriptionRepresentationOf ;
      .
 
 ha:holds a rdf:Property, owl:ObjectProperty ;
@@ -2042,14 +2042,14 @@ ha:holds a rdf:Property, owl:ObjectProperty ;
     owl:inverseOf ha:isHeldBy ;
      .
 
-ha:isAccessCopyOf a rdf:Property ; # ha:isAccessRepresentationOf ?
+ha:isAccessRepresentationOf a rdf:Property ;
     rdfs:domain ha:DigitalRepresentation ;
     rdfs:range premis:IntellectualEntity ;
     rdfs:label "is access representation of"@en, "is toegangsrepresentatie van"@nl, "est une représentation d’accès de"@fr ;
     skos:definition "Relates a digital representation prepared for user consultation to the intellectual entity it represents."@en, "Verbindt een digitale representatie voor raadpleging door gebruikers met de intellectuele entiteit die ze representeert."@nl, "Relie une représentation numérique destinée à la consultation à l’entité intellectuelle qu’elle représente."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:represents ;
-    owl:inverseOf ha:hasAccessCopy ;
+    owl:inverseOf ha:hasAccessRepresentation ;
      .
 
 ha:isAccountManagerOf a rdf:Property ;
@@ -2092,24 +2092,24 @@ ha:isHeldBy a rdf:Property, owl:ObjectProperty ;
     rdfs:subPropertyOf rdf:value ;
      .
 
-ha:isIIIFCopyOf a rdf:Property ; # ! was ha:isIIIFRepresentationOf ?
+ha:isIIIFRepresentationOf a rdf:Property ;
     rdfs:domain ha:DigitalRepresentation ;
     rdfs:range premis:IntellectualEntity ;
     rdfs:label "is IIIF representation of"@en, "is IIIF-representatie van"@nl, "est une représentation IIIF de"@fr ;
     skos:definition "Relates a digital representation made available through IIIF to the intellectual entity it represents."@en, "Verbindt een digitale representatie die via IIIF beschikbaar is met de intellectuele entiteit die ze representeert."@nl, "Relie une représentation numérique accessible au moyen d’IIIF à l’entité intellectuelle qu’elle représente."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:represents ;
-    owl:inverseOf ha:hasIIIFCopy ;
+    owl:inverseOf ha:hasIIIFRepresentation ;
      .
 
-ha:isMasterCopyOf a rdf:Property ; # ! ha:isMasterRepresentationOf ?
+ha:isMasterRepresentationOf a rdf:Property ;
     rdfs:domain ha:DigitalRepresentation ;
     rdfs:range premis:IntellectualEntity ;
     rdfs:label "is preservation master representation of"@en, "is preservatiemasterrepresentatie van"@nl, "est une représentation maître de conservation de"@fr ;
     skos:definition "Relates a digital preservation master representation to the intellectual entity it represents."@en, "Verbindt een digitale preservatiemasterrepresentatie met de intellectuele entiteit die ze representeert."@nl, "Relie une représentation numérique maître de conservation à l’entité intellectuelle qu’elle représente."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:represents ;
-    owl:inverseOf ha:hasMasterCopy ;
+    owl:inverseOf ha:hasMasterRepresentation ;
      .
 
 ha:isMediaFragmentOf a rdf:Property ;
@@ -2121,14 +2121,14 @@ ha:isMediaFragmentOf a rdf:Property ;
     rdfs:seeAlso ebucore:isMediaFragmentOf, ma:isFragmentOf ;
      .
 
-ha:isMezzanineCopyOf a rdf:Property ; #! ha:isMezzanineRepresentationOf
+ha:isMezzanineRepresentationOf a rdf:Property ;
     rdfs:domain ha:DigitalRepresentation ;
     rdfs:range premis:IntellectualEntity ;
     rdfs:label "is mezzanine representation of"@en, "is mezzaninerepresentatie van"@nl, "est une représentation intermédiaire de"@fr ;
     skos:definition "Relates an intermediate digital representation used to produce delivery versions to the intellectual entity it represents."@en, "Verbindt een digitale tussenrepresentatie voor het maken van distributieversies met de intellectuele entiteit die ze representeert."@nl, "Relie une représentation numérique intermédiaire utilisée pour produire des versions de diffusion à l’entité intellectuelle qu’elle représente."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:represents ;
-    owl:inverseOf ha:hasMezzanineCopy ;
+    owl:inverseOf ha:hasMezzanineRepresentation ;
      .
 
 ha:isPartOf a rdf:Property ;
@@ -2181,14 +2181,14 @@ ha:isSupplementTo a rdf:Property, owl:ObjectProperty ;
     owl:inverseOf ha:hasSupplement ;
      .
 
-ha:isTranscriptionCopyOf a rdf:Property ; #! ha:isTranscriptionRepresentationOf ?
+ha:isTranscriptionRepresentationOf a rdf:Property ;
     rdfs:domain ha:DigitalRepresentation ;
     rdfs:range premis:IntellectualEntity ;
     rdfs:label "is transcription representation of"@en, "is transcriptierepresentatie van"@nl, "est une représentation de transcription de"@fr ;
     skos:definition "Relates a digital transcription representation to the intellectual entity whose spoken content it transcribes."@en, "Verbindt een digitale transcriptierepresentatie met de intellectuele entiteit waarvan ze de gesproken inhoud transcribeert."@nl, "Relie une représentation numérique de transcription à l’entité intellectuelle dont elle transcrit le contenu parlé."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:represents ;
-    owl:inverseOf ha:hasTranscriptionCopy ;
+    owl:inverseOf ha:hasTranscriptionRepresentation ;
      .
 
 ha:isTransitiveSubOrganizationOf a rdf:Property, owl:ObjectProperty, owl:TransitiveProperty ;
