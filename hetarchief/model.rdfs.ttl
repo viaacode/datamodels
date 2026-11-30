@@ -1,5 +1,3 @@
-@prefix dct: <http://purl.org/dc/terms/> .
-@prefix schema: <http://schema.org/> .
 PREFIX bibframe: <http://id.loc.gov/ontologies/bibframe/>
 PREFIX dc: <http://purl.org/dc/elements/1.1/>
 PREFIX dct: <http://purl.org/dc/terms/>
@@ -77,13 +75,6 @@ ha:ArchiveComponent a rdfs:Class ;
     rdfs:subClassOf ha:Collection ;
      .
 
-ha:Audio a rdfs:Class ;
-    rdfs:label "audio"@en, "audio"@nl, "audio"@fr ;
-    skos:definition "An intellectual entity consisting of recorded sound, originating from a physical carrier or created digitally."@en, "Een intellectuele entiteit bestaande uit opgenomen geluid, afkomstig van een fysieke drager of digitaal gecreëerd."@nl, "Une entité intellectuelle constituée de sons enregistrés, provenant d’un support physique ou créée sous forme numérique."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:subClassOf premis:IntellectualEntity ;
-     .
-
 ha:SoundReel a rdfs:Class ; # ! Used to be AudioReel
     rdfs:label "sound reel"@en, "geluidsspoel"@nl, "bobine sonore"@fr ;
     skos:definition "A physical reel carrying the sound component of an archived film."@en, "Een fysieke spoel die de geluidscomponent van een gearchiveerde film bevat."@nl, "Une bobine physique contenant la composante sonore d’un film archivé."@fr ;
@@ -98,9 +89,9 @@ ha:AudiovisualCarrier a rdfs:Class ;
     rdfs:subClassOf ha:PhysicalCarrier ;
      .
 
-ha:AudiovisualCarrierRepresentation a rdfs:Class ;
-    rdfs:label "audiovisual carrier representation"@en, "audiovisuele dragerrepresentatie"@nl, "représentation sur support audiovisuel"@fr ;
-    skos:definition "A representation of an archived audio or video intellectual entity embodied on an audiovisual carrier."@en, "Een representatie van een gearchiveerde audio- of video-entiteit op een audiovisuele drager."@nl, "Une représentation d’une entité intellectuelle audio ou vidéo archivée, matérialisée sur un support audiovisuel."@fr ;
+ha:AudiovisualAndPhotoCarrierRepresentation a rdfs:Class ;
+    rdfs:label "audiovisual and photo carrier representation"@en, "dragerrepresentatie van audiovisueel en fotografisch materiaal"@nl, "représentation audiovisuelle et photographique sur support physique"@fr ;
+    skos:definition "The contents of a physical medium other than film that holds analog or digital audio, video or photographs."@en, "De inhoud van een fysieke drager, anders dan film, met analoge of digitale audio, video of foto’s."@nl, "Le contenu d’un support physique autre que la pellicule contenant du son, de la vidéo ou des photographies sous forme analogique ou numérique."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subClassOf ha:CarrierRepresentation ;
      .
@@ -221,20 +212,6 @@ ha:Series a rdfs:Class ; #! was CreativeWorkSeries
     rdfs:subClassOf ha:Collection ;
      .
 
-ha:DVD a rdfs:Class ;
-    rdfs:label "DVD content"@en, "dvd-inhoud"@nl, "contenu de DVD"@fr ;
-    skos:definition "An intellectual entity representing the complete content of a DVD, distinct from its physical disc and digital representations."@en, "Een intellectuele entiteit die de volledige inhoud van een dvd voorstelt, onderscheiden van de fysieke schijf en de digitale representaties."@nl, "Une entité intellectuelle représentant l’intégralité du contenu d’un DVD, distincte du disque physique et de ses représentations numériques."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:subClassOf premis:IntellectualEntity ;
-     .
-
-ha:DVDChapter a rdfs:Class ;
-    rdfs:label "DVD chapter"@en, "dvd-hoofdstuk"@nl, "chapitre de DVD"@fr ;
-    skos:definition "An intellectual entity representing one chapter within the content of a DVD."@en, "Een intellectuele entiteit die één hoofdstuk binnen de inhoud van een dvd voorstelt."@nl, "Une entité intellectuelle représentant un chapitre du contenu d’un DVD."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:subClassOf premis:IntellectualEntity ;
-     .
-
 ha:DefinedRegion a rdfs:Class ;
     rdfs:label "defined region"@en, "afgebakend gebied"@nl, "région délimitée"@fr ;
     skos:definition "A geographic area defined by boundaries or an administrative designation."@en, "Een geografisch gebied dat door grenzen of een bestuurlijke aanduiding wordt afgebakend."@nl, "Une zone géographique définie par des limites ou une désignation administrative."@fr ;
@@ -285,16 +262,9 @@ ha:FileFormat a rdfs:Class ;
     rdfs:seeAlso dct:FileFormat ;
      .
 
-ha:Film a rdfs:Class ;
-    rdfs:label "film content"@en, "filminhoud"@nl, "contenu de film"@fr ;
-    skos:definition "An intellectual entity representing moving-image content originating from a photographic film carrier."@en, "Een intellectuele entiteit die bewegend beeld afkomstig van een fotografische filmdrager voorstelt."@nl, "Une entité intellectuelle représentant des images animées provenant d’un support de film photographique."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:subClassOf premis:IntellectualEntity ;
-     .
-
 ha:FilmCarrierRepresentation a rdfs:Class ;
     rdfs:label "film carrier representation"@en, "filmdragerrepresentatie"@nl, "représentation sur support film"@fr ;
-    skos:definition "A representation of an archived film embodied on a physical photographic film carrier."@en, "Een representatie van een gearchiveerde film op een fysieke fotografische filmdrager."@nl, "Une représentation d’un film archivé, matérialisée sur un support physique de film photographique."@fr ;
+    skos:definition "The contents of an analog film carrier."@en, "De inhoud van een analoge filmdrager."@nl, "Le contenu d’un support de film analogique."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subClassOf ha:CarrierRepresentation ;
      .
@@ -326,14 +296,6 @@ ha:GeoCoordinates a rdfs:Class ;
     rdfs:seeAlso schema:GeoCoordinates ;
      .
 
-ha:Image a rdfs:Class ;
-    rdfs:label "image"@en, "afbeelding"@nl, "image"@fr ;
-    skos:definition "An intellectual entity consisting of a still image, originating from a physical carrier or created digitally."@en, "Een intellectuele entiteit bestaande uit een stilstaand beeld, afkomstig van een fysieke drager of digitaal gecreëerd."@nl, "Une entité intellectuelle constituée d’une image fixe, provenant d’un support physique ou créée sous forme numérique."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:seeAlso <http://purl.org/dc/dcmitype/Image> ;
-    rdfs:subClassOf premis:IntellectualEntity ;
-     .
-
 ha:ImageReel a rdfs:Class ;
     rdfs:label "image reel"@en, "beeldspoel"@nl, "bobine image"@fr ;
     skos:definition "A physical reel of photographic film carrying the image component of an archived film."@en, "Een fysieke spoel fotografische film die de beeldcomponent van een gearchiveerde film bevat."@nl, "Une bobine physique de film photographique contenant la composante image d’un film archivé."@fr ;
@@ -360,13 +322,6 @@ ha:Logo a rdfs:Class ;
     rdfs:label "logo"@en, "logo"@nl, "logo"@fr ;
     skos:definition "A graphic mark or emblem identifying an organization involved with the archive."@en, "Een grafisch teken of embleem dat een bij het archief betrokken organisatie identificeert."@nl, "Un signe graphique ou un emblème identifiant une organisation liée aux archives."@fr ;
     rdfs:isDefinedBy ha: ;
-     .
-
-ha:MaterialArtwork a rdfs:Class ;
-    rdfs:label "physical artwork"@en, "materieel kunstwerk"@nl, "œuvre d’art matérielle"@fr ;
-    skos:definition "An intellectual entity representing a visual artwork with a physical embodiment."@en, "Een intellectuele entiteit die een beeldend kunstwerk met een fysieke verschijningsvorm voorstelt."@nl, "Une entité intellectuelle représentant une œuvre d’art visuel ayant une matérialisation physique."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:subClassOf premis:IntellectualEntity ;
      .
 
 ha:MediaFile a rdfs:Class, owl:Class ;
@@ -409,20 +364,6 @@ ha:Newspaper a rdfs:Class ;
     rdfs:isDefinedBy ha: ;
     rdfs:seeAlso schema:Newspaper ;
     rdfs:subClassOf ha:Series ;
-     .
-
-ha:NewspaperIssue a rdfs:Class ;
-    rdfs:label "newspaper issue"@en, "kranteneditie"@nl, "numéro de journal"@fr ;
-    skos:definition "An intellectual entity representing one complete issue of a newspaper."@en, "Een intellectuele entiteit die één volledige editie van een krant voorstelt."@nl, "Une entité intellectuelle représentant un numéro complet d’un journal."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:subClassOf ha:PublicationIssue ;
-     .
-
-ha:NewspaperIssuePage a rdfs:Class ;
-    rdfs:label "newspaper issue page"@en, "kranteneditiepagina"@nl, "page de numéro de journal"@fr ;
-    skos:definition "An intellectual entity representing one page within a newspaper issue."@en, "Een intellectuele entiteit die één pagina binnen een kranteneditie voorstelt."@nl, "Une entité intellectuelle représentant une page d’un numéro de journal."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:subClassOf premis:IntellectualEntity ;
      .
 
 ha:ObjectType a rdfs:Class ;
@@ -524,10 +465,10 @@ ha:PublicDomainStatus a rdfs:Class, owl:Class ;
     rdfs:subClassOf premis:RightsStatus ;
      .
 
-ha:PublicationIssue a rdfs:Class ;
-    rdfs:label "publication issue"@en, "publicatieaflevering"@nl, "numéro de publication"@fr ;
-    skos:definition "An individual installment of a serial publication, such as a newspaper or periodical, often numbered and containing articles or other works."@en, "Een afzonderlijke aflevering van een seriële publicatie, zoals een krant of tijdschrift, vaak genummerd en met artikelen of andere werken."@nl, "Un numéro individuel d’une publication en série, telle qu’un journal ou un périodique, souvent numéroté et contenant des articles ou d’autres œuvres."@fr ;
-    rdfs:seeAlso schema:PublicationIssue, <http://purl.org/ontology/bibo/Issue> ;
+ha:Recording a rdfs:Class ;
+    rdfs:label "recording"@en, "opname"@nl, "enregistrement"@fr ;
+    skos:definition "A recording of sound, images or both."@en, "Een opname van geluid, beelden of beide."@nl, "Un enregistrement de sons, d’images ou des deux."@fr ;
+    rdfs:isDefinedBy ha: ;
     rdfs:subClassOf premis:IntellectualEntity ;
      .
 
@@ -593,25 +534,11 @@ ha:ServiceProvider a rdfs:Class ;
     rdfs:subClassOf ha:Organization ;
      .
 
-ha:SilentFilm a rdfs:Class ;
-    rdfs:label "silent film"@en, "stomme film"@nl, "film muet"@fr ;
-    skos:definition "An intellectual entity representing a film originally produced without a synchronized soundtrack."@en, "Een intellectuele entiteit die een film voorstelt die oorspronkelijk zonder gesynchroniseerde geluidsband is geproduceerd."@nl, "Une entité intellectuelle représentant un film produit à l’origine sans bande sonore synchronisée."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:subClassOf ha:Film ;
-     .
-
 ha:Site a rdfs:Class, owl:Class ;
     rdfs:label "organizational site"@en, "vestiging"@nl, "établissement"@fr ;
     skos:definition "A physical or virtual site at which an organization has a presence or can be contacted."@en, "Een fysieke of virtuele vestiging waar een organisatie aanwezig of bereikbaar is."@nl, "Un lieu d’implantation physique ou virtuel où une organisation est présente ou peut être contactée."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:seeAlso org:Site ;
-     .
-
-ha:SoundFilm a rdfs:Class ;
-    rdfs:label "sound film"@en, "geluidsfilm"@nl, "film sonore"@fr ;
-    skos:definition "An intellectual entity representing a film originally produced with synchronized sound."@en, "Een intellectuele entiteit die een film voorstelt die oorspronkelijk met gesynchroniseerd geluid is geproduceerd."@nl, "Une entité intellectuelle représentant un film produit à l’origine avec un son synchronisé."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:subClassOf ha:Film ;
      .
 
 ha:TextAnnotation a rdfs:Class ;
@@ -629,20 +556,6 @@ ha:Thing a rdfs:Class ;
     rdfs:seeAlso schema:Thing ;
      .
 
-ha:ThreeDimensionalArtwork a rdfs:Class ;
-    rdfs:label "three-dimensional artwork"@en, "driedimensionaal kunstwerk"@nl, "œuvre d’art tridimensionnelle"@fr ;
-    skos:definition "An intellectual entity representing a physical artwork with three-dimensional form, such as a sculpture or installation."@en, "Een intellectuele entiteit die een fysiek kunstwerk met een driedimensionale vorm voorstelt, zoals een sculptuur of installatie."@nl, "Une entité intellectuelle représentant une œuvre d’art physique de forme tridimensionnelle, telle qu’une sculpture ou une installation."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:subClassOf ha:MaterialArtwork ;
-     .
-
-ha:TwoDimensionalArtwork a rdfs:Class ;
-    rdfs:label "two-dimensional artwork"@en, "tweedimensionaal kunstwerk"@nl, "œuvre d’art bidimensionnelle"@fr ;
-    skos:definition "An intellectual entity representing a physical artwork with a predominantly two-dimensional form, such as a drawing, painting, print or photograph."@en, "Een intellectuele entiteit die een fysiek kunstwerk met een overwegend tweedimensionale vorm voorstelt, zoals een tekening, schilderij, prent of foto."@nl, "Une entité intellectuelle représentant une œuvre d’art physique de forme principalement bidimensionnelle, telle qu’un dessin, une peinture, une estampe ou une photographie."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:subClassOf ha:MaterialArtwork ;
-     .
-
 ha:UserGroup a rdfs:Class ;
     rdfs:label "user group"@en, "gebruikersgroep"@nl, "groupe d’utilisateurs"@fr ;
     skos:definition "A category of users to which an access or use policy for archival content applies."@en, "Een categorie gebruikers waarop een toegangs- of gebruiksbeleid voor archiefinhoud van toepassing is."@nl, "Une catégorie d’utilisateurs à laquelle s’applique une politique d’accès ou d’utilisation des contenus archivistiques."@fr ;
@@ -650,16 +563,16 @@ ha:UserGroup a rdfs:Class ;
     rdfs:subClassOf odrl:RightOperand ;
      .
 
-ha:Video a rdfs:Class ;
-    rdfs:label "video"@en, "video"@nl, "vidéo"@fr ;
-    skos:definition "An intellectual entity consisting of moving images, with or without sound, originating from a video carrier or created digitally."@en, "Een intellectuele entiteit bestaande uit bewegend beeld, met of zonder geluid, afkomstig van een videodrager of digitaal gecreëerd."@nl, "Une entité intellectuelle constituée d’images animées, avec ou sans son, provenant d’un support vidéo ou créée sous forme numérique."@fr ;
+ha:WrittenWork a rdfs:Class ;
+    rdfs:label "written work"@en, "geschreven werk"@nl, "œuvre écrite"@fr ;
+    skos:definition "A text or publication prepared by someone and recorded on a medium."@en, "Een tekst of publicatie die door iemand is samengesteld en op een drager is vastgelegd."@nl, "Un texte ou une publication préparé par une personne et fixé sur un support."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subClassOf premis:IntellectualEntity ;
      .
 
 ha:WrittenWorkCarrierRepresentation a rdfs:Class ;
     rdfs:label "written work carrier representation"@en, "dragerrepresentatie van geschreven werk"@nl, "représentation d’œuvre écrite sur support physique"@fr ;
-    skos:definition "A representation of an archived written work embodied on a physical carrier, such as a printed newspaper or book."@en, "Een representatie van een gearchiveerd geschreven werk op een fysieke drager, zoals een gedrukte krant of een boek."@nl, "Une représentation d’une œuvre écrite archivée, matérialisée sur un support physique tel qu’un journal imprimé ou un livre."@fr ;
+    skos:definition "The contents of bound or unbound flat material bearing text or images."@en, "De inhoud van gebonden of ongebonden vlak materiaal met tekst of afbeeldingen."@nl, "Le contenu d’un support plat, relié ou non, portant du texte ou des images."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subClassOf ha:CarrierRepresentation ;
      .
@@ -872,14 +785,7 @@ ha:hasBrand a rdf:Property ;
 ha:hasBroadcastingOrganization a rdf:Property ;
     rdfs:label "has broadcasting organization"@en, "heeft omroeporganisatie"@nl, "a pour organisme de diffusion"@fr ;
     skos:definition "Identifies the organization responsible for broadcasting the archived audio or audiovisual content."@en, "Identificeert de organisatie die verantwoordelijk is voor het uitzenden van de gearchiveerde audio- of audiovisuele inhoud."@nl, "Identifie l’organisation responsable de la diffusion du contenu audio ou audiovisuel archivé."@fr ;
-    rdfs:domain [
-        owl:unionOf (
-            ha:Video
-            ha:Film
-            ha:Audio
-            ha:DVD
-        ) ;
-    ] ;
+    rdfs:domain ha:Recording ;
     rdfs:isDefinedBy ha: ;
     rdfs:range ha:Organization ;
      .
@@ -913,17 +819,17 @@ ha:hasSubtitling a rdf:Property, owl:ObjectProperty ;
 
 ha:hasCastMember a rdf:Property ;
     rdfs:label "has cast member"@en, "heeft castlid"@nl, "a pour membre de distribution"@fr ;
-    skos:definition "Links an archived work to a cast member entry."@en, "Verbindt een gearchiveerd werk met een castvermelding."@nl, "Relie une œuvre archivée à une entrée de distribution artistique."@fr ;
+    skos:definition "Links an archived recording to a cast member entry."@en, "Verbindt een gearchiveerde opname met een castvermelding."@nl, "Relie un enregistrement archivé à une entrée de distribution artistique."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:range ha:CastMemberEntry ;
-    rdfs:domain premis:IntellectualEntity ;
+    rdfs:domain ha:Recording ;
     rdfs:seeAlso ebucore:hasCastMember, schema:actor ;
      .
 
 ha:hasChapterNumber a rdf:Property ;
     rdfs:label "has chapter number"@en, "heeft hoofdstuknummer"@nl, "a pour numéro de chapitre"@fr ;
-    skos:definition "Specifies the position of a DVD chapter within the chapter sequence of the same DVD."@en, "Geeft de positie van een dvd-hoofdstuk in de hoofdstukvolgorde van dezelfde dvd aan."@nl, "Indique la position d’un chapitre de DVD dans la séquence des chapitres du même DVD."@fr ;
-    rdfs:domain ha:DVDChapter ;
+    skos:definition "Specifies the position of a recorded chapter within the chapter sequence of a larger recording, such as the contents of a DVD."@en, "Geeft de positie van een opgenomen hoofdstuk aan in de hoofdstukvolgorde van een grotere opname, zoals de inhoud van een dvd."@nl, "Indique la position d’un chapitre enregistré dans la séquence des chapitres d’un enregistrement plus large, tel que le contenu d’un DVD."@fr ;
+    rdfs:domain ha:Recording ;
     rdfs:isDefinedBy ha: ;
     rdfs:range xsd:integer ;
     rdfs:subPropertyOf ha:hasPosition ;
@@ -940,8 +846,8 @@ ha:hasCharacterName a rdf:Property ;
 
 ha:hasClassification a rdf:Property, owl:ObjectProperty ;
     rdfs:label "has classification"@en, "heeft classificatie"@nl, "a pour classification"@fr ;
-    skos:definition "Classifies an intellectual entity or organization using a concept from a controlled classification scheme."@en, "Classificeert een organisatie met een begrip uit een gecontroleerd classificatieschema."@nl, "Classe une organisation au moyen d’un concept issu d’un schéma de classification contrôlé."@fr ;
-    rdfs:domain [ owl:unionOf ( ha:Organization premis:IntellectualEntity ) ] ;
+    skos:definition "Classifies an organization, intellectual entity or carrier representation using a concept from a controlled classification scheme."@en, "Classificeert een organisatie, intellectuele entiteit of dragerrepresentatie met een begrip uit een gecontroleerd classificatieschema."@nl, "Classe une organisation, une entité intellectuelle ou une représentation sur support physique au moyen d’un concept issu d’un schéma de classification contrôlé."@fr ;
+    rdfs:domain [ owl:unionOf ( ha:Organization premis:IntellectualEntity ha:CarrierRepresentation ) ] ;
     rdfs:isDefinedBy ha: ;
     rdfs:range skos:Concept ;
     rdfs:seeAlso org:classification, schema:additionalType, dct:type;
@@ -1046,8 +952,8 @@ ha:hasDeletionDate a rdf:Property ;
 
 ha:hasDepth a rdf:Property ;
     rdfs:label "has depth"@en, "heeft diepte"@nl, "a pour profondeur"@fr ;
-    skos:definition "Specifies the physical depth of a resource or carrier as a measurement with a unit."@en, "Geeft de fysieke diepte van een bron of drager aan als een meting met een eenheid."@nl, "Indique la profondeur physique d’une ressource ou d’un support sous forme de mesure avec une unité."@fr ;
-    rdfs:domain [ owl:unionOf ( premis:IntellectualEntity ha:PhysicalCarrier ) ] ;
+    skos:definition "Records the depth of a physical carrier as a measurement with a unit."@en, "Legt de diepte van een fysieke drager vast als een meting met een eenheid."@nl, "Consigne la profondeur d’un support physique sous forme de mesure avec une unité."@fr ;
+    rdfs:domain ha:PhysicalCarrier ;
     rdfs:isDefinedBy ha: ;
     rdfs:range ha:QuantitativeValue ;
     rdfs:seeAlso schema:depth ;
@@ -1056,7 +962,7 @@ ha:hasDepth a rdf:Property ;
 ha:hasDuration a rdf:Property ;
     rdfs:label "has duration"@en, "heeft duur"@nl, "a pour durée"@fr ;
     skos:definition "Records the playback duration of archival media, expressed as a duration rather than a calendar date."@en, "Legt de afspeelduur van archiefmedia vast, uitgedrukt als tijdsduur in plaats van als kalenderdatum."@nl, "Consigne la durée de lecture d’un média archivé, exprimée comme une durée plutôt que comme une date calendaire."@fr ;
-    rdfs:domain [ owl:unionOf ( premis:IntellectualEntity premis:File ha:MediaFragment ) ] ;
+    rdfs:domain [ owl:unionOf ( ha:Recording premis:File ha:MediaFragment ) ] ;
     rdfs:isDefinedBy ha: ;
     rdfs:seeAlso schema:duration ;
     # ! we could add rdfs:subPropertyOf ha:hasExtent ;
@@ -1064,8 +970,8 @@ ha:hasDuration a rdf:Property ;
 
 ha:hasEdition a rdf:Property ;
     rdfs:label "has edition designation"@en, "heeft editieaanduiding"@nl, "a pour mention d’édition"@fr ;
-    skos:definition "Specifies the edition designation of a publication or classification scheme."@en, "Geeft de editieaanduiding van een publicatie of classificatieschema aan."@nl, "Indique la mention d’édition d’une publication ou d’un schéma de classification."@fr ;
-    rdfs:domain ha:PublicationIssue ;
+    skos:definition "Specifies the edition designation of a written work."@en, "Geeft de editieaanduiding van een geschreven werk aan."@nl, "Indique la mention d’édition d’une œuvre écrite."@fr ;
+    rdfs:domain ha:WrittenWork ;
     rdfs:range skos:Concept ;
     rdfs:seeAlso bibframe:edition ;
      .
@@ -1129,8 +1035,8 @@ ha:hasGivenName a rdf:Property ;
 
 ha:hasHeight a rdf:Property ;
     rdfs:label "has height"@en, "heeft hoogte"@nl, "a pour hauteur"@fr ;
-    skos:definition "Records the height of a resource, carrier, image or spatial fragment, with a unit where needed."@en, "Legt de hoogte vast van een bron, drager, beeld of ruimtelijk fragment, waar nodig met een eenheid."@nl, "Consigne la hauteur d’une ressource, d’un support, d’une image ou d’un fragment spatial, avec une unité si nécessaire."@fr ;
-    rdfs:domain [ owl:unionOf ( premis:IntellectualEntity ha:MediaFragment ha:PhysicalCarrier premis:File ) ] ;
+    skos:definition "Records the height of a physical carrier, file or media fragment, with a unit where needed."@en, "Legt de hoogte van een fysieke drager, bestand of mediafragment vast, waar nodig met een eenheid."@nl, "Consigne la hauteur d’un support physique, d’un fichier ou d’un fragment de média, avec une unité si nécessaire."@fr ;
+    rdfs:domain [ owl:unionOf ( ha:MediaFragment ha:PhysicalCarrier premis:File ) ] ;
     rdfs:isDefinedBy ha: ;
     rdfs:range ha:QuantitativeValue ;
     rdfs:seeAlso ebucore:height, schema:height ;
@@ -1163,7 +1069,7 @@ ha:hasInstrument a rdf:Property ;
      .
 
 ha:hasIssuance a rdf:Property, owl:ObjectProperty ;
-    rdfs:domain ha:PublicationIssue ;
+    rdfs:domain ha:WrittenWork ;
     rdfs:label "has frequency of issuance"@en ,"a fréquence d'émission"@fr ,"heeft uitgavefrequentie"@nl ;
     skos:definition "Indicates how frequent an issue is issued, e.g. twice a day, daily, weekly etc."@en , "Indique la fréquence de parution d'un journal, par ex. deux fois par jour, quotidiennement, hebdomadairement, etc."@fr , "Geeft aan hoe vaak een uitgave verschijnt, b.v. tweemaal per dag, dagelijks, wekelijks etc."@nl ;
     rdfs:range skos:Concept ;
@@ -1171,7 +1077,7 @@ ha:hasIssuance a rdf:Property, owl:ObjectProperty ;
      .
 
 ha:hasIssueNumber a rdf:Property ;
-    rdfs:domain ha:PublicationIssue ;
+    rdfs:domain ha:WrittenWork ;
     rdfs:range xsd:string ;
     rdfs:label "has issue number"@en, "heeft afleveringsnummer"@nl, "a pour numéro de parution"@fr ;
     skos:definition "Provides the designation identifying an issue within a serial publication, which may be numeric or textual."@en, "Geeft de numerieke of tekstuele aanduiding waarmee een aflevering binnen een seriële publicatie wordt geïdentificeerd."@nl, "Fournit la désignation numérique ou textuelle identifiant un numéro au sein d’une publication en série."@fr ;
@@ -1283,7 +1189,7 @@ ha:hasMimeType a rdf:Property, owl:DatatypeProperty ;
 ha:hasMissingSoundReels a rdf:Property ;
     rdfs:label "has missing sound reels"@en, "heeft ontbrekende geluidsspoelen"@nl, "a des bobines sonores manquantes"@fr ;
     skos:definition "Indicates whether sound reels were missing from a film’s carrier representation before digitization."@en, "Geeft aan of er vóór digitalisering geluidsspoelen in de dragerrepresentatie van een film ontbraken."@nl, "Indique si des bobines sonores manquaient dans la représentation sur support d’un film avant sa numérisation."@fr ;
-    rdfs:domain ha:CarrierRepresentation ;
+    rdfs:domain ha:FilmCarrierRepresentation ;
     rdfs:isDefinedBy ha: ;
     rdfs:range xsd:boolean ;
      .
@@ -1291,7 +1197,7 @@ ha:hasMissingSoundReels a rdf:Property ;
 ha:hasMissingImageReels a rdf:Property ;
     rdfs:label "has missing image reels"@en, "heeft ontbrekende beeldspoelen"@nl, "a des bobines image manquantes"@fr ;
     skos:definition "Indicates whether image reels were missing from a film’s carrier representation before digitization."@en, "Geeft aan of er vóór digitalisering beeldspoelen in de dragerrepresentatie van een film ontbraken."@nl, "Indique si des bobines image manquaient dans la représentation sur support d’un film avant sa numérisation."@fr ;
-    rdfs:domain ha:CarrierRepresentation ;
+    rdfs:domain ha:FilmCarrierRepresentation ;
     rdfs:isDefinedBy ha: ;
     rdfs:range xsd:boolean ;
      .
@@ -1326,7 +1232,7 @@ ha:hasName a rdf:Property ;
 ha:hasNumberOfAudioChannels a rdf:Property ;
     rdfs:label "has number of audio channels"@en, "heeft aantal audiokanalen"@nl, "a pour nombre de canaux audio"@fr ;
     skos:definition "Records the number of parallel audio channels in a representation’s audio content."@en, "Legt het aantal parallelle audiokanalen in de audio-inhoud van een representatie vast."@nl, "Consigne le nombre de canaux audio parallèles dans le contenu sonore d’une représentation."@fr ;
-    rdfs:domain ha:CarrierRepresentation ;
+    rdfs:domain [ owl:unionOf ( ha:FilmCarrierRepresentation ha:AudiovisualAndPhotoCarrierRepresentation ) ] ;
     rdfs:isDefinedBy ha: ;
     rdfs:range xsd:nonNegativeInteger ;
      .
@@ -1334,7 +1240,7 @@ ha:hasNumberOfAudioChannels a rdf:Property ;
 ha:hasNumberOfAudioTracks a rdf:Property ;
     rdfs:label "has number of audio tracks"@en, "heeft aantal audiosporen"@nl, "a pour nombre de pistes audio"@fr ;
     skos:definition "Records the number of audio tracks in a representation."@en, "Legt het aantal audiosporen in een representatie vast."@nl, "Consigne le nombre de pistes audio d’une représentation."@fr ;
-    rdfs:domain ha:CarrierRepresentation ;
+    rdfs:domain [ owl:unionOf ( ha:FilmCarrierRepresentation ha:AudiovisualAndPhotoCarrierRepresentation ) ] ;
     rdfs:isDefinedBy ha: ;
     rdfs:range xsd:nonNegativeInteger ;
      .
@@ -1342,21 +1248,21 @@ ha:hasNumberOfAudioTracks a rdf:Property ;
 ha:hasNumberOfMissingSoundReels a rdf:Property ;
     rdfs:label "has number of missing sound reels"@en, "heeft aantal ontbrekende geluidsspoelen"@nl, "a pour nombre de bobines sonores manquantes"@fr ;
     skos:definition "Records how many sound reels were missing from a film’s carrier representation before digitization."@en, "Legt vast hoeveel geluidsspoelen vóór digitalisering in de dragerrepresentatie van een film ontbraken."@nl, "Consigne le nombre de bobines sonores manquant dans la représentation sur support d’un film avant sa numérisation."@fr ;
-    rdfs:domain ha:CarrierRepresentation ;
+    rdfs:domain ha:FilmCarrierRepresentation ;
     rdfs:isDefinedBy ha: ;
     rdfs:range xsd:nonNegativeInteger .
 
 ha:hasNumberOfMissingImageReels a rdf:Property ;
     rdfs:label "has number of missing image reels"@en, "heeft aantal ontbrekende beeldspoelen"@nl, "a pour nombre de bobines image manquantes"@fr ;
     skos:definition "Records how many image reels were missing from a film’s carrier representation before digitization."@en, "Legt vast hoeveel beeldspoelen vóór digitalisering in de dragerrepresentatie van een film ontbraken."@nl, "Consigne le nombre de bobines image manquant dans la représentation sur support d’un film avant sa numérisation."@fr ;
-    rdfs:domain ha:CarrierRepresentation ;
+    rdfs:domain ha:FilmCarrierRepresentation ;
     rdfs:isDefinedBy ha: ;
     rdfs:range xsd:nonNegativeInteger .
 
 ha:hasNumberOfReels a rdf:Property ;
     rdfs:label "has number of reels"@en, "heeft aantal spoelen"@nl, "a pour nombre de bobines"@fr ;
     skos:definition "Records the total number of film reels, including image and sound reels, in a film’s carrier representation."@en, "Legt het totale aantal filmspoelen vast, met inbegrip van beeld- en geluidsspoelen, in de dragerrepresentatie van een film."@nl, "Consigne le nombre total de bobines de film, y compris les bobines image et sonores, dans la représentation sur support d’un film."@fr ;
-    rdfs:domain ha:CarrierRepresentation ;
+    rdfs:domain ha:FilmCarrierRepresentation ;
     rdfs:isDefinedBy ha: ;
     rdfs:range rdfs:Literal ;
      .
@@ -1381,7 +1287,7 @@ ha:hasOutput a rdf:Property, owl:ObjectProperty ;
      .
 
 ha:hasOwner a rdf:Property ;
-    rdfs:domain premis:IntellectualEntity ;
+    rdfs:domain [ owl:unionOf ( premis:IntellectualEntity ha:CarrierRepresentation ) ] ;
     rdfs:label "has owner"@en, "heeft eigenaar"@nl, "a pour propriétaire"@fr ;
     skos:definition "Identifies the person or organization owning an archival resource, independently of copyright ownership."@en, "Identificeert de persoon of organisatie die eigenaar is van een archiefbron, onafhankelijk van het auteursrecht."@nl, "Identifie la personne ou l’organisation propriétaire d’une ressource archivistique, indépendamment de la titularité du droit d’auteur."@fr ;
     rdfs:range ha:Agent ;
@@ -1389,8 +1295,8 @@ ha:hasOwner a rdf:Property ;
 
 ha:hasPageNumber a rdf:Property ;
     rdfs:label "has page number"@en, "heeft paginanummer"@nl, "a pour numéro de page"@fr ;
-    skos:definition "Specifies the position of a newspaper page within its newspaper issue."@en, "Geeft de positie van een krantenpagina binnen haar kranteneditie aan."@nl, "Indique la position d’une page de journal dans son numéro."@fr ;
-    rdfs:domain ha:NewspaperIssuePage ;
+    skos:definition "Specifies the position of a logical page within a written work."@en, "Geeft de positie van een logische pagina binnen een geschreven werk aan."@nl, "Indique la position d’une page logique dans une œuvre écrite."@fr ;
+    rdfs:domain ha:WrittenWork ;
     rdfs:isDefinedBy ha: ;
     rdfs:range xsd:integer ;
     rdfs:subPropertyOf ha:hasPosition ;
@@ -1401,7 +1307,7 @@ ha:hasPart a rdf:Property ;
     skos:definition "Identifies a resource forming part of the described work, collection or archival unit."@en, "Identificeert een bron die deel uitmaakt van het beschreven werk, de collectie of de archiefeenheid."@nl, "Identifie une ressource faisant partie de l’œuvre, de la collection ou de l’unité archivistique décrite."@fr ;
     rdfs:seeAlso schema:hasPart ;
     rdfs:domain [ owl:unionOf ( ha:Collection ha:Episode ) ] ; ;
-    rdfs:range [ owl:unionOf ( ha:Thing premis:IntellectualEntity ha:PhysicalCarrier ) ] ;
+    rdfs:range [ owl:unionOf ( ha:Thing premis:IntellectualEntity ha:PhysicalCarrier ha:CarrierRepresentation ) ] ;
     owl:inverseOf ha:isPartOf
      .
 
@@ -1530,8 +1436,8 @@ ha:hasProductionMethod a rdf:Property, owl:ObjectProperty ;
 
 ha:hasPublicationDate a rdf:Property ;
     rdfs:label "has first publication date"@en, "heeft eerste publicatiedatum"@nl, "a pour date de première publication"@fr ;
-    skos:definition "Records when an archived work was first published or broadcasted."@en, "Legt vast wanneer een gearchiveerd werk voor het eerst is gepubliceerd of uitgezonden."@nl, "Consigne la date de première publication ou diffusion d’une œuvre archivée."@fr ;
-    rdfs:domain [ owl:unionOf ( premis:IntellectualEntity ha:DigitalRepresentation) ] ;
+    skos:definition "Records the date of first publication or first broadcast of a written work, recording or digital representation."@en, "Legt de datum vast waarop een geschreven werk, opname of digitale representatie voor het eerst werd gepubliceerd of uitgezonden."@nl, "Consigne la date de première publication ou de première diffusion d’une œuvre écrite, d’un enregistrement ou d’une représentation numérique."@fr ;
+    rdfs:domain [ owl:unionOf ( ha:WrittenWork ha:Recording ha:DigitalRepresentation ) ] ;
     rdfs:isDefinedBy ha: ;
     rdfs:seeAlso schema:datePublished, dct:issued ;
     rdfs:range edtf:EDTF ;
@@ -1757,8 +1663,8 @@ ha:hasVersion a rdf:Property ;
 
 ha:hasWidth a rdf:Property ;
     rdfs:label "has width"@en, "heeft breedte"@nl, "a pour largeur"@fr ;
-    skos:definition "Records the width of a resource, carrier, image or spatial fragment, with a unit where needed."@en, "Legt de breedte vast van een bron, drager, beeld of ruimtelijk fragment, waar nodig met een eenheid."@nl, "Consigne la largeur d’une ressource, d’un support, d’une image ou d’un fragment spatial, avec une unité si nécessaire."@fr ;
-    rdfs:domain [ owl:unionOf ( premis:IntellectualEntity ha:MediaFragment ha:PhysicalCarrier premis:File ) ] ;
+    skos:definition "Records the width of a physical carrier, file or media fragment, with a unit where needed."@en, "Legt de breedte van een fysieke drager, bestand of mediafragment vast, waar nodig met een eenheid."@nl, "Consigne la largeur d’un support physique, d’un fichier ou d’un fragment de média, avec une unité si nécessaire."@fr ;
+    rdfs:domain [ owl:unionOf ( ha:MediaFragment ha:PhysicalCarrier premis:File ) ] ;
     rdfs:isDefinedBy ha: ;
     rdfs:range ha:QuantitativeValue ;
     rdfs:seeAlso ebucore:width, schema:width ;
@@ -2061,8 +1967,8 @@ ha:hasMezzanineCopy a rdf:Property ; #! ha:hasMezzanineRepresentation?
 
 ha:hasNumberOfPages a rdf:Property ;
     rdfs:label "has number of pages"@en, "heeft aantal pagina’s"@nl, "a pour nombre de pages"@fr ;
-    skos:definition "Records the total number of pages in a newspaper issue or other paginated work."@en, "Legt het totale aantal pagina’s in een kranteneditie of ander gepagineerd werk vast."@nl, "Consigne le nombre total de pages d’un numéro de journal ou d’une autre œuvre paginée."@fr ;
-    rdfs:domain ha:NewspaperIssue ;
+    skos:definition "Records the total number of pages in a written work or its carrier representation."@en, "Legt het totale aantal pagina’s in een geschreven werk of de dragerrepresentatie ervan vast."@nl, "Consigne le nombre total de pages d’une œuvre écrite ou de sa représentation sur support physique."@fr ;
+    rdfs:domain [ owl:unionOf ( ha:WrittenWork ha:WrittenWorkCarrierRepresentation ) ] ;
     rdfs:isDefinedBy ha: ;
     rdfs:range xsd:nonNegativeInteger ;
     rdfs:seeAlso schema:numberOfPages ;
@@ -2228,7 +2134,7 @@ ha:isMezzanineCopyOf a rdf:Property ; #! ha:isMezzanineRepresentationOf
 ha:isPartOf a rdf:Property ;
     rdfs:label "is part of"@en, "is onderdeel van"@nl, "fait partie de"@fr ;
     skos:definition "Identifies the work, collection or archival unit containing the described resource."@en, "Identificeert het werk, de collectie of de archiefeenheid waarvan de beschreven bron deel uitmaakt."@nl, "Identifie l’œuvre, la collection ou l’unité archivistique contenant la ressource décrite."@fr ;
-    rdfs:domain [ owl:unionOf ( ha:Thing premis:IntellectualEntity ha:PhysicalCarrier ) ] ;
+    rdfs:domain [ owl:unionOf ( ha:Thing premis:IntellectualEntity ha:PhysicalCarrier ha:CarrierRepresentation ) ] ;
     rdfs:range [ owl:unionOf ( ha:Collection ha:Episode ) ] ; ;
     rdfs:isDefinedBy ha: ;
     rdfs:seeAlso schema:isPartOf ;
@@ -2379,7 +2285,7 @@ ha:hasCreator a rdf:Property ;
 ha:hasPublisher a rdf:Property ;
     rdfs:label "has publisher"@en, "heeft uitgever"@nl, "a pour éditeur"@fr ;
     skos:definition "Identifies the person or organization responsible for publishing an archival resource, directly or through a role."@en, "Identificeert de persoon of organisatie die verantwoordelijk is voor het publiceren van een archiefbron, rechtstreeks of via een rol."@nl, "Identifie la personne ou l’organisation responsable de la publication d’une ressource archivistique, directement ou au moyen d’un rôle."@fr ;
-    rdfs:domain [ owl:unionOf ( premis:IntellectualEntity ha:Newspaper ) ] ;
+    rdfs:domain [ owl:unionOf ( ha:WrittenWork ha:Recording ha:Newspaper ) ] ;
     rdfs:isDefinedBy ha: ;
     rdfs:range [
         owl:unionOf (

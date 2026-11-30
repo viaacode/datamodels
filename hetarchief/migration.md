@@ -1,6 +1,6 @@
 # Migration legacy ontologies to the new hetarchief model
 
-Prepared from the workspace sources on 24 November 2026 and updated on 27 November 2026 with the migration decisions and the latest RDFS and SHACL changes.
+Prepared from the workspace sources on 24 November 2026. Updated on 27 November 2026 with the migration decisions and on 30 November 2026 with the object classification changes (M18).
 
 Most used terms have a clear destination in the consolidated `ha:` namespace, while PREMIS, PROV and ODRL terms largely retain their external IRIs. A complete migration cannot be implemented as a namespace replacement: several properties change their value structure or meaning, and some target declarations conflict with the source shapes. The tables below distinguish direct mappings, required transformations and unresolved decisions.
 
@@ -53,7 +53,7 @@ An explicit `owl:equivalentClass` or `owl:equivalentProperty` is stronger eviden
 | REVIEW | **Uncertain mapping, unresolved conversion, or target-model conflict.** The stated destination is a candidate, not an instruction to transform blindly. |
 | UNMAPPED | **No adequate supported destination identified.** Retain the original statement in a legacy/provenance graph until a decision is recorded. |
 
-`M01`–`M17` refer to the decisions and transformation rules after the crosswalk. A MAP or KEEP row does not override a linked issue or the cross-cutting checks in the execution plan.
+`M01`–`M18` refer to the decisions and transformation rules after the crosswalk. A MAP or KEEP row does not override a linked issue or the cross-cutting checks in the execution plan.
 
 ## Namespace key
 
@@ -96,25 +96,25 @@ These rows cover both shape targets and classes allowed as property values. Repl
 
 | Source term | Target term / action | Status | Used in | Notes |
 | --- | --- | --- | --- | --- |
-| `haDes:2DArtwork` | `ha:TwoDimensionalArtwork` | **MAP** | D | — |
-| `haDes:3DArtwork` | `ha:ThreeDimensionalArtwork` | **MAP** | D | — |
-| `haDes:Audio` | `ha:Audio` | **MAP** | D | — |
+| `haDes:2DArtwork` | Classify content and carrier separately | **CHANGE** | D | Preserve the two-dimensional distinction as a classification concept (M18). |
+| `haDes:3DArtwork` | Classify content and carrier separately | **CHANGE** | D | Preserve the three-dimensional distinction as a classification concept (M18). |
+| `haDes:Audio` | `ha:Recording` | **CHANGE** | D | Preserve the audio distinction as a classification concept (M18). |
 | `haDes:AudioReel` | `ha:SoundReel` | **MAP** | D | Explicit rename in the target comment. |
 | `haDes:AudiovisualCarrier` | `ha:AudiovisualCarrier` | **MAP** | D | — |
-| `haDes:AudiovisualCarrierRepresentation` | `ha:AudiovisualCarrierRepresentation` | **MAP** | D | — |
-| `haDes:DVD` | `ha:DVD` | **MAP** | D | — |
-| `haDes:DVDChapter` | `ha:DVDChapter` | **MAP** | D | — |
-| `haDes:Film` | `ha:Film` | **MAP** | D | — |
+| `haDes:AudiovisualCarrierRepresentation` | `ha:AudiovisualAndPhotoCarrierRepresentation` | **CHANGE** | D | For non-film carriers. Classify by actual medium and preserve the former distinction (M18). |
+| `haDes:DVD` | `ha:Recording` | **CHANGE** | D | Classify the recorded content and preserve the DVD distinction (M18). |
+| `haDes:DVDChapter` | `ha:Recording` | **CHANGE** | D | Preserve the chapter classification, number and structural relationship (M18). |
+| `haDes:Film` | `ha:Recording` | **CHANGE** | D | Classify the content and its film carrier representation separately (M18). |
 | `haDes:FilmCarrierRepresentation` | `ha:FilmCarrierRepresentation` | **MAP** | D | — |
-| `haDes:Image` | `ha:Image` | **MAP** | D | — |
+| `haDes:Image` | `ha:Recording`, `ha:WrittenWork` or `premis:IntellectualEntity` | **CHANGE** | D | Classify by content and preserve the image distinction (M18). |
 | `haDes:ImageReel` | `ha:ImageReel` | **MAP** | D | — |
-| `haDes:MaterialArtwork` | `ha:MaterialArtwork` | **MAP** | D | — |
-| `haDes:NewspaperIssue` | `ha:NewspaperIssue` | **MAP** | D | Inherits `ha:PublicationIssue` and `premis:IntellectualEntity` (M10). |
-| `haDes:NewspaperIssuePage` | `ha:NewspaperIssuePage` | **MAP** | D | — |
+| `haDes:MaterialArtwork` | Classify content and carrier separately | **CHANGE** | D | Preserve the artwork classification (M18). |
+| `haDes:NewspaperIssue` | `ha:WrittenWork` | **CHANGE** | D | Preserve the issue classification and its edition, frequency and issue number (M10/M11/M18). |
+| `haDes:NewspaperIssuePage` | `ha:WrittenWork` | **CHANGE** | D | Preserve the logical page classification, number and structural relationship (M18). |
 | `haDes:RoleName` | `ha:RoleType` | **MAP** | D | Controlled role concept; M02. |
-| `haDes:SilentFilm` | `ha:SilentFilm` | **MAP** | D | — |
-| `haDes:SoundFilm` | `ha:SoundFilm` | **MAP** | D | — |
-| `haDes:Video` | `ha:Video` | **MAP** | D | — |
+| `haDes:SilentFilm` | `ha:Recording` | **CHANGE** | D | Preserve the silent-film distinction as a classification concept (M18). |
+| `haDes:SoundFilm` | `ha:Recording` | **CHANGE** | D | Preserve the sound-film distinction as a classification concept (M18). |
+| `haDes:Video` | `ha:Recording` | **CHANGE** | D | Preserve the video distinction as a classification concept (M18). |
 | `haDes:WrittenWorkCarrierRepresentation` | `ha:WrittenWorkCarrierRepresentation` | **MAP** | D | — |
 
 ### Legacy object classes
@@ -218,22 +218,22 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `haDes:aspectRatio` | `ha:hasAspectRatio` | **MAP** | D | — |
 | `haDes:audioNoiseReduction` | `ha:hasAudioNoiseReduction` | **MAP** | D | — |
 | `haDes:audioRecordingSpeed` | `ha:hasAudioRecordingSpeed` | **MAP** | D | Preserve all speed concept IRIs. Align validation for variable speed (M05). |
-| `haDes:broadcastingOrganization` | `ha:hasBroadcastingOrganization` | **MAP** | D | — |
-| `haDes:chapterNumber` | `ha:hasChapterNumber` | **MAP** | D | — |
+| `haDes:broadcastingOrganization` | `ha:hasBroadcastingOrganization` | **MAP** | D | Keep on the recording (M18). |
+| `haDes:chapterNumber` | `ha:hasChapterNumber` | **MAP** | D | Keep the integer on the chapter recording (M18). |
 | `haDes:coloringType` | `ha:hasFilmColorType` | **MAP** | D | — |
 | `haDes:executor` | `ha:hasExecutor` | **CHANGE** | D | On a work, rename; on a role, move the agent link to rdf:value; M02. |
-| `haDes:hasMissingAudioReels` | `ha:hasMissingSoundReels` | **MAP** | D | Preserve xsd:boolean; the target range now agrees. |
-| `haDes:hasMissingImageReels` | `ha:hasMissingImageReels` | **MAP** | D | Preserve xsd:boolean; the target range now agrees. |
+| `haDes:hasMissingAudioReels` | `ha:hasMissingSoundReels` | **MAP** | D | Preserve `xsd:boolean` on the film carrier representation (M18). |
+| `haDes:hasMissingImageReels` | `ha:hasMissingImageReels` | **MAP** | D | Preserve `xsd:boolean` on the film carrier representation (M18). |
 | `haDes:iec60094Type` | `ha:hasIEC60094Type` | **MAP** | D | — |
 | `haDes:licenseDistributor` | `ha:hasLicenseDistributor` | **CHANGE** | D | Preserve the agent link and apply M02 typing. |
-| `haDes:numberOfAudioChannels` | `ha:hasNumberOfAudioChannels` | **MAP** | D | — |
-| `haDes:numberOfAudioTracks` | `ha:hasNumberOfAudioTracks` | **MAP** | D | — |
-| `haDes:numberOfMissingAudioReels` | `ha:hasNumberOfMissingSoundReels` | **MAP** | D | — |
-| `haDes:numberOfMissingImageReels` | `ha:hasNumberOfMissingImageReels` | **MAP** | D | — |
-| `haDes:numberOfPages` | `ha:hasNumberOfPages` | **MAP** | D | — |
-| `haDes:numberOfReels` | `ha:hasNumberOfReels` | **MAP** | D | — |
-| `haDes:owner` | `ha:hasOwner` | **CHANGE** | D | Preserve the agent link and apply M02 typing. |
-| `haDes:pageNumber` | `ha:hasPageNumber` | **MAP** | D | — |
+| `haDes:numberOfAudioChannels` | `ha:hasNumberOfAudioChannels` | **MAP** | D | Keep on the film or audiovisual and photo carrier representation (M18). |
+| `haDes:numberOfAudioTracks` | `ha:hasNumberOfAudioTracks` | **MAP** | D | Keep on the film or audiovisual and photo carrier representation (M18). |
+| `haDes:numberOfMissingAudioReels` | `ha:hasNumberOfMissingSoundReels` | **MAP** | D | Keep on the film carrier representation (M18). |
+| `haDes:numberOfMissingImageReels` | `ha:hasNumberOfMissingImageReels` | **MAP** | D | Keep on the film carrier representation (M18). |
+| `haDes:numberOfPages` | `ha:hasNumberOfPages` | **CHANGE** | D | Keep on the written work or move to its written-work carrier representation according to what was counted (M18). |
+| `haDes:numberOfReels` | `ha:hasNumberOfReels` | **MAP** | D | Keep on the film carrier representation (M18). |
+| `haDes:owner` | `ha:hasOwner` or `ha:hasRightsHolder` | **CHANGE** | D | Move ownership of the physical embodiment to the carrier representation. Use the rights-holder predicate for rights in the work and apply M02 agent typing (M18). |
+| `haDes:pageNumber` | `ha:hasPageNumber` | **CHANGE** | D | Keep on the logical page and check conversion to `xsd:integer` (M18). |
 
 ### Legacy object and Mediahaven properties
 
@@ -293,13 +293,13 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | --- | --- | --- | --- | --- |
 | `schema:about` | `ha:isAbout` | **MAP** | D | — |
 | `schema:abstract` | `ha:hasAbstract` | **MAP** | D | Preserve language tags. The target uses `ha:hasDescription` as its superproperty (M07). |
-| `schema:actor` | `ha:hasCastMember` | **CHANGE** | D | Link the work to the cast entry and move the performer link to `rdf:value` (M02). |
+| `schema:actor` | `ha:hasCastMember` | **CHANGE** | D | Link the recording to the cast entry and move the performer link to `rdf:value` (M02/M18). |
 | `schema:addressCountry` | `ha:hasAddressCountry` | **CHANGE** | G | Preserve country nodes; resolve literal countries to entities; M12. |
 | `schema:addressLocality` | `ha:hasAddressLocality` | **MAP** | G | — |
 | `schema:addressRegion` | `ha:hasAddressRegion` | **MAP** | G | — |
 | `schema:alternateName` | `ha:hasAlternateName` | **MAP** | D | Preserve language-tagged alternate names on intellectual entities and newspapers (M07). |
-| `schema:artMedium` | `ha:hasArtMedium` | **MAP** | D | Preserve language tags; target range now agrees; M07. |
-| `schema:artform` | `ha:hasArtform` | **MAP** | D | Preserve language tags; target range now agrees; M07. |
+| `schema:artMedium` | `ha:hasMaterial` and, where needed, `ha:hasClassification` | **CHANGE** | D | Record the carrier material and preserve artistic-medium details and language-tagged wording through SKOS (M18). |
+| `schema:artform` | `ha:hasClassification` | **CHANGE** | D | Use a SKOS concept on the carrier representation and preserve the wording and language tags (M18). |
 | `schema:birthDate` | `ha:hasBirthDate` | **CHANGE** | G | Validate and retype the EDTF literal while preserving its lexical form (M06). |
 | `schema:birthPlace` | `ha:hasBirthPlace` | **CHANGE** | G | Target now uses `ha:Place`. Source literal must become a resolved place entity (M12). |
 | `schema:brand` | `ha:hasBrand` | **MAP** | D, E | — |
@@ -318,24 +318,24 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `schema:dateCreated` | `ha:hasCreationDate` | **CHANGE** | D, O | Normalize to `edtf:EDTF` where lossless. Keep dates on their original subjects, including files and Mediahaven fragments (M06). |
 | `schema:dateDeleted` | `ha:hasDeletionDate` | **MAP** | O | Mediahaven fragment deletion timestamp; preserve xsd:dateTime. |
 | `schema:dateModified` | `ha:hasModificationDate` | **MAP** | O | Mediahaven fragment modification timestamp; preserve xsd:dateTime. |
-| `schema:datePublished` | `ha:hasPublicationDate` | **CHANGE** | D | Normalize level-specific literals to `edtf:EDTF` on intellectual entities and digital representations (M06). |
+| `schema:datePublished` | `ha:hasPublicationDate` | **CHANGE** | D | Normalize level-specific literals to `edtf:EDTF` on written works, recordings and digital representations (M06/M18). |
 | `schema:deathDate` | `ha:hasDeathDate` | **CHANGE** | G | Validate and retype the EDTF literal while preserving its lexical form (M06). |
 | `schema:deathPlace` | `ha:hasDeathPlace` | **CHANGE** | G | Source literal must become a resolved place entity; M12. |
-| `schema:depth` | `ha:hasDepth` | **MAP** | D | — |
+| `schema:depth` | `ha:hasDepth` | **CHANGE** | D | Record the physical measurement on the physical carrier (M05/M18). |
 | `schema:description` | `ha:hasDescription` | **MAP** | D | Preserve language-tagged descriptions on the original subjects, including physical carriers, files, representations and collections (M07). |
-| `schema:duration` | `ha:hasDuration` | **MAP** | D, O | — |
+| `schema:duration` | `ha:hasDuration` | **MAP** | D, O | Preserve `xsd:duration` on recordings, files and media fragments (M04/M18). |
 | `schema:email` | `ha:hasEmail` | **MAP** | G | — |
 | `schema:endDate` | `ha:hasEndDate` | **MAP** | D | Preserve `xsd:dateTime` on newspapers (M06). |
 | `schema:endTime` | `ha:hasEndOffset` | **CHANGE** | D, O | Convert confirmed media-relative offsets to `xsd:decimal` seconds (M04). |
 | `schema:familyName` | `ha:hasFamilyName` | **MAP** | G | — |
 | `schema:genre` | `ha:hasGenre` | **MAP** | D | Preserve language tags; target range now agrees; M07. |
 | `schema:givenName` | `ha:hasGivenName` | **MAP** | G | — |
-| `schema:hasPart` | `ha:hasPart` | **MAP** | D | Map links from collections or episodes to members typed as `ha:Thing`, `premis:IntellectualEntity` or `ha:PhysicalCarrier`, including their subclasses. Apply the collection fallback to unclassified parents (M10). |
-| `schema:height` | `ha:hasHeight` | **MAP** | D, O | Preserve measurement nodes; corrected domain union now includes files; M05. |
+| `schema:hasPart` | `ha:hasPart` | **CHANGE** | D | For collection or episode membership concerning a physical embodiment, use the carrier representation as the member. Apply the collection fallback to unclassified parents (M10/M18). |
+| `schema:height` | `ha:hasHeight` | **CHANGE** | D, O | Preserve measurement nodes on files and media fragments. Record physical carrier measurements on the carrier (M05/M18). |
 | `schema:identifier` | `ha:hasIdentifier` | **MAP** | D, O | Preserve the source string, including leading zeroes and both Mediahaven identifier contexts (M01). |
 | `schema:inLanguage` | `ha:hasLanguage` | **CHANGE** | D | Keep each code on its mapped subject and retype it as `xsd:language` after validation (M07/M08). |
 | `schema:instrument` | `ha:hasInstrument` | **MAP** | E | — |
-| `schema:isPartOf` | `ha:isPartOf` | **MAP** | D | Preserve member-to-parent links using the same types as `ha:hasPart`. Type unclassified parents as `ha:Collection` (M10). |
+| `schema:isPartOf` | `ha:isPartOf` | **CHANGE** | D | Use the same member types as `ha:hasPart` and preserve the member-to-parent direction. Type unclassified parents as `ha:Collection` (M10/M18). |
 | `schema:issueNumber` | `ha:hasIssueNumber` | **MAP** | D | Preserve the exact `xsd:string` designation on the mapped newspaper issue (M10). |
 | `schema:keywords` | `ha:hasKeywords` | **MAP** | D | Preserve language tags; target range now agrees; M07. |
 | `schema:license` | `ha:hasReuseCondition` | **MAP** | D | Preserve license IRIs and use the target license vocabulary (M17). |
@@ -351,7 +351,7 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `schema:postOfficeBoxNumber` | `ha:hasPostOfficeBoxNumber` | **MAP** | G | — |
 | `schema:postalCode` | `ha:hasPostalCode` | **MAP** | G | — |
 | `schema:producer` | `ha:hasProducer` | **CHANGE** | D | Rename work links and move role-to-agent links to `rdf:value` (M02). |
-| `schema:publisher` | `ha:hasPublisher` | **CHANGE** | D | Rename intellectual-entity and newspaper-series links. Move role-to-agent links to `rdf:value` (M02). |
+| `schema:publisher` | `ha:hasPublisher` | **CHANGE** | D | Rename links on written works, recordings and newspaper series. Move role-to-agent links to `rdf:value` (M02/M18). |
 | `schema:roleName` | `ha:hasRoleType` | **MAP** | D | Preserve `xsd:string` names and concept IRIs when present. Apply the `ha:RoleType` class mapping to concepts (M02). |
 | `schema:seasonNumber` | `ha:hasSeasonNumber` | **MAP** | D | Preserve `xsd:integer` on the mapped `ha:Season` (M10). |
 | `schema:serialNumber` | `ha:hasSerialNumber` | **MAP** | E | Preserve the string under the dedicated serial-number predicate (M01). |
@@ -368,7 +368,7 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `schema:value` | `ha:hasMeasurementValue` | **MAP** | D | Only quantitative measurements map here; keep xsd:float; M05. |
 | `schema:vatID` | `ha:hasVATID` | **MAP** | G | — |
 | `schema:version` | `ha:hasVersion` | **MAP** | E | — |
-| `schema:width` | `ha:hasWidth` | **MAP** | D, O | Preserve measurement nodes; corrected domain union now includes files; M05. |
+| `schema:width` | `ha:hasWidth` | **CHANGE** | D, O | Preserve measurement nodes on files and media fragments. Record physical carrier measurements on the carrier (M05/M18). |
 
 ### Dublin Core, BIBFRAME and FOAF properties
 
@@ -398,7 +398,7 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `ebucore:hasAnnotationRelatedArtefact` | `ha:hasAnnotationSubject` | **CHANGE** | D | Merge subject links while recording their original predicates; M09. |
 | `ebucore:hasAnnotationTarget` | `ha:hasAnnotationTarget` | **MAP** | D | — |
 | `ebucore:hasCaptioning` | `ha:hasSubtitling` | **CHANGE** | D | **Maintainer decision.** File/image-reel domains now fit; classify caption objects as subtitling. |
-| `ebucore:hasCastMember` | `ha:hasCastMember` | **CHANGE** | D | Source string should be parsed and transformed into structured cast entries; M02. |
+| `ebucore:hasCastMember` | `ha:hasCastMember` | **CHANGE** | D | Convert the source string to structured cast entries on the recording (M02/M18). |
 | `ebucore:hasMediaFragment` | `ha:hasMediaFragment` | **CHANGE** | D, O | Preserve direction and type the source file as `ha:MediaFile` once its MIME type qualifies; M04. |
 | `ebucore:hasMimeType` | `ha:hasMimeType` | **MAP** | O | Preserve strings and use them to identify eligible media files; M03/M04. |
 | `ebucore:hasObjectType` | `ha:hasObjectType` | **MAP** | D | — |
@@ -419,7 +419,7 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `rel:hsr` | `ha:hasRenderingRoot` | **MAP** | O | — |
 | `rel:hss` | `ha:hasDerivationSource` | **MAP** | O | Keep the derived-object-to-source-object direction. The target declares `ha:isDerivationSourceOf` as its inverse (M13). |
 | `rel:inc` | `ha:includes` | **MAP** | O | — |
-| `rel:isi` | `ha:isIncludedIn` | **MAP** | D, O | Keep direction, including the source DVD-chapter to DVD usage. |
+| `rel:isi` | `ha:isIncludedIn` or `ha:isStructuralPartOf` | **CHANGE** | D, O | Keep the direction. Use structural membership for a recorded DVD chapter and its parent recording. Preserve cross-category inclusion (M10/M18). |
 | `rel:isp` | `ha:isStructuralPartOf` | **MAP** | D, O | — |
 | `rel:isr` | `ha:isRepresentedBy` | **MAP** | O | — |
 | `rel:rep` | `ha:represents` | **MAP** | O | — |
@@ -479,14 +479,14 @@ The following model changes resolve migration findings. The REVIEW and UNMAPPED 
 | `ha:hasMeasurementValue` is a one-way subproperty of `rdf:value`. | No reverse measurement inference is declared; retain context-specific conversions (M05). |
 | Creation, publication, availability, birth and death dates range over `edtf:EDTF`. Creation dates cover files and Mediahaven fragments, and publication dates cover digital representations. | Keep dates on their original subjects and preserve precision and uncertainty during datatype normalization (M06). |
 | `ha:hasName` and `ha:hasDescription` cover `premis:Object`, `ha:Thing`, `ha:PhysicalCarrier`, `premis:HardwareAgent` and `premis:SoftwareAgent`. `ha:hasAlternateName` covers `premis:Object` and `ha:Thing`. | Preserve names on physical carriers and PREMIS hardware and software agents, and descriptions on physical carriers (M07). |
-| The nine text properties in M07 range over `rdf:langString`. `ha:hasAbstract` uses `ha:hasDescription` as its superproperty, and `ha:hasCoverage` accepts language-tagged text and resources. | Preserve language tags on descriptive text and temporal coverage, and keep spatial coverage IRIs. Tag plain-string country names with `nl`. The draft synopsis datatype still needs alignment (M07/M12). |
+| The descriptive text properties in M07 range over `rdf:langString`. `ha:hasAbstract` uses `ha:hasDescription` as its superproperty, and `ha:hasCoverage` accepts language-tagged text and resources. | Preserve language tags on descriptive text and temporal coverage, and keep spatial coverage IRIs. Tag plain-string country names with `nl`. The draft synopsis datatype still needs alignment (M07/M12). |
 | The PREMIS extract uses `dct:description` for the `premis:note` superproperty and `dct:date` for the start and end date superproperties. | Keep the PREMIS predicates and their literals. Queries that relied on the former superproperty links need the current predicates (M06/M07). |
 | `ha:hasLanguage` covers intellectual entities, digital representations, captioning and subtitling. | Convert codes to `xsd:language` on the mapped subjects. The draft shapes still expect `xsd:string` (M07/M08). |
 | Captioning and subtitling domains include files and image reels. | Apply the maintainer's subtitling mapping. Align the draft captioning paths and class checks (M08). |
 | `ha:hasCaptionText` has domain `premis:File`. | Move caption text to the corresponding file or create a file under the recorded fallback (M08). |
 | `ha:hasTranscript` now has domain `ha:DigitalRepresentation`. | Keep transcript text on the representation that carries it (M08). |
 | `ha:hasPosition` covers collections. The inverse pair `ha:hasPart` and `ha:isPartOf` uses matching classes in both directions. | Preserve series positions and covered membership links, including physical-carrier members. Type unclassified parents as `ha:Collection` and align the draft membership checks (M10). |
-| `ha:NewspaperIssue` inherits `ha:PublicationIssue`, which inherits `premis:IntellectualEntity`. | Keep edition, frequency and issue-number values on newspaper issues using their existing mapped class (M10/M11). |
+| Newspaper issues are classified as `ha:WrittenWork`, a subclass of `premis:IntellectualEntity`. | Keep edition, frequency and issue-number values on the issue and retain its issue classification (M10/M11/M18). |
 | `ha:hasIssueNumber` is a string identifier, and `ha:isPrecededBy` links newspapers. | Preserve issue designations verbatim and keep predecessors at the newspaper-series level (M10). |
 | `ha:hasIssuance` describes frequency and ranges over `skos:Concept`, matching the draft issue shape. | Preserve legacy frequency concept IRIs and their SKOS typing (M11). |
 | `ha:hasProductionMethod` ranges over `ha:ProductionMethod`, and the three vocabulary entries have that type. | Keep production-method concept IRIs on their carrier representations (M11). |
@@ -516,7 +516,7 @@ For a contextual contribution:
 
 1. Preserve the existing role node's identity and map its class to `ha:Role`, using `ha:CastMemberEntry` for cast credits.
 2. Rename the incoming work predicate to `ha:hasCreator`, `ha:hasContributor`, `ha:hasPublisher`, `ha:hasProducer`, `ha:hasCastMember` or `ha:hasExecutor`, as appropriate.
-3. Replace the role's outgoing `schema:creator`, `schema:contributor`, `schema:publisher`, `schema:producer`, `schema:actor` or `haDes:executor` agent link with `rdf:value`. The `ha:Role` restriction calls for an `rdf:value` pointing to an `ha:Agent` (`hetarchief/model.rdfs.ttl:560`).
+3. Replace the role's outgoing `schema:creator`, `schema:contributor`, `schema:publisher`, `schema:producer`, `schema:actor` or `haDes:executor` agent link with `rdf:value`. The `ha:Role` restriction in `hetarchief/model.rdfs.ttl` calls for an `rdf:value` pointing to an `ha:Agent`.
 4. Preserve `schema:characterName` as `ha:hasCharacterName`. `ha:hasRoleType` is optional. Map `schema:roleName` when present and preserve both `xsd:string` literals and concept IRIs. Retype `haDes:RoleName` concepts as `ha:RoleType`.
 
 The creator assignment below illustrates the fallback for a resource whose specific agent type is unknown.
@@ -540,11 +540,11 @@ The creator assignment below illustrates the fallback for a resource whose speci
 
 In an agent position, preserve the existing resource and link. Use `ha:Person` or `ha:Organization` when source evidence supports the classification. Otherwise give the generic `schema:Thing` resource an explicit `rdf:type ha:Agent`. Apply this rule to role agents, including cast performers and executors, as well as rights holders, owners and license distributors. Generic resources outside agent contexts map to `ha:Thing`.
 
-`ha:hasCreator`, `ha:hasContributor`, `ha:hasPublisher` and `ha:hasProducer` accept a direct `ha:Agent` where the source already has a direct agent link and the subject fits the domain. `ha:hasPublisher` covers `premis:IntellectualEntity` and `ha:Newspaper`, so publisher links on newspaper series follow the same mapping. `ha:hasExecutor` accepts `ha:Person`, `ha:Organization` or `ha:Role`. Keep the role wrapper for executor credits with a generic agent.
+`ha:hasCreator`, `ha:hasContributor`, `ha:hasPublisher` and `ha:hasProducer` accept a direct `ha:Agent` where the source already has a direct agent link and the subject fits the domain. `ha:hasPublisher` covers `ha:WrittenWork`, `ha:Recording` and `ha:Newspaper`, so publisher links on newspaper series follow the same mapping. `ha:hasExecutor` accepts `ha:Person`, `ha:Organization` or `ha:Role`. Keep the role wrapper for executor credits with a generic agent.
 
 The draft `ha:NewspaperShape` still requires a `ha:Role` for every publisher value. Preserve existing wrappers and align the shape to accept directly linked `ha:Agent` resources where the recorded mapping allows them.
 
-Map the `schema:actor` work-to-role link to `ha:hasCastMember` and type the role as `ha:CastMemberEntry`. Preserve cast order as `ha:hasPosition`, the character name as `ha:hasCharacterName`, and the performer link as `rdf:value`. Parse `ebucore:hasCastMember` strings into structured cast entries where the text supports the conversion. Preserve the original text in provenance and record a review exception for ambiguous entries.
+Map the `schema:actor` recording-to-role link to `ha:hasCastMember` and type the role as `ha:CastMemberEntry`. Preserve cast order as `ha:hasPosition`, the character name as `ha:hasCharacterName`, and the performer link as `rdf:value`. Parse `ebucore:hasCastMember` strings into structured cast entries where the text supports the conversion. Preserve the original text in provenance and record a review exception for ambiguous entries.
 
 Use the draft cast check on `rdf:value` as the pattern for role assignments. Update the draft role-name check to `ha:hasRoleType` with a minimum count of zero, accepting `ha:RoleType` resources and `xsd:string` literals. Update `ha:hasCopyrightHolder` to `ha:hasRightsHolder` and use `ha:Agent` for rights-holder, owner and license-distributor checks.
 
@@ -564,13 +564,13 @@ Skip the `ha:hasFormat` mapping for every `premis:IntellectualEntity`, including
 
 | Source string | Candidate target treatment | Confidence / limitation |
 | --- | --- | --- |
-| `audio` | Add `rdf:type ha:Audio` | Clear content-class candidate. |
-| `video` | Add `rdf:type ha:Video` | Clear content-class candidate. |
-| `film` | Add `rdf:type ha:Film` | Clear content-class candidate. |
-| `image` | Add `rdf:type ha:Image` | Clear content-class candidate. |
-| `paper` | Add `ha:NewspaperIssue` | beware: paper material does not by itself establish NewspaperIssue semantics. |
-| `newspaper` | Add `ha:NewspaperIssue` | Beware: distinguish an individual issue from the newspaper series. |
-| `newspaperpage` | Add `rdf:type ha:NewspaperIssuePage` | Strong candidate; check parent-issue links. |
+| `audio` | Classify as `ha:Recording` | Preserve the audio distinction as a classification concept. |
+| `video` | Classify as `ha:Recording` | Preserve the video distinction as a classification concept. |
+| `film` | Classify as `ha:Recording` | Preserve the film distinction as a classification concept. |
+| `image` | Classify using M18 | Distinguish captured images, qualifying publications and other works. |
+| `paper` | Classify the work by its content using M18 | Use independent evidence to identify a text or publication on paper. |
+| `newspaper` | Classify individual issues as `ha:WrittenWork` | Use `ha:Newspaper` for the series. Preserve the issue distinction as a classification concept. |
+| `newspaperpage` | Classify logical pages as `ha:WrittenWork` | Preserve the page distinction as a classification concept and check parent-issue links. |
 | `videofragment` | Classify the intellectual content and model its fragment representation separately | Do not map |
 | `audiofragment` | Classify the intellectual content and model its fragment representation separately | Do not map |
 
@@ -596,7 +596,7 @@ Existing `schema:QuantitativeValue` nodes become `ha:QuantitativeValue`. Map `sc
 
 `ebucore:width` and `ebucore:height` are integer literals on source media fragments. When the unit is known, create a measurement node that preserves the original value and unit. Values whose unit cannot be established, since the source descriptions allow pixels or physical dimensions, assume pixels. Source file-level width and height links already point to measurement nodes.
 
-The target width and height domain unions now include `premis:File`, and `ha:hasHeight` uses the corrected `owl:unionOf`. Existing source file-level measurement-node links can migrate directly.
+The width and height domains cover `premis:File`, `ha:MediaFragment` and `ha:PhysicalCarrier`. Existing file-level measurement-node links can migrate directly. Use the physical carrier for measurements of the physical embodiment (M18).
 
 For region coordinates, validate that values are nonnegative and measured in pixels before emitting `ha:hasRegionX` / `ha:hasRegionY`. The Y property's corrected `seeAlso` now points to the actual source `ebucore:regionDelimY`; both coordinates use the same conversion checks.
 
@@ -609,7 +609,7 @@ For audio speed, preserve existing `/id/rotational-speed/` IRIs under `ha:hasAud
 | Source usage | Target | Required treatment |
 | --- | --- | --- |
 | `schema:dateCreated` with EDTF levels 0/1/2 or `xsd:dateTime` | `ha:hasCreationDate` with `edtf:EDTF` | Normalize valid EDTF literals and convert timestamps where lossless on intellectual entities, digital representations, files and Mediahaven fragments. |
-| `schema:datePublished` with EDTF levels 0/1/2 | `ha:hasPublicationDate` with `edtf:EDTF` | Normalize valid EDTF literals on intellectual entities and digital representations. |
+| `schema:datePublished` with EDTF levels 0/1/2 | `ha:hasPublicationDate` with `edtf:EDTF` | Normalize valid EDTF literals on written works, recordings and digital representations (M18). |
 | `schema:copyrightYear`: integer | Legacy/provenance graph | **UNMAPPED.** Retain the original year and predicate. |
 | `dct:available` with `xsd:dateTime` | `ha:hasAvailabilityDate` with `edtf:EDTF` | Convert where lossless and retain the original timestamp for review if the accepted format cannot express its time, fractional precision or offset. |
 | `schema:birthDate` and `schema:deathDate` with EDTF level 1 | `ha:hasBirthDate` and `ha:hasDeathDate` with `edtf:EDTF` | Retype valid literals and preserve their lexical form and date uncertainty. |
@@ -619,13 +619,13 @@ For audio speed, preserve existing `/id/rotational-speed/` IRIs under `ha:hasAud
 
 The common `edtf:EDTF` range removes the old level-1 restriction and the need to turn descriptive creation dates into timestamps. Validate the source lexical form against the accepted EDTF profile before changing the datatype IRI. Preserve valid partial dates, intervals and uncertainty. For timestamps, require a lossless representation of the original precision and offset. See the timestamp examples in the [Library of Congress EDTF specification](https://www.loc.gov/standards/datetime/edtf.html).
 
-Keep each date on its original subject. The draft target shapes still check level-specific EDTF datatype IRIs and use `xsd:dateTime` for availability and some creation dates. Align those checks with `edtf:EDTF` before validating migrated dates. See `description/description.shacl.ttl:107`, `objects/objects.shacl.ttl:1125` and `hetarchief/model.shacl.ttl:1094`.
+Keep each date on its original subject where the target domain covers it. The draft target shapes still check level-specific EDTF datatype IRIs and use `xsd:dateTime` for availability and some creation dates. Align those checks with `edtf:EDTF` before validating migrated dates. See `description/description.shacl.ttl:107`, `objects/objects.shacl.ttl:1125` and `hetarchief/model.shacl.ttl:1094`.
 
 Keep rights dates under `premis:startDate` and `premis:endDate`. The PREMIS extract now places both under `dct:date`. Update any queries that relied on inferring `ha:hasDate` from these predicates.
 
 ### M07 — Preserve multilingual text, language codes and URI node kinds
 
-Most source `schema:name` values, organization `skos:prefLabel` / `skos:altLabel`, and descriptive fields are `rdf:langString`. The target ranges for `ha:hasName`, `ha:hasAlternateName`, `ha:hasAbstract`, `ha:hasGenre`, `ha:hasKeywords`, `ha:hasTemporal`, `ha:hasArtform`, `ha:hasArtMedium` and `ha:hasCreditText` are `rdf:langString`, matching `ha:hasDescription`. Preserve all language tags during direct predicate mappings.
+Most source `schema:name` values, organization `skos:prefLabel` / `skos:altLabel`, and descriptive fields are `rdf:langString`. The target ranges for `ha:hasName`, `ha:hasAlternateName`, `ha:hasAbstract`, `ha:hasGenre`, `ha:hasKeywords`, `ha:hasTemporal` and `ha:hasCreditText` are `rdf:langString`, matching `ha:hasDescription`. Preserve all language tags during direct predicate mappings. For art form and artistic medium, preserve the wording and language tags through the SKOS mapping in M18.
 
 Map names, alternate names and descriptions on subjects covered by `premis:Object` or `ha:Thing`. The `premis:Object` branch covers intellectual entities, files and representations. The `ha:Thing` branch covers series, seasons, episodes, places, archive components, collections and organizations. The domains of `ha:hasName` and `ha:hasDescription` also explicitly include `ha:PhysicalCarrier`, `premis:HardwareAgent` and `premis:SoftwareAgent`. This covers the required names on those classes and the optional descriptions on physical carriers. Map `schema:description` and organization `dct:description` to `ha:hasDescription` on the original subject.
 
@@ -665,22 +665,22 @@ Retype only concepts actually used as `ebucore:annotationType` values to `ha:Ann
 
 `schema:CreativeWork` appears as a permitted value class but has no single corresponding generic class in the target. Existing explicit series, season, collection, archive-component and newspaper types have the tabled destinations. Outside the membership-parent context, classify a resource known only as `schema:CreativeWork` as a grouping or an individual intellectual work before choosing its replacement class.
 
-Keep the source distinction between generic `schema:hasPart` / `schema:isPartOf` and PREMIS structural relationships `rel:hsp` / `rel:isp`. They map to `ha:hasPart` / `ha:isPartOf` and `ha:hasStructuralPart` / `ha:isStructuralPartOf`, respectively. Cross-category preservation inclusion uses `ha:includes` / `ha:isIncludedIn`. Do not collapse these relationships.
+Keep the source distinction between generic `schema:hasPart` / `schema:isPartOf` and PREMIS structural relationships `rel:hsp` / `rel:isp`. They map to `ha:hasPart` / `ha:isPartOf` and `ha:hasStructuralPart` / `ha:isStructuralPartOf`, respectively. Cross-category preservation inclusion uses `ha:includes` / `ha:isIncludedIn`. Apply the specific structural mapping in M18 to confirmed issue–page and DVD–chapter pairs in the same PREMIS object category.
 
 The `ha:hasPosition` domain includes `ha:Collection`, which covers the mapped `ha:Series` subjects. Map their integer positions directly. Map integer season numbers directly to `ha:hasSeasonNumber` on `ha:Season`.
 
-`ha:hasPart` links a `ha:Collection` or `ha:Episode` parent to a member typed as `ha:Thing`, `premis:IntellectualEntity` or `ha:PhysicalCarrier`. Its inverse, `ha:isPartOf`, links those same member types to those same parent types. Collections and episodes qualify as members through `ha:Thing`. Physical carriers now fit both directions. Map the covered source links directly, preserving their direction.
+`ha:hasPart` links a `ha:Collection` or `ha:Episode` parent to a member typed as `ha:Thing`, `premis:IntellectualEntity`, `ha:PhysicalCarrier` or `ha:CarrierRepresentation`. Its inverse, `ha:isPartOf`, links those same member types to those same parent types. Collections and episodes qualify as members through `ha:Thing`. Preserve link direction and use the carrier representation when membership concerns the physical embodiment (M18).
 
 **Maintainer decision.** Type every unclassified parent in a `schema:isPartOf` or `schema:hasPart` link explicitly as `ha:Collection` and migrate the link. This includes parents known only as `schema:CreativeWork`. Preserve mapped parent types such as `ha:Episode` and `ha:Series` where the source already establishes them.
 
 The draft SHACL membership checks still need alignment.
 
 - The draft intellectual-entity `ha:isPartOf` check accepts `premis:IntellectualEntity` or `ha:BroadcastEvent`. Collection and episode parents can fail, and work parents outside the target range can pass.
-- The draft general collection `ha:hasPart` check accepts `premis:IntellectualEntity` or `ha:PhysicalCarrier`. Members typed only in the `ha:Thing` hierarchy, including nested collections and episodes, can fail. The draft series, season and episode `ha:hasPart` checks accept only `premis:IntellectualEntity`. Align these checks where they reject covered migration links.
+- The draft general collection `ha:hasPart` check accepts `premis:IntellectualEntity` or `ha:PhysicalCarrier`. Carrier representations and members typed only in the `ha:Thing` hierarchy, including nested collections and episodes, can fail. The draft series, season and episode `ha:hasPart` checks accept only `premis:IntellectualEntity`. Align these checks where they reject covered migration links.
 
 Map `bf:precededBy` directly to `ha:isPrecededBy`. Its domain and range are both `ha:Newspaper`, matching the draft SHACL constraint and the source context. The subject is the later newspaper and the object is its predecessor. The target mappings for `bf:succeededBy`, `bf:supplement` and `bf:supplementTo` likewise preserve newspaper-to-newspaper links.
 
-Map `schema:issueNumber` directly to `ha:hasIssueNumber`. Its range is `xsd:string` and its superproperty is `ha:hasIdentifier`. Preserve the exact issue designation, including leading zeroes and alphanumeric characters. The hierarchy `ha:NewspaperIssue` → `ha:PublicationIssue` → `premis:IntellectualEntity` covers the domains of `ha:hasIssueNumber`, `ha:hasEdition` and `ha:hasIssuance`. Load the hierarchy for validation.
+Map `schema:issueNumber` directly to `ha:hasIssueNumber`. Its range is `xsd:string` and its superproperty is `ha:hasIdentifier`. Preserve the exact issue designation, including leading zeroes and alphanumeric characters. Type the issue as `ha:WrittenWork` to cover `ha:hasIssueNumber`, `ha:hasEdition` and `ha:hasIssuance` (M18).
 
 For `edm:isNextInSequence → ha:immediatelyFollows`, preserve direction: **the subject follows the object**. This agrees with the legacy EDM definition (`ontologies/edm.rdfs.ttl:12`); do not reverse the edge based on the English name alone.
 
@@ -688,9 +688,9 @@ For `edm:isNextInSequence → ha:immediatelyFollows`, preserve direction: **the 
 
 Map `bf:productionMethod` to `ha:hasProductionMethod` on carrier representations. Keep the existing `handwritten`, `typed` and `printed` concept IRIs. `hetarchief/terms/production-method.skos.ttl` declares all three as `ha:ProductionMethod`, matching the RDFS range. The draft shape allows these same IRIs and checks `skos:Concept`. Use `ha:ProductionMethod` for the acceptance class check.
 
-Map `bf:edition` to `ha:hasEdition` on the same mapped newspaper issue. Preserve the edition-type concept IRIs and their `skos:Concept` typing (M10).
+Map `bf:edition` to `ha:hasEdition` on the same issue, typed as `ha:WrittenWork`. Preserve the edition-type concept IRIs and their `skos:Concept` typing (M10/M18).
 
-Map `bf:issuance` to `ha:hasIssuance` for publication-frequency concepts such as daily or weekly. Preserve their IRIs, `skos:Concept` typing and SKOS descriptions. The RDFS range and the draft `ha:NewspaperIssueShape` both use `skos:Concept`. The separate `ha:Issuance` class still describes mode of issuance. The draft comment suggesting that class for the frequency check is obsolete.
+Map `bf:issuance` to `ha:hasIssuance` for publication-frequency concepts such as daily or weekly. Preserve their IRIs, `skos:Concept` typing and SKOS descriptions. Carry the draft `ha:NewspaperIssueShape` frequency check forward to written works that represent issues (M18). The separate `ha:Issuance` class describes mode of issuance.
 
 ### M12 — Resolve literal places and countries without guessing identity
 
@@ -755,6 +755,32 @@ The draft SHACL checks expect a status instance identified by an IRI. They also 
 Retype `dct:RightsStatement` resources to `ha:RightsStatement`, preserving their IRIs and SKOS data. Keep `premis:License`, `premis:RightsStatus`, `premis:basis`, `premis:note`, `premis:startDate` and `premis:endDate`. The target `premis:basis` ranges over `premis:RightsBasis`, but the supplied definitions do not connect `ha:RightsStatement` or `premis:License` to that superclass. Establish a hierarchy or typing policy for basis resources.
 
 Map `dct:license` to `ha:hasReuseCondition` on both intellectual entities and digital representations. Keep each licence on its original subject and preserve its IRI. Use the `premis:License` types supplied by the reuse-licence vocabulary for the `schema:license` concepts it covers. Check other source concepts before typing them as licences, and align the draft description shape with the `premis:License` range. Preserve access policies and rights-status records in their own statements.
+
+## Object classification changes (M18)
+
+`ha:WrittenWork` covers text or a publication prepared by someone and recorded on a medium. `ha:Recording` covers recorded sound, images or both. Both are direct subclasses of `premis:IntellectualEntity`. Classify physical embodiments independently as `ha:FilmCarrierRepresentation` for analog film, `ha:AudiovisualAndPhotoCarrierRepresentation` for non-film media holding analog or digital audio, video or photos, or `ha:WrittenWorkCarrierRepresentation` for bound or unbound flat material bearing text or images. Use `premis:IntellectualEntity` and `ha:CarrierRepresentation` directly when no subclass applies.
+
+| Former class | Migration treatment |
+| --- | --- |
+| `ha:Audio`, `ha:Video`, `ha:Film`, `ha:SilentFilm`, `ha:SoundFilm`, `ha:DVD`, `ha:DVDChapter` | Use `ha:Recording` for the recorded content. Classify its carrier representation by medium. |
+| `ha:Image` | Use `ha:Recording` for captured images, `ha:WrittenWork` for qualifying publications and `premis:IntellectualEntity` otherwise. |
+| `ha:PublicationIssue`, `ha:NewspaperIssue`, `ha:NewspaperIssuePage` | Use `ha:WrittenWork` for issues and logical pages. Retain `ha:Newspaper` for the series. |
+| `ha:MaterialArtwork`, `ha:TwoDimensionalArtwork`, `ha:ThreeDimensionalArtwork` | Classify the work by its content and the physical embodiment by its medium. |
+| `ha:AudiovisualCarrierRepresentation` | Use `ha:AudiovisualAndPhotoCarrierRepresentation` for non-film media. Check the actual medium if the former type was applied more broadly. |
+
+Record each distinction lost in reclassification, such as silent film, DVD chapter or audiovisual carrier, with `ha:hasClassification` on the migrated entity or carrier representation. The property also covers organizations. Reuse a `skos:Concept` that captures the full source meaning or add a concept to the appropriate scheme. Preserve the original wording and language tags as SKOS labels.
+
+- Use `ha:hasClassification` on the carrier representation for legacy art-form values. For artistic-medium values that describe the carrier material, use `ha:hasMaterial` on the physical carrier. Preserve artistic-medium detail or language-tagged wording through classification on the carrier representation wherever the material mapping loses it.
+- Move ownership of the physical embodiment to `ha:hasOwner` on its carrier representation. Use `ha:hasRightsHolder` for rights in the work. Use the carrier representation as the collection member when membership concerns the physical embodiment. Preserve the inverse direction in `ha:isPartOf` and the M10 collection fallback for unclassified parents.
+- Record physical dimensions on the `ha:PhysicalCarrier` linked from the representation via `premis:storedAt`. The plan's migration note places dimensions on the representation. Under the proposed RDFS domain, putting `ha:hasDepth` on a representation would infer that it is a physical carrier. Preserve height and width on files and media fragments when the values describe those resources.
+- Use `ha:hasStructuralPart` for confirmed issue–page and DVD–chapter links within the same PREMIS object category. Use `ha:isStructuralPartOf` for the inverse direction. Keep chapter numbers on chapter recordings and page numbers on logical written-work pages. Check page numbers against `xsd:integer` and preserve the source literal in provenance when conversion is needed. Record page counts on the written work or written-work carrier representation according to what was counted.
+- Keep broadcasters and cast entries on recordings. Use `ha:hasDuration` on recordings, files and media fragments. Keep edition, frequency and issue numbers on written works. Publishers apply to written works, recordings and newspapers. First publication or first broadcast dates apply to written works, recordings and digital representations. Keep reel counts and missing-reel flags on film carrier representations. Audio channel and track counts cover film carrier representations and audiovisual and photo carrier representations. Where the narrower domain leaves a legacy value without a supported subject, keep the source statement in provenance and record a review exception.
+
+### Conflicts with the draft SHACL
+
+- Several shapes still target or reference removed classes, including the legacy audiovisual carrier representation, DVD and DVD chapter, and newspaper issue and page classes. The draft DVD chapter shape checks `ha:isIncludedIn` for its parent. The migrated link uses `ha:isStructuralPartOf`. The draft page-number check expects `xsd:nonNegativeInteger` and needs alignment with the RDFS range of `xsd:integer`. Carry forward checks specific to issues, pages and chapters in their corresponding classification contexts.
+- The draft collection checks can reject carrier representation members (M10). The draft intellectual-entity shape checks legacy art-form and artistic-medium literals and has no corresponding classification check for works. Add checks for classification concepts on works and carrier representations. The organization shape expects `ha:OrganizationType`, a narrower class within the `skos:Concept` range, so preserve that typing for existing organization classifications.
+- The draft shapes attach several checks to the former subjects, including cast and publisher checks on generic intellectual entities and audio channel and track checks on the old audiovisual carrier representation. Align the subject checks with the new domains, including film for channel and track counts, carrier representations for physical ownership, and the written-work carrier representation for physical page counts.
 
 ## Controlled-value crosswalk
 
@@ -834,7 +860,7 @@ Record pre-existing source violations separately from problems introduced by mig
 
 Use an explicit IRI map, with subject-type/context guards where specified. Preserve resource identities, blank-node structure where possible, inverse directions and relation subtypes. Apply KEEP rules as well as MAP rules so externally named data is not dropped. Apply controlled-value rewrites throughout relevant data and load the target SKOS graphs with their existing concept and scheme IRIs.
 
-Apply the fragment class mappings and media-file typing in M04 explicitly so they are available to SHACL Core. Use the approved conversion rules for datatypes and context-specific measurement values. Deduplicate identical output triples while recording many-to-one merges. Leave source graphs unchanged and keep unresolved statements in an identifiable legacy/provenance graph.
+Apply the fragment class mappings and media-file typing in M04 and the work and carrier classifications in M18 explicitly so they are available to SHACL Core. Use the approved conversion rules for datatypes and context-specific measurement values. Deduplicate identical output triples while recording many-to-one merges. Leave source graphs unchanged and keep unresolved statements in an identifiable legacy/provenance graph.
 
 ### 4. Run the approved structural and literal conversions
 
@@ -844,7 +870,7 @@ A rule that cannot establish its preconditions must produce an exception record 
 
 ### 5. Validate coverage, semantics and application behavior
 
-Write migration-specific acceptance checks from the agreed mapping decisions and source requirements. Align the draft target SHACL checks before using them for acceptance. Check the identifier paths (M01), role types and direct agents (M02), file-only format mappings (M03), decimal offsets (M04), variable recording speed (M05), date datatypes (M06), name and description subject types, organization text paths, country-name and language-code datatypes (M07), subtitle and caption paths (M08), membership and publication-issue typing (M10), production-method and frequency concept types (M11), creation-place path (M12), Mediahaven provenance and fixity creator resources (M13), metadata scope class (M17), and the allowed event outcome IRIs.
+Write migration-specific acceptance checks from the agreed mapping decisions and source requirements. Align the draft target SHACL checks before using them for acceptance. Check the identifier paths (M01), role types and direct agents (M02), file-only format mappings (M03), decimal offsets (M04), variable recording speed (M05), date datatypes (M06), name and description subject types, organization text paths, country-name and language-code datatypes (M07), subtitle and caption paths (M08), membership and publication sequencing (M10), production-method and frequency concept types (M11), creation-place path (M12), Mediahaven provenance and fixity creator resources (M13), metadata scope class (M17), work and carrier types, retained classification concepts and relocated values (M18), and the allowed event outcome IRIs.
 
 | Check | Acceptance criterion |
 | --- | --- |
@@ -854,7 +880,7 @@ Write migration-specific acceptance checks from the agreed mapping decisions and
 | Value preservation | All multilingual texts, date precision, identifier lexical forms, checksum values, measurement units and status notes survive or have an explicit loss/exception decision. |
 | Context rules | Validate work and role chains with and without `ha:hasRoleType`. Each post has at least one explicit `rdf:value` pointing to a `ha:Person` identified as its holder. Check publisher links on newspaper series. Each fixity creator string yields a direct `ha:hasCreator` link to a `prov:Agent`. Confirm the M02 `ha:Agent` fallback and verify that model strings and generic generated resources retain their original scope. |
 | File formats | File-format links retain their concept IRIs. Migration emits zero `ha:hasFormat` triples for intellectual entities. Their source format strings remain in provenance. |
-| Relations | Structural membership, generic membership and inclusion retain their distinct predicates. Check that unclassified parents are explicitly typed `ha:Collection` and their links are preserved. Test episodes as parents and members, and physical carriers as members in both directions. Check membership and derivation inverses for unsupported type inferences. Each Mediahaven derivation retains its source fragment, with the fragment-to-record link preserved separately. Check inverse-copy and sequence directions and keep newspaper predecessors at series level. |
+| Relations | Structural membership, generic membership and inclusion retain their distinct predicates. Check issue–page and DVD–chapter pairs, and check that unclassified generic membership parents are explicitly typed `ha:Collection` and their links are preserved. Test episodes as parents and members, and physical carriers and carrier representations as members in both directions. Check membership and derivation inverses for unsupported type inferences. Each Mediahaven derivation retains its source fragment, with the fragment-to-record link preserved separately. Check inverse-copy and sequence directions and keep newspaper predecessors at series level. |
 | Media | Source-file links connect `ha:MediaFile` and `ha:MediaFragment` in the original direction. Media files have a qualifying MIME type. Fragments preserve intellectual-entity and annotation links, and converted offsets use `xsd:decimal` seconds with source precision. |
 | Rights | Policy targets, actions, permissions/prohibitions, constraints and motivations retain their behavior. Validate each constraint's left operand, operator and right operand together. Every legacy public-domain status maps to a `ha:PublicDomainStatus` instance. Record any missing basis as a validation exception. |
 | Counts | Reconcile changes using per-rule counts. Track newly created measurement nodes, any materialized PREMIS identifier links, and merged annotation-subject triples. |
@@ -871,4 +897,4 @@ Keep a mapping-version identifier, baseline counts, conversion/exception totals 
 
 All five source shape files, the target RDFS model and its three supplied external extracts were parsed as Turtle. The crosswalk contains one entry for each of the **90 classes and 211 properties** found through active shape statements. The controlled-value crosswalk and M03 account for all **64 distinct values** from active source `sh:in` lists. Direct MAP/CHANGE/KEEP destinations were checked for declaration in the inspected target definitions, with the explicitly retained foundational RDF/SKOS terms allowed.
 
-The 27 November review checks the mapping decisions against the current target RDFS, draft SHACL and vocabularies. The marked REVIEW and UNMAPPED cases identify exceptions to automatic migration. Production profiling and validation belong to the execution phase.
+The 27 November review checked the mapping decisions against the target RDFS, draft SHACL and vocabularies at that time. M18 records the 30 November classification changes and the corresponding draft SHACL conflicts. The marked REVIEW and UNMAPPED cases identify exceptions to automatic migration. Production profiling and validation belong to the execution phase.
