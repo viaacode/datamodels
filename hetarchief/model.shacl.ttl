@@ -1931,10 +1931,9 @@ ha:OrderedCollectionShape a sh:NodeShape ;
     sh:class skos:Collection ;
     sh:property [
         a sh:PropertyShape ;
+        rdfs:seeAlso ha:MemberListShape ;
         sh:name "member list"@en, "liste de membres"@fr, "lijst van leden"@nl ;
-        sh:node ha:ListShape ;
         sh:path skos:memberList ;
-        sh:severity sh:Violation ;
     ], ha:OptionalDefinitionShape, ha:AltLabelShape, ha:ChangeNoteShape, ha:EditorialNoteShape, ha:ExampleShape, ha:HiddenLabelShape, ha:HistoryNoteShape, ha:NotationShape, ha:PrefLabelShape, ha:ScopeNoteShape, ha:TermsNoteShape ;
     sh:targetClass skos:OrderedCollection ;
      .
@@ -2819,27 +2818,51 @@ ha:DefinitionShape a sh:PropertyShape ;
     sh:severity sh:Violation ;
      .
 
-# REVIEW PROFILE. Confirm whether list checks should apply only to SKOS member lists and require complete, terminating RDF lists.
+ha:MemberListShape a sh:PropertyShape ;
+    sh:targetSubjectsOf skos:memberList ;
+    sh:path skos:memberList ;
+    # Report the violation on the owning property without returning the malformed list as a value.
+    sh:qualifiedValueShape [ sh:not ha:ListShape ] ;
+    sh:qualifiedMaxCount 0 ;
+    sh:message "Each skos:memberList must be a complete RDF list ending at rdf:nil, with only SKOS concepts or collections as members."@en ;
+     .
+
 ha:ListShape a sh:NodeShape ;
     rdfs:label "list shape"@en ;
     sh:property [
         a sh:PropertyShape ;
+        # A single successor per cell and a reachable rdf:nil rule out cycles.
+        sh:path [ sh:zeroOrMorePath rdf:rest ] ;
+        sh:hasValue rdf:nil ;
+        sh:nodeKind sh:BlankNodeOrIRI ;
+        sh:message "Each skos:memberList must be a complete RDF list ending at rdf:nil, with only SKOS concepts or collections as members."@en ;
         sh:or (
             [
-                sh:class skos:Concept ;
+                sh:in ( rdf:nil ) ;
+                sh:message "The list terminator must be rdf:nil."@en ;
+                sh:property [
+                    sh:path [ sh:alternativePath ( rdf:first rdf:rest ) ] ;
+                    sh:maxCount 0 ;
+                    sh:message "rdf:nil must have no rdf:first or rdf:rest values."@en ;
+                ] ;
             ]
             [
-                sh:class skos:Collection ;
+                sh:not [ sh:in ( rdf:nil ) ; sh:message "The list terminator must be rdf:nil."@en ] ;
+                sh:property [
+                    sh:path rdf:first ;
+                    sh:minCount 1 ;
+                    sh:maxCount 1 ;
+                    sh:or ( [ sh:class skos:Concept ] [ sh:class skos:Collection ] ) ;
+                    sh:message "A list cell must have exactly one SKOS concept or collection as its rdf:first value."@en ;
+                ], [
+                    sh:path rdf:rest ;
+                    sh:minCount 1 ;
+                    sh:maxCount 1 ;
+                    sh:message "A list cell must have exactly one rdf:rest value."@en ;
+                ] ;
             ]
-        ) ;
-        sh:path (
-            [
-                sh:zeroOrMorePath rdf:rest ;
-            ]
-            rdf:first
         ) ;
     ] ;
-    sh:targetClass rdf:List ;
      .
 
 ha:ActionShape a sh:PropertyShape ;
