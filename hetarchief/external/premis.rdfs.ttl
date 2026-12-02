@@ -1,3 +1,4 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX owl: <http://www.w3.org/2002/07/owl#>
 PREFIX premis: <http://www.loc.gov/premis/rdf/v3/>
@@ -56,6 +57,7 @@ premis:License a rdfs:Class, owl:Class ;
     rdfs:isDefinedBy premis: ;
     owl:disjointWith premis:Copyright, premis:InstitutionalPolicy, premis:Statute ;
     skos:definition "A license agreement or other legal document that grants rights."@en, "Un accord de licence ou un autre document juridique qui accorde les droits."@fr, "Een licentieovereenkomst of ander juridisch document dat rechten verleent."@nl ;
+    rdfs:subClassOf premis:RightsBasis;
      .
 
 premis:Object a rdfs:Class, owl:Class ;

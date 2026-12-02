@@ -1,3 +1,7 @@
+@prefix ha: <http://sensormeasurement.appspot.com/ont/home/homeActivity#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix premis: <http://www.loc.gov/premis/rdf/v3/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 PREFIX bibframe: <http://id.loc.gov/ontologies/bibframe/>
 PREFIX dc: <http://purl.org/dc/elements/1.1/>
 PREFIX dct: <http://purl.org/dc/terms/>
@@ -87,6 +91,7 @@ ha:AudiovisualCarrier a rdfs:Class ;
     skos:definition "A physical storage medium carrying recorded sound or audiovisual content, such as an audio cassette or videotape."@en, "Een fysiek opslagmedium met opgenomen geluid of audiovisuele inhoud, zoals een audiocassette of videoband."@nl, "Un support physique contenant des sons enregistrés ou du contenu audiovisuel, tel qu’une cassette audio ou une bande vidéo."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subClassOf ha:PhysicalCarrier ;
+    owl:disjointWith ha:ImageReel, ha:SoundReel ;
      .
 
 ha:AudiovisualAndPhotoCarrierRepresentation a rdfs:Class ;
@@ -253,13 +258,6 @@ ha:Episode a rdfs:Class ;
     rdfs:isDefinedBy ha: ;
     rdfs:seeAlso schema:Episode ;
     rdfs:subClassOf ha:Thing
-     .
-
-ha:FileFormat a rdfs:Class ;
-    rdfs:label "file format"@en, "bestandsformaat"@nl, "format de fichier"@fr ;
-    skos:definition "A specification of how information is encoded and structured in a digital file."@en, "Een specificatie van de codering en structuur van informatie in een digitaal bestand."@nl, "Une spécification de l’encodage et de la structure des informations dans un fichier numérique."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:seeAlso dct:FileFormat ;
      .
 
 ha:FilmCarrierRepresentation a rdfs:Class ;
@@ -490,6 +488,7 @@ ha:RightsStatement a rdfs:Class ;
     rdfs:label "rights statement"@en, "rechtenverklaring"@nl, "déclaration de droits"@fr ;
     skos:definition "A statement describing intellectual property rights, permissions or access conditions applicable to an archival resource."@en, "Een verklaring die intellectuele-eigendomsrechten, toestemmingen of toegangsvoorwaarden voor een archiefbron beschrijft."@nl, "Une déclaration décrivant les droits de propriété intellectuelle, les autorisations ou les conditions d’accès applicables à une ressource archivistique."@fr ;
     rdfs:isDefinedBy ha: ;
+    rdfs:subClassOf premis:RightsBasis ;
     rdfs:seeAlso dct:RightsStatement ;
      .
 
@@ -706,32 +705,10 @@ ha:hasAnnotationType a rdf:Property ;
     rdfs:seeAlso ebucore:annotationType ;
      .
 
-ha:hasArtMedium a rdf:Property ;
-    rdfs:label "has artistic medium"@en, "heeft artistiek medium"@nl, "a pour médium artistique"@fr ;
-    skos:definition "Describes the material or medium used to create an artwork, such as oil paint, ink or marble."@en, "Beschrijft het materiaal of medium waarmee een kunstwerk is gemaakt, zoals olieverf, inkt of marmer."@nl, "Décrit le matériau ou le médium utilisé pour créer une œuvre d’art, tel que la peinture à l’huile, l’encre ou le marbre."@fr ;
-    rdfs:domain premis:IntellectualEntity ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:range rdf:langString ;
-    rdfs:seeAlso schema:artMedium, dct:medium .
-
-ha:hasArtform a rdf:Property ;
-    rdfs:label "has art form"@en, "heeft kunstvorm"@nl, "a pour forme artistique"@fr ;
-    skos:definition "Specifies the artistic form of a work, such as painting, sculpture or photography."@en, "Geeft de kunstvorm van een werk aan, zoals schilderkunst, beeldhouwkunst of fotografie."@nl, "Indique la forme artistique d’une œuvre, telle que la peinture, la sculpture ou la photographie."@fr ;
-    rdfs:domain premis:IntellectualEntity ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:range rdf:langString ;
-    rdfs:seeAlso schema:artform ;
-     .
-
 ha:hasAspectRatio a rdf:Property ;
     rdfs:label "has aspect ratio"@en, "heeft beeldverhouding"@nl, "a pour rapport d’image"@fr ;
     skos:definition "Records the ratio of image width to image height for content on a film reel."@en, "Legt de verhouding tussen beeldbreedte en beeldhoogte vast voor de inhoud op een filmspoel."@nl, "Consigne le rapport entre la largeur et la hauteur de l’image pour le contenu d’une bobine de film."@fr ;
-    rdfs:domain [
-        owl:unionOf (
-            ha:ImageReel
-            ha:SoundReel
-        ) ;
-    ] ;
+    rdfs:domain [ owl:unionOf ( ha:ImageReel ha:AudiovisualCarrier ) ] ;
     rdfs:isDefinedBy ha: ;
     rdfs:range xsd:string ;
      .
@@ -739,7 +716,7 @@ ha:hasAspectRatio a rdf:Property ;
 ha:hasAudioNoiseReduction a rdf:Property ;
     rdfs:label "has audio noise reduction"@en, "heeft audioruisonderdrukking"@nl, "a pour réduction du bruit audio"@fr ;
     skos:definition "Specifies the noise reduction technology used for audio recorded on a physical carrier."@en, "Geeft de ruisonderdrukkingstechniek aan voor audio die op een fysieke drager is opgenomen."@nl, "Indique la technique de réduction du bruit utilisée pour l’audio enregistré sur un support physique."@fr ;
-    rdfs:domain ha:PhysicalCarrier ;
+    rdfs:domain ha:AudiovisualCarrier ;
     rdfs:isDefinedBy ha: ;
     rdfs:range xsd:string ;
      .
@@ -747,7 +724,7 @@ ha:hasAudioNoiseReduction a rdf:Property ;
 ha:hasAudioRecordingSpeed a rdf:Property ;
     rdfs:label "has audio recording speed"@en, "heeft audio-opnamesnelheid"@nl, "a pour vitesse d’enregistrement audio"@fr ;
     skos:definition "Records the speed at which audio was recorded on a carrier, with an appropriate unit or controlled value."@en, "Legt de snelheid vast waarmee audio op een drager is opgenomen, met een passende eenheid of gecontroleerde waarde."@nl, "Consigne la vitesse d’enregistrement audio sur un support, avec une unité appropriée ou une valeur contrôlée."@fr ;
-    rdfs:domain ha:PhysicalCarrier ;
+    rdfs:domain ha:AudiovisualCarrier ;
     rdfs:isDefinedBy ha: ;
     rdfs:range ha:QuantitativeValue ;
      .
@@ -850,7 +827,7 @@ ha:hasClassification a rdf:Property, owl:ObjectProperty ;
     rdfs:domain [ owl:unionOf ( ha:Organization premis:IntellectualEntity ha:CarrierRepresentation ) ] ;
     rdfs:isDefinedBy ha: ;
     rdfs:range skos:Concept ;
-    rdfs:seeAlso org:classification, schema:additionalType, dct:type;
+    rdfs:seeAlso org:classification, schema:additionalType, dct:type, schema:artform;
      .
 
 ha:hasCollectionSize a rdf:Property ;
@@ -2417,6 +2394,7 @@ ha:hasFormat a rdf:Property ;
     rdfs:label "has format"@en, "heeft formaat"@nl, "a pour format"@fr ;
     skos:definition "Describes the file format, physical medium or dimensions of an archival resource."@en, "Beschrijft het bestandsformaat, het fysieke medium of de afmetingen van een archiefbron."@nl, "Décrit le format de fichier, le support physique ou les dimensions d’une ressource archivistique."@fr ;
     rdfs:isDefinedBy ha: ;
+    rdfs:domain premis:File;
     rdfs:range ha:FileFormat ;
     rdfs:seeAlso dc:format, dct:format, ebucore:hasFormat ;
      .

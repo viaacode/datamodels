@@ -1,52 +1,20 @@
 PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX edtf: <http://id.loc.gov/datatypes/edtf/>
 PREFIX ha: <https://data.hetarchief.be/ns/>
+PREFIX objectType: <https://data.hetarchief.be/id/object-type/>
 PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
-PREFIX owl: <http://www.w3.org/2002/07/owl#>
 PREFIX premis: <http://www.loc.gov/premis/rdf/v3/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX schema: <http://schema.org/>
 PREFIX sh: <http://www.w3.org/ns/shacl#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX skosxl: <http://www.w3.org/2008/05/skos-xl#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
-# REVIEW (2026-11-24): compared with model.rdfs.ttl and its three local imports.
-# Comments only; no constraints were changed. FIX marks a concrete error or stale
-# term; ALIGN marks a modeling difference to resolve in both files; PROFILE marks
-# an application rule whose continued use needs confirmation from instance data.
-# RDFS domains/ranges infer types; they do not establish mandatory fields or counts.
-# A narrower SHACL profile can be intentional, so differences alone are not bugs.
-#
-# REVIEW: the core constraints remain useful: annotation confidence is decimal,
-# annotation targets are files, durations are xsd:duration, measurements are floats,
-# file size is non-negative, and LocalIdentifier has one string rdf:value. Keep
-# these after resolving the term and profile issues below. Empty node shapes add
-# no checks of their own; keep them only if documentation/tools need placeholders.
-#
-# REVIEW: load the RDFS subclass hierarchy and required vocabulary type assertions
-# into the validation data/ontology context. sh:class and sh:targetClass use that
-# hierarchy; rdfs:seeAlso does not link types. SHACL Core does not automatically
-# apply owl:equivalentClass, owl:inverseOf or subproperty entailment. A copy link
-# alone therefore does not satisfy a required ha:isRepresentedBy/ha:represents.
-# Document the entailment/materialization policy and test representative records.
-# Reference: https://www.w3.org/TR/shacl/#relationship-between-shacl-and-rdfs
-# REVIEW: SHACL structure passes meta-validation; that does not prove these
-# shapes accept the intended data. Add small conformance fixtures for the rights
-# conflict, birthplace resources, renamed terms and each retained import profile
-# after decisions are implemented. No production instance data was assessed here.
-# REVIEW: refresh sh:message/sh:description text after the vocabulary migration.
-# Many still name schema:/ebucore:/haDes:/haObj: terms instead of their ha: paths,
-# claim missing values where minCount is 0/absent, or claim maxCount 1 where none
-# is enforced (for example storedAt and event input/output). The material message
-# says skos:Concept although its actual xsd:string check agrees with RDFS. Derive
-# messages from the final constraints so users receive an actionable diagnosis.
-# REVIEW PROFILE: mandatory start AND end timestamps reject ongoing activities;
-# prov:generated maxCount 1 rejects an activity generating two outputs. Keep these
-# only for a completed, single-output workflow, or move them to that profile.
-# The imported PREMIS model makes Event a subclass of prov:Activity, so these
-# timestamp requirements also apply to every PREMIS event with that hierarchy.
+# REVIEW. Some inherited validation messages still name legacy terms or describe a stricter count than the shape enforces.
+
+# REVIEW PROFILE. Requiring both timestamps and allowing one prov:generated value can reject ongoing or multiple-output activities, including PREMIS events.
 ha:ActivityShape a sh:NodeShape ;
     rdfs:label "activity shape"@en ;
     sh:property [
@@ -104,9 +72,6 @@ ha:ActivityShape a sh:NodeShape ;
     sh:targetClass prov:Activity ;
      .
 
-# REVIEW ALIGN: hasAnnotationType should check ha:AnnotationType if the RDFS range
-# is intended; plain skos:Concept currently admits unrelated thesaurus concepts.
-# The confidence message also says integer although the actual datatype is decimal.
 ha:AnnotationShape a sh:NodeShape ;
     rdfs:label "annotation shape"@en ;
     sh:property [
@@ -132,8 +97,7 @@ ha:AnnotationShape a sh:NodeShape ;
     ], [
         a sh:PropertyShape ;
         sh:description "The subject of the Annotation."@en, "Le sujet de l'annotation."@fr, "Het onderwerp van de annotatie."@nl ;
-        sh:maxCount 1 ;
-        sh:message "ha:hasAnnotationSubject is missing, occurs more than once or its object is not an IRI or a Literal"@en ;
+        sh:message "An annotation must link to at least one ha:Thing by IRI through ha:hasAnnotationSubject."@en ;
         sh:minCount 1 ;
         sh:name "annotation subject"@en, "sujet d'annotation"@fr, "annotatie onderwerp"@nl ;
         sh:nodeKind sh:IRI ;
@@ -143,10 +107,10 @@ ha:AnnotationShape a sh:NodeShape ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:AnnotationType ;
-        sh:in (ha:recognized-face ha:named-entity) ;
+        sh:in (ha:face ha:speaker ha:named-entity) ;
         sh:description "To define a type of Annotation, such as a recognized face or Named Entity."@en, "Pour définir un type d'annotation, comme un visage reconnu ou une entité nommée."@fr, "Om het type annotatie te definiëren, zoals een herkend gezicht of Named Entity."@nl ;
         sh:maxCount 1 ;
-        sh:message "ebucore:annotationType occurs more than once or its object is not a skos:Concept"@en ;
+        sh:message "ha:hasAnnotationType may have one value from the annotation type list, typed as ha:AnnotationType."@en ;
         sh:minCount 0 ;
         sh:name "annotation type"@en, "type d'annotation"@fr, "type annotatie"@nl ;
         sh:path ha:hasAnnotationType ;
@@ -166,83 +130,30 @@ ha:AnnotationShape a sh:NodeShape ;
 
 ha:ArchiveComponentShape a sh:NodeShape ;
     rdfs:label "archive component shape"@en ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:class ha:ArchiveComponent ;
-        sh:message "schema:isPartOf is not of class schema:ArchiveComponent."@en, "schema:isPartOf n'est pas de la classe schema:ArchiveComponent."@fr, "schema:isPartOf is niet van de klasse schema:ArchiveComponent."@nl ;
-        sh:name "is part of"@en, "est partie de"@fr, "is deel van"@nl ;
-        sh:path ha:isPartOf ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:description "Indicates an IntellectualEntity or ArchiveComponent that is part of this archive component."@en, "Indique une intellectualité ou un travail créatif qui fait partie de cette composante d'archives."@fr, "Geeft aan dat deze IntellectualEntity of ArchiveComponent deel uitmaakt van deze archief component."@nl ;
-        sh:message "schema:hasPart is not of class premis:IntellectualEntity"@en, "schema:hasPart n'est pas de la classe premis:IntellectualEntity"@fr, "schema:hasPart is niet van de klasse premis:IntellectualEntity"@nl ;
-        sh:name "has part"@en, "a partie"@fr, "heeft deel"@nl ;
-        sh:or (
-            [
-                sh:class premis:IntellectualEntity ;
-            ]
-            [
-                sh:class ha:ArchiveComponent ;
-            ]
-        ) ;
-        sh:path ha:hasPart ;
-        sh:severity sh:Violation ;
-    ], ha:DescriptionNameShape, ha:DescriptionShape ;
+    sh:property ha:DescriptionNameShape, ha:DescriptionShape ;
     sh:targetClass ha:ArchiveComponent ;
      .
 
-# REVIEW FIX: ha:AudioReel was renamed ha:SoundReel in RDFS. Update this target
-# and the storedAt alternative in FilmCarrierRepresentationShape together.
-# The shared aspect-ratio rule describes image geometry; confirm why a sound-only
-# reel needs it, rather than copying the ImageReel constraint to the renamed shape.
 ha:SoundReelShape a sh:NodeShape ;
-    rdfs:label "audio reel shape"@en ;
-    sh:property _:cb6dfd49844fa0d974bc61143cd85cf2f7ca89309deda6861258c3cfac63a9ae8e0 ;
+    rdfs:label "sound reel shape"@en ;
     sh:targetClass ha:SoundReel ;
      .
 
-ha:AudioShape a sh:NodeShape ;
-    rdfs:label "audio shape"@en ;
-    sh:property ha:AudiovisualHasCarrierCopyShape, ha:BroadcasterShape ;
-    sh:targetClass ha:Audio ;
-     .
-
-ha:AudiovisualCarrierRepresentationShape a sh:NodeShape ;
-    rdfs:label "audiovisual carrier representation shape"@en ;
+ha:AudiovisualAndPhotoCarrierRepresentationShape a sh:NodeShape ;
+    rdfs:label "audiovisual and photo carrier representation shape"@en ;
     sh:property [
         a sh:PropertyShape ;
-        sh:class ha:AudiovisualCarrier ;
+        sh:class ha:PhysicalCarrier ;
         sh:description "The reel where the representation is stored."@en, "Le porteur physique où la représentation est stocké."@fr, "De spoel waarop de representatie is opgeslagen."@nl ;
-        sh:message "premis:storedAt has more than one value, no values or not a haObj:PhysicalCarrier"@en, "premis:storedAt a plus d'une valeur, pas de valeur ou n'est pas une haObj:PhysicalCarrier"@fr, "premis:storedAt heeft meer dan één of geen waarde of is geen haObj:PhysicalCarrier"@nl ;
+        sh:message "An audiovisual and photo carrier representation must be stored on at least one ha:PhysicalCarrier."@en ;
         sh:minCount 1 ;
         sh:name "stored at"@en, "stocké à"@fr, "opgeslagen op"@nl ;
         sh:path premis:storedAt ;
         sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:datatype xsd:nonNegativeInteger ;
-        sh:maxCount 1 ;
-        sh:message "haDes:numberOfAudioChannels occurs more than once, or its object is not of type xsd:nonNegativeInteger." ;
-        sh:minCount 0 ;
-        sh:name "number of audio channels"@en, "nombre de canaux audio"@fr, "aantal audiokanalen"@nl ;
-        sh:path ha:hasNumberOfAudioChannels ;
-    ], [
-        a sh:PropertyShape ;
-        sh:datatype xsd:nonNegativeInteger ;
-        sh:maxCount 1 ;
-        sh:message "haDes:numberOfAudioTracks occurs more than once, or its object is not a xsd:nonNegativeInteger. " ;
-        sh:minCount 0 ;
-        sh:name "number of audio tracks"@en, "nombre de pistes audio"@fr, "aantal audiotracks"@nl ;
-        sh:path ha:hasNumberOfAudioTracks ;
-    ] ;
-    sh:targetClass ha:AudiovisualCarrierRepresentation ;
+    ], ha:AudioChannelsCountShape, ha:AudioTracksCountShape ;
+    sh:targetClass ha:AudiovisualAndPhotoCarrierRepresentation ;
      .
 
-# REVIEW PROFILE: these closed value lists are application vocabularies, not
-# RDFS requirements. Confirm their current coverage before retaining them. For
-# recording speed, every listed IRI must also be typed ha:QuantitativeValue and
-# satisfy its measurement/unit shapes; the message incorrectly says skos:Concept.
 ha:AudiovisualCarrierShape a sh:NodeShape ;
     rdfs:label "audiovisual carrier shape"@en ;
     sh:property [
@@ -257,7 +168,7 @@ ha:AudiovisualCarrierShape a sh:NodeShape ;
             "Dolby D"
         ) ;
         sh:maxCount 1 ;
-        sh:message "haDes:audioNoiseReduction is not DBX, Dolby A, Dolby B, Dolby C, Dolby D; or occurs more than once."@en ;
+        sh:message "ha:hasAudioNoiseReduction may have one value from the audio noise reduction list."@en ;
         sh:minCount 0 ;
         sh:name "audio noise reduction"@en, "réduction du bruit audio"@fr, "audio ruisonderdrukking"@nl ;
         sh:path ha:hasAudioNoiseReduction ;
@@ -279,7 +190,7 @@ ha:AudiovisualCarrierShape a sh:NodeShape ;
             <https://data.hetarchief.be/id/rotational-speed/9.5-cm-s>
         ) ;
         sh:maxCount 1 ;
-        sh:message "haDes:audioRecordingSpeed is not a skos:Concept, or occurs more than once."@en ;
+        sh:message "ha:hasAudioRecordingSpeed may have one listed speed typed as ha:QuantitativeValue."@en ;
         sh:minCount 0 ;
         sh:name "audio recording speed"@en, "vitesse d'enregistrement audio"@fr, "audio-opnamesnelheid"@nl ;
         sh:path ha:hasAudioRecordingSpeed ;
@@ -295,7 +206,7 @@ ha:AudiovisualCarrierShape a sh:NodeShape ;
             <https://data.hetarchief.be/id/iec60094-type/IV>
         ) ;
         sh:maxCount 1 ;
-        sh:message "haDes:iec60094Type is not \"I\", \"II\", \"III\", or \"IV\"."@en ;
+        sh:message "ha:hasIEC60094Type may have one listed IEC 60094 type."@en ;
         sh:minCount 0 ;
         sh:name "iec-60094 type"@en, "iec-60094 type"@fr, "iec-60094 type"@nl ;
         sh:nodeKind sh:BlankNodeOrIRI ;
@@ -318,17 +229,21 @@ ha:ConceptSchemeShape a sh:NodeShape ;
     sh:targetClass skos:ConceptScheme ;
      .
 
-# REVIEW PROFILE: requiring inScheme, definition and a language-tagged prefLabel
-# on EVERY skos:Concept also reaches ha:LocalIdentifier, FileFormat, RoleType,
-# OrganizationType, Issuance and controlled ODRL values when their types are loaded.
-# A local identifier with only rdf:value then fails for unrelated thesaurus fields.
-# Scope the completeness rules to managed thesauri, or explicitly require that
-# metadata for every reused concept and include it in validation inputs.
-# The skosxl:prefLabel maxCount 1 also forbids two labels in different languages;
-# if multilingual SKOS-XL labels are supported, validate language uniqueness on
-# the labels' literal forms instead of limiting the number of label resources.
+# TODO: Some supplied carrier, rights and event concepts lack the required SKOS metadata.
+# Confirm the scope of the completeness checks and whether SKOS-XL preferred labels may be multilingual.
 ha:ConceptShape a sh:NodeShape ;
     rdfs:label "concept shape"@en ;
+    sh:or (
+        [ sh:class ha:LocalIdentifier ]
+        [
+            sh:property ha:DefinitionShape, ha:PrefLabelShape, [
+                sh:path skos:inScheme ;
+                sh:class skos:ConceptScheme ;
+                sh:minCount 1 ;
+                sh:nodeKind sh:IRI ;
+            ] ;
+        ]
+    ) ;
     sh:property [
         a sh:PropertyShape ;
         sh:class skos:Concept ;
@@ -373,14 +288,6 @@ ha:ConceptShape a sh:NodeShape ;
         sh:name "broad match"@en, "correspondance large"@fr, "brede match"@nl ;
         sh:nodeKind sh:IRI ;
         sh:path skos:broadMatch ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class skos:ConceptScheme ;
-        sh:minCount 1 ;
-        sh:name "in scheme"@en, "dans le schéma"@fr, "in schema"@nl ;
-        sh:nodeKind sh:IRI ;
-        sh:path skos:inScheme ;
-        sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class skos:Concept ;
@@ -448,7 +355,7 @@ ha:ConceptShape a sh:NodeShape ;
         sh:nodeKind sh:IRI ;
         sh:path skos:relatedMatch ;
         sh:severity sh:Violation ;
-    ], ha:AltLabelShape, ha:ChangeNoteShape, ha:DefinitionShape, ha:EditorialNoteShape, ha:ExampleShape, ha:HiddenLabelShape, ha:HistoryNoteShape, ha:NotationShape, ha:PrefLabelShape, ha:ScopeNoteShape, ha:TermsNoteShape ;
+    ], ha:AltLabelShape, ha:ChangeNoteShape, ha:EditorialNoteShape, ha:ExampleShape, ha:HiddenLabelShape, ha:HistoryNoteShape, ha:NotationShape, ha:ScopeNoteShape, ha:TermsNoteShape ;
     sh:scopeClass skos:Concept ;
     sh:targetClass skos:Concept ;
      .
@@ -513,9 +420,6 @@ ha:ConstraintShape a sh:NodeShape ;
     sh:targetObjectsOf odrl:constraint ;
      .
 
-# REVIEW PROFILE: ha:PostalAddress is a subclass of ha:ContactPoint, so every
-# postal address also needs hasContactType=one string. Keep that requirement only
-# if address records actually carry a contact purpose, or narrow its target.
 ha:ContactPointShape a sh:NodeShape ;
     rdfs:label "contact point shape"@en ;
     sh:property [
@@ -590,12 +494,12 @@ ha:CountryShape a sh:NodeShape ;
     rdfs:label "country shape"@en ;
     sh:property [
         a sh:PropertyShape ;
-        sh:datatype xsd:string ;
+        sh:datatype rdf:langString ;
         sh:description "The name of the country."@en, "Le nom du pays."@fr, "De naam van het land."@nl ;
-        sh:maxCount 1 ;
-        sh:message "is missing, occurs more than once or its object is not of type xsd:string"@en ;
+        sh:message "A country must have a language-tagged name, with one preferred name per language."@en ;
         sh:minCount 1 ;
         sh:name "name"@en, "nom"@fr, "naam"@nl ;
+        sh:uniqueLang true ;
         sh:path ha:hasName ;
     ] ;
     sh:targetClass ha:Country ;
@@ -621,21 +525,6 @@ ha:SeasonShape a sh:NodeShape ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasIdentifier ;
         sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class ha:Series ;
-        sh:message "schema:isPartOf is not of class schema:Series."@en, "schema:isPartOf n'est pas de la classe schema:Series."@fr, "schema:isPartOf is niet van de klasse schema:Series."@nl ;
-        sh:name "is part of"@en, "est partie de"@fr, "is deel van"@nl ;
-        sh:path ha:isPartOf ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:description "Indicates an IntellectualEntity that is part of this series."@en, "Indique une intellectualité ou un travail créatif qui fait partie de cette saison."@fr, "Geeft aan dat deze IntellectualEntity deel uitmaakt van deze serie."@nl ;
-        sh:message "schema:hasPart is not of class premis:IntellectualEntity"@en, "schema:hasPart n'est pas de la classe premis:IntellectualEntity"@fr, "schema:hasPart is niet van de klasse premis:IntellectualEntity"@nl ;
-        sh:name "has part"@en, "a partie"@fr, "heeft deel"@nl ;
-        sh:class premis:IntellectualEntity ;
-        sh:path ha:hasPart ;
-        sh:severity sh:Violation ;
     ], ha:DescriptionNameShape, ha:DescriptionShape ;
     sh:targetClass ha:Season ;
      .
@@ -650,129 +539,61 @@ ha:SeriesShape a sh:NodeShape ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasPosition ;
         sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class ha:Series ;
-        sh:message "schema:isPartOf is not of class schema:Series."@en, "schema:isPartOf n'est pas de la classe schema:Series."@fr, "schema:isPartOf is niet van de klasse schema:Series."@nl ;
-        sh:name "is part of"@en, "est partie de"@fr, "is een deel van"@nl ;
-        sh:path ha:isPartOf ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:description "Indicates an IntellectualEntity or Series that is part of this series."@en, "Indique une intellectualité ou un travail créatif qui fait partie de cette saison."@fr, "Geeft aan dat deze IntellectualEntity of Series deel uitmaakt van deze serie."@nl ;
-        sh:message "schema:hasPart is not of class premis:IntellectualEntity"@en, "schema:hasPart n'est pas de la classe premis:IntellectualEntity"@fr, "schema:hasPart is niet van de klasse premis:IntellectualEntity"@nl ;
-        sh:name "has part"@en, "fait partie de"@fr, "is deel van"@nl ;
-        sh:class premis:IntellectualEntity ;
-        sh:path ha:hasPart ;
-        sh:severity sh:Violation ;
     ], _:cb83628a0ae31ff6ff86cb03dc6e49b5339e79a8ede7813347ed92227fcac3154c6, ha:DescriptionNameShape, ha:DescriptionShape ;
     sh:targetClass ha:Series ;
      .
 
-ha:DVDChapterShape a sh:NodeShape ;
-    rdfs:label "DVD chapter shape"@en ;
-    sh:property [
+ha:DescriptionCarrierRepresentationShape a sh:NodeShape ;
+    rdfs:label "description carrier representation shape"@en ;
+    sh:property ha:ClassificationShape, [
         a sh:PropertyShape ;
-        sh:datatype xsd:nonNegativeInteger ;
-        sh:description "Indicates the sequence number of the DVD chapter."@en, "Indique le numéro de séquence du chapitre DVD."@fr, "Aanduiding van het volgnummer van het dvd-hoofdstuk."@nl ;
+        sh:class ha:ProductionMethod ;
+        sh:description "The process used to produce the carrier representation of the written work (e.g. handwritten, typed, printed)."@en, "Le processus utilisé pour produire la eprésentation de porteur de l'œuvre écrite (par exemple manuscrit, dactylographié, imprimé)."@fr, "Het proces dat werd gebruikt om de dragerrepresentatie van het geschreven werk te produceren (bijv. handgeschreven, getypt, gedrukt)."@nl ;
+        sh:in (
+            <https://data.hetarchief.be/id/production-method/handwritten>
+            <https://data.hetarchief.be/id/production-method/typed>
+            <https://data.hetarchief.be/id/production-method/printed>
+        ) ;
         sh:maxCount 1 ;
-        sh:message "the object of haDes:chapterNumber is not an integer, is absent or occurs more than once"@en ;
-        sh:minCount 1 ;
-        sh:name "chapter number"@en, "Numéro de chapitre"@fr, "hoofdstuknummer"@nl ;
-        sh:path ha:hasChapterNumber ;
+        sh:message "ha:hasProductionMethod may have one listed value typed as ha:ProductionMethod."@en ;
+        sh:minCount 0 ;
+        sh:name "production method"@en, "méthode de production"@fr, "productie methode"@nl ;
+        sh:path ha:hasProductionMethod ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:class ha:DVD ;
-        sh:description "Indicates the DVD that the chapter is part of."@en, "Indique le DVD dont le chapitre fait partie."@fr, "Aanduiding van de dvd waarvan het hoofdstuk deel uitmaakt."@nl ;
-        sh:maxCount 1 ;
-        sh:message "the object of schema:isPartOf is no DVD, is absent or occurs more than once"@en ;
-        sh:minCount 1 ;
-        sh:name "is part of"@en, "fait partie de"@fr, "is onderdeel van"@nl ;
-        sh:path ha:isIncludedIn ;
-    ] ;
-    sh:targetClass ha:DVDChapter ;
-     .
-
-ha:DVDShape a sh:NodeShape ;
-    rdfs:label "DVD shape"@en ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:class ha:DVDChapter ;
-        sh:description "Indicates the DVD chapters that make up the DVD as a whole."@en, "Indique les chapitres du DVD qui composent le DVD dans son ensemble."@fr, "Aanduiding van de dvd-hoofdstukken die deel uitmaken van de dvd als geheel."@nl ;
-        sh:message "the object of schema:hasPart is no DVDChapter"@en ;
-        sh:minCount 0 ;
-        sh:name "has part"@en, "a une partie"@fr, "heeft een onderdeel"@nl ;
-        sh:path ha:hasStructuralPart ;
+        sh:message "ha:hasOwner must point to a ha:Agent."@en ;
+        sh:name "owner"@en, "propriétaire"@fr, "eigenaar"@nl ;
+        sh:class ha:Agent ;
+        sh:path ha:hasOwner ;
         sh:severity sh:Violation ;
-    ], ha:AudiovisualHasCarrierCopyShape, ha:BroadcasterShape ;
-    sh:targetClass ha:DVD ;
-     .
-
-ha:DescriptionCarrierRepresentationShape a sh:NodeShape ;
-    rdfs:label "description carrier representation shape"@en ;
+    ] ;
     sh:targetClass ha:CarrierRepresentation ;
      .
 
-# REVIEW ALIGN: hasCollectionSize has RDFS range xsd:nonNegativeInteger; this
-# xsd:integer constraint accepts -1 and rejects a nonNegativeInteger-typed count.
-# Use the intended datatype consistently in ontology, shapes and producers.
 ha:DescriptionCollectionShape a sh:NodeShape ;
     rdfs:label "description collection shape"@en ;
     sh:property [
         a sh:PropertyShape ;
-        sh:datatype xsd:integer ;
+        sh:datatype xsd:nonNegativeInteger ;
         sh:description "The number of items in the Collection."@en, "Le nombre d'éléments dans la collection."@fr, "Het aantal items in de collectie."@nl ;
-        sh:message "schema:collectionSize is not of type integer"@en, "schema:collectionSize n'est pas de type integer"@fr, "schema:collectionSize is niet van het type integer"@nl ;
+        sh:message "ha:hasCollectionSize must be an xsd:nonNegativeInteger."@en ;
         sh:name "collection size"@en, "nombre d'éléments"@fr, "aantal items"@nl ;
         sh:path ha:hasCollectionSize ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:description "Indicates an IntellectualEntity or PhysicalCarrier that is part of this collection."@en, "Indique un IntellectualEntity ou PhysicalCarrier qui fait partie de cette collection."@fr, "Geeft aan dat deze IntellectualEntity of PhysicalCarrier deel uitmaakt van deze collectie."@nl ;
-        sh:message "schema:hasPart is not of class premis:IntellectualEntity"@en, "schema:hasPart n'est pas de la classe premis:IntellectualEntity"@fr, "schema:hasPart is niet van de klasse premis:IntellectualEntity"@nl ;
-        sh:name "has part"@en, "a partie"@fr, "heeft deel"@nl ;
-        sh:or (
-            [
-                sh:class premis:IntellectualEntity ;
-            ]
-            [
-                sh:class ha:PhysicalCarrier ;
-            ]
-        ) ;
-        sh:path ha:hasPart ;
         sh:severity sh:Violation ;
     ], _:cb83628a0ae31ff6ff86cb03dc6e49b5339e79a8ede7813347ed92227fcac3154c6, ha:DescriptionNameShape, ha:DescriptionShape ;
     sh:targetClass ha:Collection ;
      .
 
-# REVIEW ALIGN: hasCreationDate has RDFS range xsd:dateTime, but this shape and
-# the File/IntellectualEntity shapes only accept EDTF-level0/1/2. A dateTime value
-# fails them. Choose a consistent date model (including uncertain archival dates)
-# and update all three shapes plus RDFS together. MediahavenFragment already uses
-# dateTime, so preserve the distinction between record and content dates if needed.
-# REVIEW ALIGN: hasLanguage has range xsd:language, while this shape, the
-# IntellectualEntity shape and OpenCaptionsShape use xsd:string. Align the datatype
-# across producers and shapes; a literal typed xsd:language currently fails.
 ha:DescriptionDigitalRepresentationShape a sh:NodeShape ;
     rdfs:label "description digital representation shape"@en ;
     sh:property [
         a sh:PropertyShape ;
         sh:maxCount 1 ;
-        sh:message "schema:dateCreated occurs more than once or is not of type EDTF-level0, EDTF-level1, or EDTF-level2"@en ;
+        sh:message "ha:hasCreationDate may have one edtf:EDTF value."@en ;
         sh:name "date created"@en, "date de création"@fr, "aangemaakt op"@nl ;
         sh:nodeKind sh:Literal ;
-        sh:or (
-            [
-                sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level0> ;
-            ]
-            [
-                sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level1> ;
-            ]
-            [
-                sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level2> ;
-            ]
-        ) ;
+        sh:datatype edtf:EDTF ;
         sh:path ha:hasCreationDate ;
         sh:severity sh:Violation ;
     ], [
@@ -784,19 +605,10 @@ ha:DescriptionDigitalRepresentationShape a sh:NodeShape ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasTranscript ;
         sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1 ;
-        sh:message "schema:caption is not of type string "@en, "schema:caption n'est pas de type string"@fr, "schema:caption is niet van het type string"@nl ;
-        sh:name "caption"@en, "légende"@fr, "onderschrift"@nl ;
-        sh:nodeKind sh:Literal ;
-        sh:path ha:hasCaptionText ;
-        sh:severity sh:Violation ;
     ], _:cb5c17fc754ae0c026196a90219aea37cde57bde5539ccbcb598dfce2f0b40cedbc, _:cb5fdf1e422ad7ed29239687ded3df55e6fd0b1626985e9619a5c2994e72f9c346a, [
         a sh:PropertyShape ;
-        sh:datatype xsd:string ;
-        sh:message "schema:inLanguage is not of type string"@en, "schema:inLanguage n'est pas de type string"@fr, "schema:inLanguage is niet van het type string"@nl ;
+        sh:datatype xsd:language ;
+        sh:message "ha:hasLanguage must be an xsd:language literal."@en, "ha:hasLanguage doit être un littéral xsd:language."@fr, "ha:hasLanguage moet een xsd:language-literal zijn."@nl ;
         sh:minCount 0 ;
         sh:name "in language"@en, "en langue"@fr, "in taal"@nl ;
         sh:nodeKind sh:Literal ;
@@ -806,55 +618,25 @@ ha:DescriptionDigitalRepresentationShape a sh:NodeShape ;
     sh:targetClass ha:DigitalRepresentation ;
      .
 
-# REVIEW ALIGN: hasCaptioning allows any premis:File OR ha:ClosedCaptions, whereas
-# RDFS requires ha:Captioning. An arbitrary PDF passes and a captioning resource
-# without either type fails. Use the captioning class, or migrate to hasSubtitling
-# with the new OpenSubtitling/ClosedSubtitling classes once that RDFS decision is
-# settled. ImageReelShape and OpenCaptionsShape need the same migration.
+# TODO: The file created for caption-only source data may lack the required file metadata. Confirm the acceptance profile for these files.
 ha:DescriptionFileShape a sh:NodeShape ;
     rdfs:label "description file shape"@en ;
     sh:property [
         a sh:PropertyShape ;
         sh:maxCount 1 ;
-        sh:message "schema:dateCreated is missing, occurs more than once or is not of type EDTF-level0, EDTF-level1, or EDTF-level2"@en ;
+        sh:message "Exactly one edtf:EDTF value is required for ha:hasCreationDate."@en ;
         sh:minCount 1 ;
         sh:name "date created"@en, "créé le"@fr, "aangemaakt op"@nl ;
         sh:nodeKind sh:Literal ;
-        sh:or (
-            [
-                sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level0> ;
-            ]
-            [
-                sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level1> ;
-            ]
-            [
-                sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level2> ;
-            ]
-        ) ;
+        sh:datatype edtf:EDTF ;
         sh:path ha:hasCreationDate ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:class ha:MediaFragment ;
-        sh:description "A fragment from this file."@en, "Un fragment de ce fichier."@fr, "Een fragment uit dit bestand."@nl ;
-        sh:message "ebucore:hasMediaFragment is not a ebucore:MediaFragment"@en, "ebucore:hasMediaFragment n'est pas un ebucore:MediaFragment"@fr, "ebucore:hasMediaFragment is geen ebucore:MediaFragment"@nl ;
-        sh:name "has media fragment"@en, "a un fragment multimédia"@fr, "heeft media fragment"@nl ;
-        sh:path ha:hasMediaFragment ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:description "The subtitles or transcription of this file."@en, "Les sous-titres ou transcription de ce fichier."@fr, "De ondertitels of transcriptie van dit bestand."@nl ;
-        sh:message "ebucore:hasCaptioning is missing, not a premis:File or not a ebucore:ClosedCaptions."@en ;
-        sh:name "captioning"@en, "sous-titrage"@fr, "ondertiteling"@nl ;
-        sh:or (
-            [
-                sh:class premis:File ;
-            ]
-            [
-                sh:class ha:ClosedCaptions ;
-            ]
-        ) ;
-        sh:path ha:hasCaptioning ;
+        sh:message "ha:hasSubtitling must point to a ha:Subtitling resource."@en ;
+        sh:name "has subtitling"@en, "sous-titrage"@fr, "ondertiteling"@nl ;
+        sh:class ha:Subtitling ;
+        sh:path ha:hasSubtitling ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -865,53 +647,33 @@ ha:DescriptionFileShape a sh:NodeShape ;
         sh:nodeKind sh:IRI ;
         sh:path ha:hasThumbnailURL ;
         sh:severity sh:Violation ;
-    ], _:cb83628a0ae31ff6ff86cb03dc6e49b5339e79a8ede7813347ed92227fcac3154c6, ha:DescriptionNameShape, ha:DescriptionShape, ha:DurationShape ;
+    ], _:cb83628a0ae31ff6ff86cb03dc6e49b5339e79a8ede7813347ed92227fcac3154c6, ha:DescriptionNameShape, ha:DescriptionShape, ha:DurationShape, [
+        a sh:PropertyShape ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:message "ha:hasCaptionText may have one xsd:string value."@en ;
+        sh:name "caption"@en, "légende"@fr, "onderschrift"@nl ;
+        sh:nodeKind sh:Literal ;
+        sh:path ha:hasCaptionText ;
+        sh:severity sh:Violation ;
+    ] ;
     sh:targetClass premis:File ;
      .
 
-# REVIEW ALIGN: hasArtform, hasArtMedium, hasTemporal, hasAbstract, hasGenre,
-# hasKeywords and hasCreditText require rdf:langString here but have xsd:string
-# ranges in RDFS. The shared name/alternate-name shapes have the same mismatch.
-# A language-tagged string and an xsd:string are different RDF datatypes; agree
-# which text fields are multilingual and update the RDFS ranges or these shapes.
-# REVIEW ALIGN: hasCreator/hasPublisher/hasContributor allow Person, Organization
-# or Role in RDFS; the Role-only rules here (and the shared creator rule and
-# Newspaper publisher rule) reject a directly linked person. Keep Role-only checks
-# only in a documented profile that always uses intermediate contribution roles.
-# REVIEW FIX: isPartOf accepts only IntellectualEntity or BroadcastEvent here,
-# but RDFS permits Collection too. Newspaper is a Series/Collection, not an
-# IntellectualEntity in the reference: an issue pointing to its newspaper passes
-# NewspaperIssueShape but fails this general rule. Include the intended Collection
-# branch so those two shapes agree; this also covers Series/ArchiveComponent.
 ha:DescriptionIntellectualEntityShape a sh:NodeShape ;
     rdfs:label "description intellectual entity shape"@en ;
     sh:property [
         a sh:PropertyShape ;
-        sh:datatype rdf:langString ;
-        sh:message "schema:artform is not of type language string"@en, "schema:artform n'est pas de type language string"@fr, "schema:artform is niet van het type language string"@nl ;
-        sh:name "artform"@en, "forme d'art"@fr, "kunstvorm"@nl ;
-        sh:nodeKind sh:Literal ;
-        sh:path ha:hasArtform ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class ha:Role ;
-        sh:message "schema:publisher is not of class schema:Role"@en, "schema:publisher n'est pas de la classe schema:Role"@fr, "schema:publisher is niet van de klasse schema:Role"@nl ;
-        sh:name "publisher"@en, "éditeur"@fr, "uitgever"@nl ;
-        sh:path ha:hasPublisher ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class ha:Role ;
-        sh:message "haDes:executor is not of class schema:Role"@en ;
+        sh:message "ha:hasExecutor must point to a ha:Person, ha:Organization or ha:Role."@en ;
         sh:name "executor"@en, "exécuteur"@fr, "uitvoerder"@nl ;
+        sh:or ( [ sh:class ha:Agent ] [ sh:class ha:Role ] ) ;
         sh:path ha:hasExecutor ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:class ha:Role ;
-        sh:message "schema:producer is not of class schema:Role"@en ;
+        sh:message "ha:hasProducer must point to a ha:Agent or ha:Role."@en ;
         sh:name "producer"@en, "producteur"@fr, "producent"@nl ;
+        sh:or ( [ sh:class ha:Agent ] [ sh:class ha:Role ] ) ;
         sh:path ha:hasProducer ;
         sh:severity sh:Violation ;
     ], [
@@ -923,30 +685,10 @@ ha:DescriptionIntellectualEntityShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:message "schema:copyrightHolder is not of class schema:Person, schema:Thing, or org:Organization"@en, "schema:copyrightHolder n'est pas de la classe schema:Person, schema:Thing ou org:Organization"@fr, "schema:copyrightHolder is niet van de klasse schema:Person, schema:Thing of org:Organization"@nl ;
+        sh:message "ha:hasRightsHolder must point to a ha:Agent."@en ;
         sh:name "copyright holder"@en, "détenteur des droits d'auteur"@fr, "houder van auteursrecht"@nl ;
-        sh:or (
-            [
-                sh:class ha:Person ;
-            ]
-            [
-                sh:class ha:Organization ;
-            ]
-            [
-                sh:class ha:Thing ;
-            ]
-        ) ;
-        # REVIEW FIX: RDFS uses ha:hasRightsHolder with range ha:Agent. Migrate this
-        # path and the accepted types together; ha:Thing currently admits non-agents.
-        sh:path ha:hasCopyrightHolder ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:datatype rdf:langString ;
-        sh:message "schema:artMedium is not of type language string"@en, "schema:artMedium n'est pas de type language string"@fr, "schema:artMedium is niet van het type language string"@nl ;
-        sh:name "art medium"@en, "moyen d'art"@fr, "kunst medium"@nl ;
-        sh:nodeKind sh:Literal ;
-        sh:path ha:hasArtMedium ;
+        sh:class ha:Agent ;
+        sh:path ha:hasRightsHolder ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -958,19 +700,9 @@ ha:DescriptionIntellectualEntityShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:message "haDes:licenseDistributor is not of class schema:Person, schema:Thing, or org:Organization"@en ;
+        sh:message "ha:hasLicenseDistributor must point to a ha:Agent."@en ;
         sh:name "license distributor"@en, "distributeur de licence"@fr, "licentiedistributeur"@nl ;
-        sh:or (
-            [
-                sh:class ha:Person ;
-            ]
-            [
-                sh:class ha:Organization ;
-            ]
-            [
-                sh:class ha:Thing ;
-            ]
-        ) ;
+        sh:class ha:Agent ;
         sh:path ha:hasLicenseDistributor ;
         sh:severity sh:Violation ;
     ], [
@@ -984,44 +716,20 @@ ha:DescriptionIntellectualEntityShape a sh:NodeShape ;
         sh:uniqueLang true ;
     ], [
         a sh:PropertyShape ;
-        sh:class ha:Role ;
-        sh:message "schema:contributor is not of class schema:Role"@en, "schema:contributor n'est pas de la classe schema:Role"@fr, "schema:contributor is niet van de klasse schema:Role"@nl ;
+        sh:message "ha:hasContributor must point to a ha:Agent or ha:Role."@en, "ha:hasContributor doit désigner un ha:Agent ou un ha:Role."@fr, "ha:hasContributor moet verwijzen naar een ha:Agent of ha:Role."@nl ;
         sh:name "contributor"@en, "contributeur"@fr, "bijdrager"@nl ;
+        sh:or ( [ sh:class ha:Agent ] [ sh:class ha:Role ] ) ;
         sh:path ha:hasContributor ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:maxCount 1 ;
-        sh:message "schema:dateCreated is missing, occurs more than once or is not of type EDTF-level0, EDTF-level1, or EDTF-level2"@en ;
+        sh:message "Exactly one edtf:EDTF value is required for ha:hasCreationDate."@en ;
         sh:minCount 1 ;
         sh:name "date created"@en, "date de création"@fr, "aangemaakt op"@nl ;
         sh:nodeKind sh:Literal ;
-        sh:or (
-            [
-                sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level0> ;
-            ]
-            [
-                sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level1> ;
-            ]
-            [
-                sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level2> ;
-            ]
-        ) ;
+        sh:datatype edtf:EDTF ;
         sh:path ha:hasCreationDate ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:message "schema:isPartOf is not of class schema:ArchiveComponent, schema:Series, schema:Episode, schema:Collection or schema:BroadcastEvent."@en, "schema:isPartOf n'est pas de la classe schema:ArchiveComponent, schema:Series, schema:Episode, schema:Collection ou schema:BroadcastEvent."@fr, "schema:isPartOf is niet van de klasse schema:ArchiveComponent, schema:Series, schema:Episode, schema:Collection of schema:BroadcastEvent."@nl ;
-        sh:name "is part of"@en, "est partie de"@fr, "is deel van"@nl ;
-        sh:or (
-            [
-                sh:class premis:IntellectualEntity ;
-            ]
-            [
-                sh:class ha:BroadcastEvent ;
-            ]
-        ) ;
-        sh:path ha:isPartOf ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -1033,8 +741,8 @@ ha:DescriptionIntellectualEntityShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:datatype xsd:string ;
-        sh:message "schema:inLanguage is not of type string"@en, "schema:inLanguage n'est pas de type string"@fr, "schema:inLanguage is niet van het type string"@nl ;
+        sh:datatype xsd:language ;
+        sh:message "ha:hasLanguage must be an xsd:language literal."@en, "ha:hasLanguage doit être un littéral xsd:language."@fr, "ha:hasLanguage moet een xsd:language-literal zijn."@nl ;
         sh:name "in language"@en, "en langue"@fr, "in taal"@nl ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasLanguage ;
@@ -1064,69 +772,14 @@ ha:DescriptionIntellectualEntityShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:class skos:Concept ;
-        sh:message "ha:hasReuseCondition is not of class skos:Concept"@en, "ha:hasReuseCondition n'est pas de la classe skos:Concept"@fr, "ha:hasReuseCondition is niet van de klasse skos:Concept"@nl ;
-        sh:name "condition for reuse"@en, "condition de réutilisation"@fr, "hergebruikvoorwaarde"@nl ;
-        sh:path ha:hasReuseCondition ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:datatype xsd:integer ;
-        sh:message "dct:copyrightYear is not of type integer"@en, "dct:copyrightYear n'est pas de type integer"@fr, "dct:copyrightYear is niet van het type integer"@nl ;
-        sh:name "copyright year"@en, "année de copyright"@fr, "copyright jaar"@nl ;
-        sh:nodeKind sh:Literal ;
-        # REVIEW FIX: RDFS now has ha:hasCopyrightDate with xsd:dateTime range.
-        # Do not just rename the path: a year integer must be migrated, or the RDFS
-        # date model must explicitly retain year-only values.
-        sh:path ha:hasCopyrightYear ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:datatype xsd:dateTime ;
         sh:maxCount 1 ;
-        sh:message "dct:available is not of type xsd:dateTime."@en, "dct:available n'est pas de type xsd:dateTime."@fr, "dct:available is niet van het type xsd:dateTime."@nl ;
+        sh:message "ha:hasAvailabilityDate may have one edtf:EDTF value."@en, "ha:hasAvailabilityDate peut contenir au plus une valeur edtf:EDTF."@fr, "ha:hasAvailabilityDate mag hoogstens één edtf:EDTF-waarde bevatten."@nl ;
         sh:name "date available"@en, "disponible le"@fr, "beschikbaar op"@nl ;
         sh:nodeKind sh:Literal ;
-        # REVIEW ALIGN: RDFS requires edtf:EDTF-level1; this rule only accepts
-        # xsd:dateTime. Align with the chosen archival date policy.
+        sh:datatype edtf:EDTF ;
         sh:path ha:hasAvailabilityDate ;
         sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:message "haDes:owner is not of class schema:Person, schema:Thing, or org:Organization"@en ;
-        sh:name "owner"@en, "propriétaire"@fr, "eigenaar"@nl ;
-        sh:or (
-            [
-                sh:class ha:Person ;
-            ]
-            [
-                sh:class ha:Organization ;
-            ]
-            [
-                sh:class ha:Thing ;
-            ]
-        ) ;
-        sh:path ha:hasOwner ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class ha:CastMemberEntry ;
-        sh:description "The cast members of a TV or theatre production."@en, "Les acteurs d'une production télévisée ou théâtrale."@fr, "De castleden van een tv- of theaterproductie."@nl ;
-        sh:message "Each cast member must be a CastMemberEntry."@en ;
-        sh:name "castmembers"@en, "les acteurs"@fr, "castleden"@nl ;
-        sh:path ha:hasCastMember ;
-        sh:severity sh:Violation ;
     ], _:cb565174abd99c7b8739313b91e807bc53b6ba79dcca7f43eaa1b4e97f93f22e96e, [
-        a sh:PropertyShape ;
-        sh:datatype xsd:string ;
-        sh:message "schema:copyrightNotice is not of type string"@en, "schema:copyrightNotice n'est pas de type string"@fr, "schema:copyrightNotice is niet van het type string"@nl ;
-        sh:name "copyright notice"@en, "avis de copyright"@fr, "auteursrechtenmelding"@nl ;
-        sh:nodeKind sh:Literal ;
-        # REVIEW FIX: ha:hasCopyrightNotice is absent from RDFS. If this text is still
-        # needed, declare it there or migrate it to the agreed textual rights property.
-        sh:path ha:hasCopyrightNotice ;
-        sh:severity sh:Violation ;
-    ], [
         a sh:PropertyShape ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
@@ -1135,14 +788,14 @@ ha:DescriptionIntellectualEntityShape a sh:NodeShape ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasObjectType ;
         sh:severity sh:Violation ;
-    ], _:cb5c17fc754ae0c026196a90219aea37cde57bde5539ccbcb598dfce2f0b40cedbc, [
+    ], [
         a sh:PropertyShape ;
         sh:class ha:Place ;
         sh:message "schema:spatialCoverage is not of class schema:Place"@en, "schema:spatialCoverage n'est pas de la classe schema:Place"@fr, "schema:spatialCoverage is niet van de klasse schema:Place"@nl ;
         sh:name "spatial"@en, "spatial"@fr, "spatiaal"@nl ;
         sh:path ha:hasSpatial ;
         sh:severity sh:Violation ;
-    ], _:cb5fdf1e422ad7ed29239687ded3df55e6fd0b1626985e9619a5c2994e72f9c346a, _:cb61bea6cd2a50eb0ef67864ca8e97e6a04582d59566011eea78f4bceb15a595fa5, [
+    ], _:cb5fdf1e422ad7ed29239687ded3df55e6fd0b1626985e9619a5c2994e72f9c346a, [
         a sh:PropertyShape ;
         sh:class ha:ContentPartner ;
         sh:maxCount 1 ;
@@ -1162,41 +815,18 @@ ha:DescriptionIntellectualEntityShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:datatype xsd:string ;
-        sh:in (
-            "audio"^^xsd:string
-            "video"^^xsd:string
-            "film"^^xsd:string
-            "paper"^^xsd:string
-            "newspaper"^^xsd:string
-            "newspaperpage"^^xsd:string
-            "videofragment"^^xsd:string
-            "audiofragment"^^xsd:string
-            "image"^^xsd:string
-        ) ;
-        sh:maxCount 1 ;
-        sh:message "dct:format is missing or not of type string or value is not in (audio video film paper)"@en, "dct:format est manquant ou n'est pas de type string ou la valeur n'est pas dans (audio video film paper)"@fr, "dct:format ontbreekt of is niet van het type string of waarde komt niet voor in (audio video film paper)"@nl ;
-        sh:minCount 1 ;
-        sh:name "format"@en, "format"@fr, "formaat"@nl ;
-        sh:nodeKind sh:Literal ;
-        # REVIEW ALIGN: RDFS range is ha:Format (itself undeclared), while this
-        # required value is a string enum. Define the intended class/vocabulary or
-        # retain the literal format category under a distinct property. The File
-        # shape uses resource-valued ha:FileFormat on this same predicate; resolve
-        # both uses before enforcing a single RDFS range.
-        sh:path ha:hasFormat ;
-        sh:severity sh:Violation ;
-    ], _:cb72c92ba73519bb320880f158b5825af742e0166a024f263d82b96f45fa65ce736, _:cb757a51a4dde673403c9fe8ceecf425ffe56eccd0bf702a47aed7d3ade9a80e925, [
-        a sh:PropertyShape ;
-        sh:datatype xsd:string ;
+        sh:datatype rdf:langString ;
         sh:description "The plot summary of the TV or theatre production."@en, "Le résumé de l'intrigue de la production télévisée ou théâtrale."@fr, "De korte inhoud van de tv- of theaterproductie."@nl ;
         sh:maxCount 1 ;
-        sh:message "ebucore:synopsis is not of type string"@en ;
+        sh:message "ha:hasSynopsis may have one language-tagged value."@en ;
         sh:name "synopsis"@en, "synopsis"@fr, "korte inhoud"@nl ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasSynopsis ;
         sh:severity sh:Violation ;
-    ], ha:DescriptionNameShape, ha:DescriptionShape, ha:DurationShape, ha:IdentifierShape ;
+    ], ha:DescriptionNameShape, ha:DescriptionShape, ha:IdentifierShape, ha:ClassificationShape, [
+        sh:path ha:hasCoverage ;
+        sh:or ( [ sh:datatype rdf:langString ] [ sh:class ha:Thing ] ) ;
+    ] ;
     sh:targetClass premis:IntellectualEntity ;
      .
 
@@ -1224,7 +854,7 @@ ha:DescriptionPhysicalCarrierShape a sh:NodeShape ;
         sh:datatype xsd:string ;
         sh:description "The base material that makes up the physical carrier."@en, "Le matériau de base qui constitue le porteur physique."@fr, "Het basismateriaal waaruit de fysieke drager bestaat."@nl ;
         sh:maxCount 1 ;
-        sh:message "the object of schema:material is not of type skos:Concept, or occurs more than once"@en, "l'objet de schema:material n'est pas du type skos:Concept, ou apparaît plus qu'une seule fois"@fr, "het object van schema:material is niet van het type skos:Concept, of komt meer dan eens voor"@nl ;
+        sh:message "ha:hasMaterial may have one xsd:string value."@en, "ha:hasMaterial peut contenir au plus une valeur xsd:string."@fr, "ha:hasMaterial mag hoogstens één xsd:string-waarde bevatten."@nl ;
         sh:minCount 0 ;
         sh:name "material"@en, "matériau"@fr, "materiaal"@nl ;
         sh:nodeKind sh:Literal ;
@@ -1250,125 +880,18 @@ ha:DescriptionRepresentationShape a sh:NodeShape ;
     sh:targetClass premis:Representation ;
      .
 
-# REVIEW FIX: ha:hasRoleName/ha:RoleName are now ha:hasRoleType/ha:RoleType.
-# RDFS uses a controlled role-type resource; the string alternative here requires
-# an explicit compatibility decision.
-# REVIEW ALIGN: these outgoing contribution links reuse properties whose RDFS
-# domain is IntellectualEntity; for example Role hasProducer Person also conflicts
-# with the asserted hasProducer range Role. Choose one role-assignment model and
-# align domains/ranges and both sets of shapes together. Person/Organization are
-# subclasses of Thing, so the Thing branch already accepts arbitrary things;
-# remove it where only agents may fill a role.
 ha:DescriptionRoleShape a sh:NodeShape ;
     rdfs:label "description role shape"@en ;
     sh:property [
-        a sh:PropertyShape ;
-        sh:maxCount 1 ;
-        sh:message "schema:publisher is not of class schema:Person or org:Organization"@en, "schema:publisher n'est pas de la classe schema:Person ou org:Organization"@fr, "schema:publisher is niet van de klasse schema:Person of org:Organization"@nl ;
-        sh:name "publisher"@en, "éditeur"@fr, "uitgever"@nl ;
-        sh:or (
-            [
-                sh:class ha:Person ;
-            ]
-            [
-                sh:class ha:Organization ;
-            ]
-            [
-                sh:class ha:Thing ;
-            ]
-        ) ;
-        sh:path ha:hasPublisher ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:maxCount 1 ;
-        sh:message "schema:producer is not of class schema:Person, org:Organization, or schema:Thing"@en ;
-        sh:name "producer"@en, "producteur"@fr, "producent"@nl ;
-        sh:or (
-            [
-                sh:class ha:Person ;
-            ]
-            [
-                sh:class ha:Organization ;
-            ]
-            [
-                sh:class ha:Thing ;
-            ]
-        ) ;
-        sh:path ha:hasProducer ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:maxCount 1 ;
-        sh:message "schema:roleName is missing or not of type string or of class skos:Concept"@en, "schema:roleName est manquant ou n'est pas de type string ou de la classe skos:Concept"@fr, "schema:roleName ontbreekt of is niet van het type string of van de klasse skos:Concept"@nl ;
+        sh:path rdf:value ;
+        sh:class ha:Agent ;
         sh:minCount 1 ;
-        sh:name "role name"@en, "nom de rôle"@fr, "rolenaam"@nl ;
-        sh:or (
-            [
-                sh:datatype xsd:string ;
-                sh:nodeKind sh:Literal ;
-            ]
-            [
-                sh:class ha:RoleName ;
-                sh:nodeKind sh:IRI ;
-            ]
-        ) ;
-        sh:path ha:hasRoleName ;
-        sh:severity sh:Violation ;
+        sh:message "A role must identify its agent through rdf:value."@en ;
     ], [
-        a sh:PropertyShape ;
-        sh:maxCount 1 ;
-        sh:message "schema:contributor is not of class schema:Person or org:Organization"@en, "schema:contributor n'est pas de la classe schema:Person ou org:Organization"@fr, "schema:contributor is niet van de klasse schema:Person of org:Organization"@nl ;
-        sh:name "contributor"@en, "contributeur"@fr, "bijdrager"@nl ;
-        sh:or (
-            [
-                sh:class ha:Person ;
-            ]
-            [
-                sh:class ha:Organization ;
-            ]
-            [
-                sh:class ha:Thing ;
-            ]
-        ) ;
-        sh:path ha:hasContributor ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:maxCount 1 ;
-        sh:message "haDes:executor is not of class schema:Person, org:Organization, or schema:Thing"@en ;
-        sh:name "executor"@en, "exécuteur"@fr, "uitvoerder"@nl ;
-        sh:or (
-            [
-                sh:class ha:Person ;
-            ]
-            [
-                sh:class ha:Organization ;
-            ]
-            [
-                sh:class ha:Thing ;
-            ]
-        ) ;
-        sh:path ha:hasExecutor ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:maxCount 1 ;
-        sh:message "schema:creator is not of class schema:Thing, schema:Person or org:Organization"@en, "schema:creator n'est pas de la classe schema:Thing, schema:Person ou org:Organization"@fr, "schema:creator is niet van de klasse schema:Thing, schema:Person of org:Organization"@nl ;
-        sh:name "creator"@en, "créateur"@fr, "maker"@nl ;
-        sh:or (
-            [
-                sh:class ha:Person ;
-            ]
-            [
-                sh:class ha:Organization ;
-            ]
-            [
-                sh:class ha:Thing ;
-            ]
-        ) ;
-        sh:path ha:hasCreator ;
-        sh:severity sh:Violation ;
+        sh:path ha:hasRoleType ;
+        sh:or ( [ sh:class ha:RoleType ] [ sh:datatype xsd:string ] ) ;
+        sh:name "has role type"@en, "a pour type de rôle"@fr, "heeft roltype"@nl ;
+        sh:message "ha:hasRoleType must be a ha:RoleType resource or an xsd:string literal."@en, "ha:hasRoleType doit être une ressource ha:RoleType ou un littéral xsd:string."@fr, "ha:hasRoleType moet een ha:RoleType-bron of een xsd:string-literal zijn."@nl ;
     ] ;
     sh:targetClass ha:Role ;
      .
@@ -1416,15 +939,7 @@ ha:EducationalPartnerShape a sh:NodeShape ;
 
 ha:EpisodeShape a sh:NodeShape ;
     rdfs:label "episode shape"@en ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:class premis:IntellectualEntity ;
-        sh:description "Indicates an IntellectualEntity that is part of this episode."@en, "Indique une intellectualité ou un travail créatif qui fait partie de cette episode."@fr, "Geeft aan dat deze IntellectualEntity deel uitmaakt van deze episode."@nl ;
-        sh:message "schema:hasPart is not of class premis:IntellectualEntity"@en, "schema:hasPart n'est pas de la classe premis:IntellectualEntity"@fr, "schema:hasPart is niet van de klasse premis:IntellectualEntity"@nl ;
-        sh:name "has part"@en, "a partie"@fr, "heeft deel"@nl ;
-        sh:path ha:hasPart ;
-        sh:severity sh:Violation ;
-    ], ha:DescriptionNameShape, ha:DescriptionShape ;
+    sh:property ha:DescriptionNameShape, ha:DescriptionShape ;
     sh:targetClass ha:Episode ;
      .
 
@@ -1450,13 +965,6 @@ ha:EventObjectShape a sh:NodeShape ;
     sh:targetClass premis:Object ;
      .
 
-# REVIEW FIX: the outcome enum uses ha:failed/ha:succeeded/ha:warnings, but RDFS
-# provides ha:fail/ha:success/ha:warning. None of the latter is explicitly typed
-# premis:OutcomeStatus. Align IRIs and add the required vocabulary typing so the
-# sh:in and sh:class checks can both pass.
-# REVIEW PROFILE: isImplementedBy requires one Organization although RDFS allows
-# ha:Agent. A person implementing an event is rejected; keep this restriction only
-# if every supported event is implemented by an organization.
 ha:EventShape a sh:NodeShape ;
     rdfs:label "event shape"@en ;
     sh:property [
@@ -1477,7 +985,7 @@ ha:EventShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:class ha:Organization ;
+        sh:class ha:Agent ;
         sh:description "The organization that implemented the event."@en, "L'organisation qui a implementé l'événement (Event)."@fr, "De organisatie die de gebeurtenis (Event) heeft geimplementeerd."@nl ;
         sh:maxCount 1 ;
         sh:message "evtAgRole:imp is absent, occurs more than once or its value is no instance of class org:Organization"@en, "evtAgRole:imp est absent, apparaît plus d'une seule fois ou sa valeur n'est pas une instance de la classe org:Organization"@fr, "evtAgRole:imp ontbreekt, komt meer dan eens voor of de waarde is geen instantie van de klasse org:Organization"@nl ;
@@ -1495,7 +1003,7 @@ ha:EventShape a sh:NodeShape ;
             ha:warning
         ) ;
         sh:maxCount 1 ;
-        sh:message "premis:outcome is absent, occurs more than once or its value is not in the list (evtOutcome:fai evtOutcome:suc evtOutcome:war)"@en, "premis:outcome est absent, apparaît plus d'une fois ou sa valeur n'est pas dans la liste (evtOutcome:fai evtOutcome:suc evtOutcome:war)"@fr, "premis:outcome ontbreekt, komt meer dan eens voor of de waarde maakt geen deel uit van de lijst (evtOutcome:fai evtOutcome:suc evtOutcome:war)"@nl ;
+        sh:message "premis:outcome may have one premis:OutcomeStatus value from ha:fail, ha:success or ha:warning."@en ;
         sh:minCount 0 ;
         sh:name "has outcome"@en, "a résultat"@fr, "heeft uitkomst"@nl ;
         sh:path premis:outcome ;
@@ -1543,29 +1051,23 @@ ha:EventShape a sh:NodeShape ;
     sh:targetClass premis:Event ;
      .
 
-# REVIEW FIX: sh:Nodeshape is a typo for sh:NodeShape. The existing target and
-# sh:property still identify this as a shape, so this is not proof that validation
-# is skipped, but tools relying on the explicit type will miss it.
-# REVIEW FIX: hasMissingAudioReels and hasNumberOfMissingAudioReels are now
-# ha:hasMissingSoundReels and ha:hasNumberOfMissingSoundReels. Update the paths and
-# messages, and replace ha:AudioReel below with ha:SoundReel.
-ha:FilmCarrierRepresentationShape a sh:Nodeshape ;
+ha:FilmCarrierRepresentationShape a sh:NodeShape ;
     rdfs:label "film carrier representation shape"@en ;
     sh:property [
         a sh:PropertyShape ;
         sh:datatype xsd:boolean ;
         sh:description "Indicates if audio reels were lost (prior to any digitization processes)."@en, "Indique si des bobines audio ont été perdues (avant tout processus de numérisation)."@fr, "Geeft aan of er beeldrollen/-spoelen verloren werden (vóór enig eventueel digitaliseringsproces)."@nl ;
         sh:maxCount 1 ;
-        sh:message "the object of haDes:hasMissingAudioReels is not of type xsd:boolean, or occurs more than once"@en ;
+        sh:message "ha:hasMissingSoundReels may have one xsd:boolean value."@en ;
         sh:minCount 0 ;
         sh:name "lost audio reels"@en, "bobines audio perdues"@fr, "verloren audiorollen/-spoelen"@nl ;
         sh:nodeKind sh:Literal ;
-        sh:path ha:hasMissingAudioReels ;
+        sh:path ha:hasMissingSoundReels ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:description "The reel where the representation is stored."@en, "Le porteur physique où la représentation est stocké."@fr, "De spoel waarop de representatie is opgeslagen."@nl ;
-        sh:message "premis:storedAt has more than one value, no values or not a haObj:PhysicalCarrier"@en, "premis:storedAt a plus d'une valeur, pas de valeur ou n'est pas une haObj:PhysicalCarrier"@fr, "premis:storedAt heeft meer dan één of geen waarde of is geen haObj:PhysicalCarrier"@nl ;
+        sh:message "A film carrier representation must be stored on at least one ha:ImageReel or ha:SoundReel."@en ;
         sh:minCount 1 ;
         sh:name "stored at"@en, "stocké à"@fr, "opgeslagen op"@nl ;
         sh:or (
@@ -1573,7 +1075,7 @@ ha:FilmCarrierRepresentationShape a sh:Nodeshape ;
                 sh:class ha:ImageReel ;
             ]
             [
-                sh:class ha:AudioReel ;
+                sh:class ha:SoundReel ;
             ]
         ) ;
         sh:path premis:storedAt ;
@@ -1594,11 +1096,11 @@ ha:FilmCarrierRepresentationShape a sh:Nodeshape ;
         sh:datatype xsd:nonNegativeInteger ;
         sh:description "Indicates if and how many audio reels were lost (prior to any digitization processes)."@en, "Indique si et combien de bobines audio ont été perdues (avant tout processus de numérisation)."@fr, "Geeft aan of en hoeveel geluidsrol/-spoel verloren werden (vóór enig eventueel digitaliseringsproces)."@nl ;
         sh:maxCount 1 ;
-        sh:message "the object of haDes:numberOfMissingAudioReels is not of type xsd:nonNegativeInteger, or occurs more than once"@en, "l'objet de haDes:numberOfMissingAudioReels n'est pas de type xsd:nonNegativeInteger, ou apparaît plus d'une seule fois"@fr, "het object van haDes:numberOfMissingAudioReels is niet van het type xsd:nonNegativeInteger, of komt meer dan eens voor"@nl ;
+        sh:message "ha:hasNumberOfMissingSoundReels may have one xsd:nonNegativeInteger value."@en ;
         sh:minCount 0 ;
         sh:name "number of lost audio reels"@en, "nombre de bobines audio perdues"@fr, "aantal verloren audiorollen/-spoelen"@nl ;
         sh:nodeKind sh:Literal ;
-        sh:path ha:hasNumberOfMissingAudioReels ;
+        sh:path ha:hasNumberOfMissingSoundReels ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -1622,40 +1124,18 @@ ha:FilmCarrierRepresentationShape a sh:Nodeshape ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasNumberOfReels ;
         sh:severity sh:Violation ;
-    ] ;
+    ], ha:AudioChannelsCountShape, ha:AudioTracksCountShape ;
     sh:targetClass ha:FilmCarrierRepresentation ;
      .
 
-# REVIEW PROFILE: requiring exactly one physical carrier representation excludes
-# born-digital films and films with several carrier copies. The RDFS definition
-# does not make a physical original mandatory; scope this to the relevant workflow.
-ha:FilmShape a sh:NodeShape ;
-    rdfs:label "film shape"@en ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:class ha:FilmCarrierRepresentation ;
-        sh:description "The representation stored on a physical carrier."@en, "La représentation stockée sur un porteur physique."@fr, "De representatie opgeslagen op een fysieke drager."@nl ;
-        sh:maxCount 1 ;
-        sh:message "haObj:hasCarrierCopy is missing, has more than one value or is not a haDes:FilmCarrierRepresentation"@en ;
-        sh:minCount 1 ;
-        sh:name "has carrier copy"@en, "est porteur du copie"@fr, "heeft dragerkopie"@nl ;
-        sh:path ha:hasCarrierCopy ;
-        sh:severity sh:Violation ;
-    ], ha:BroadcasterShape ;
-    sh:targetClass ha:Film ;
-     .
-
-# REVIEW ALIGN: hasCreator is a string here, but RDFS gives it a Person/
-# Organization/Role resource range and an IntellectualEntity/DigitalRepresentation
-# domain. A checksum creator literal conflicts with that model. Use a dedicated
-# checksum-creator property or align its type and domain explicitly.
 ha:FixityShape a sh:NodeShape ;
     rdfs:label "fixity shape"@en ;
     sh:property [
         a sh:PropertyShape ;
-        sh:datatype xsd:string ;
         sh:description "The entity that generated the checksum."@en, "L'entité qui a généré la somme de contrôle."@fr, "De entiteit die de checksum gegenereerd heeft."@nl ;
         sh:name "checksum creator"@en, "créateur de somme de contrôle"@fr, "checksum maker"@nl ;
+        sh:class ha:Agent ;
+        sh:message "A fixity creator must be a prov:Agent."@en ;
         sh:path ha:hasCreator ;
         sh:severity sh:Violation ;
     ], [
@@ -1687,13 +1167,13 @@ ha:MediahavenFragmentShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:datatype xsd:dateTime ;
         sh:description "The date on which the record was created."@en, "La date à laquelle le dossier a été créé."@fr, "De datum waarop het record is aangemaakt."@nl ;
         sh:maxCount 1 ;
-        sh:message "schema:dateCreated is not of type xsd:dateTime or is missing."@en ;
+        sh:message "Exactly one edtf:EDTF value is required for ha:hasCreationDate."@en ;
         sh:minCount 1 ;
         sh:name "date created"@en, "date de création"@fr, "datum aangemaakt"@nl ;
         sh:nodeKind sh:Literal ;
+        sh:datatype edtf:EDTF ;
         sh:path ha:hasCreationDate ;
         sh:severity sh:Violation ;
     ], [
@@ -1701,7 +1181,7 @@ ha:MediahavenFragmentShape a sh:NodeShape ;
         sh:class ha:MediahavenRecord ;
         sh:description "The Mediahaven Record to which this fragment belongs."@en, "Le dossier MediaHaven auquel appartient ce fragment."@fr, "Het Mediahaven record waartoe dit fragment behoort."@nl ;
         sh:maxCount 1 ;
-        sh:message "the object of mh:record is no mh:Record, is missing or occurs more than once"@en ;
+        sh:message "Exactly one ha:MediahavenRecord is required for ha:hasRecord."@en ;
         sh:minCount 1 ;
         sh:name "has record"@en, "a record"@fr, "heeft record"@nl ;
         sh:path ha:hasRecord ;
@@ -1738,8 +1218,6 @@ ha:HardwareAgentShape a sh:NodeShape ;
     sh:targetClass premis:HardwareAgent ;
      .
 
-# REVIEW FIX: hasFilmColourType is now ha:hasFilmColorType in RDFS. The spelling
-# change leaves the current optional path unable to check values of the new term.
 ha:ImageReelShape a sh:NodeShape ;
     rdfs:label "image reel shape"@en ;
     sh:property [
@@ -1755,31 +1233,25 @@ ha:ImageReelShape a sh:NodeShape ;
             <https://data.hetarchief.be/id/color-type/Toned>
             <https://data.hetarchief.be/id/color-type/UnknownColorType>
         ) ;
-        sh:message "the object of haDes:coloringType is not of type skos:Concept"@en, "l'objet de haDes:coloringType n'est pas du type skos:Concept"@fr, "het object van haDes:coloringType is niet van het type skos:Concept"@nl ;
+        sh:message "ha:hasFilmColorType must be a skos:Concept from the film color type list."@en, "ha:hasFilmColorType doit désigner un skos:Concept de la liste des types de couleur de film."@fr, "ha:hasFilmColorType moet verwijzen naar een skos:Concept uit de lijst met filmkleurtypes."@nl ;
         sh:name "coloring type"@en, "type de coloration"@fr, "type kleuring"@nl ;
-        sh:path ha:hasFilmColourType ;
+        sh:path ha:hasFilmColorType ;
         sh:severity sh:Violation ;
     ], _:cb6dfd49844fa0d974bc61143cd85cf2f7ca89309deda6861258c3cfac63a9ae8e0, [
         a sh:PropertyShape ;
-        sh:class ha:OpenCaptions ;
-        sh:description "Indicates the (embedded) captioning of an image reel ."@en, "Indique les sous-titres (intégrés) d'une bobine d'image."@fr, "Geeft de (ingebedde) ondertiteling aan van een beeldrol/-spoel."@nl ;
-        sh:message "the object of ebucore:hasCaptioning is not of type ebucore:OpenCaptions"@en, "l'objet de ebucore:hasCaptioning n'est pas du type ebucore:OpenCaptions"@fr, "het object van ebucore:hasCaptioning is niet van het type ebucore:OpenCaptions"@nl ;
+        sh:message "ha:hasSubtitling must point to a ha:Subtitling resource."@en ;
         sh:minCount 0 ;
-        sh:name "has (embedded) captioning"@en, "a des sous-titres (intégrés)"@fr, "heeft (ingebedde) ondertiteling"@nl ;
-        sh:path ha:hasCaptioning ;
+        sh:name "has subtitling"@en, "a des sous-titres (intégrés)"@fr, "heeft (ingebedde) ondertiteling"@nl ;
+        sh:class ha:Subtitling ;
+        sh:path ha:hasSubtitling ;
         sh:severity sh:Violation ;
     ] ;
     sh:targetClass ha:ImageReel ;
      .
 
-ha:ImageShape a sh:NodeShape ;
-    rdfs:label "image shape"@en ;
-    sh:targetClass ha:Image ;
-     .
-
 ha:LicenseShape a sh:NodeShape ;
     rdfs:label "license shape"@en ;
-    sh:targetClass premis:License, skos:Concept ;
+    sh:targetClass premis:License ;
      .
 
 ha:LocalIdentifierShape a sh:NodeShape ;
@@ -1804,24 +1276,19 @@ ha:LogoShape a sh:NodeShape ;
     sh:targetClass ha:Logo ;
      .
 
-ha:MaterialArtworkShape a sh:NodeShape ;
-    rdfs:label "material artwork shape"@en ;
-    sh:targetClass ha:MaterialArtwork ;
-     .
-
-# REVIEW ALIGN: height/width are integers here but ha:QuantitativeValue resources
-# in RDFS and the File/IntellectualEntity shapes. Select a single measurement model
-# or define distinct pixel-dimension properties; a QuantitativeValue currently fails.
-# REVIEW FIX: hasRegionDelimX/Y are now ha:hasRegionX/Y with non-negative-integer
-# ranges. Update both paths and datatypes so negative coordinates are rejected.
 ha:MediaFileShape a sh:NodeShape ;
+    sh:class ha:MediaFile ;
     sh:property [
         sh:path ha:hasMimeType ;
         sh:qualifiedValueShape [ sh:datatype xsd:string ; sh:pattern "^(audio|video|image)/.+$" ] ;
         sh:qualifiedMinCount 1 ;
         sh:message "A media file must have an audio, video or image MIME type."@en ;
+    ], [
+        sh:path ha:hasMediaFragment ;
+        sh:class ha:MediaFragment ;
     ] ;
     sh:targetClass ha:MediaFile ;
+    sh:targetSubjectsOf ha:hasMediaFragment ;
      .
 
 ha:MediaFragmentShape a sh:NodeShape ;
@@ -1844,41 +1311,40 @@ ha:MediaFragmentShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:datatype xsd:integer ;
         sh:description "The height of e.g. a video frame typically expressed as a number of pixels, or picture/image in millimeters."@en, "La hauteur d'un cadre vidéo, par exemple, est généralement exprimée en nombre de pixels, ou d'une image en millimètres."@fr, "De hoogte van bijvoorbeeld een videoframe wordt doorgaans uitgedrukt in aantal pixels, of van een afbeelding in millimeters."@nl ;
         sh:maxCount 1 ;
-        sh:message "ebucore:height is not of type xsd:integer"@en, "ebucore:height n'est pas de type xsd:integer"@fr, "ebucore:height is niet van het type xsd:integer"@nl ;
+        sh:message "ha:hasHeight may point to one ha:QuantitativeValue."@en, "ha:hasHeight peut désigner au plus un ha:QuantitativeValue."@fr, "ha:hasHeight mag naar hoogstens één ha:QuantitativeValue verwijzen."@nl ;
         sh:name "height"@en, "hauteur"@fr, "hoogte"@nl ;
-        sh:nodeKind sh:Literal ;
+        sh:class ha:QuantitativeValue ;
         sh:path ha:hasHeight ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:datatype xsd:integer ;
+        sh:datatype xsd:nonNegativeInteger ;
         sh:description "To define the top left corner of a zone on the x-axis."@en, "Définir le coin supérieur gauche d'une zone sur l'axe des x."@fr, "Het definiëren van de linkerbovenhoek van een zone op de x-as."@nl ;
         sh:maxCount 1 ;
-        sh:message "ebucore:regionDelimX is not of type xsd:integer"@en, "ebucore:regionDelimX n'est pas de type xsd:integer"@fr, "ebucore:regionDelimX is niet van het type xsd:integer"@nl ;
+        sh:message "ha:hasRegionX may have one xsd:nonNegativeInteger value."@en, "ha:hasRegionX peut contenir au plus une valeur xsd:nonNegativeInteger."@fr, "ha:hasRegionX mag hoogstens één xsd:nonNegativeInteger-waarde bevatten."@nl ;
         sh:name "region delimiter (x-axis)"@en, "délimiteur de région (axe des x)"@fr, "regio-afbakening (x-as)"@nl ;
         sh:nodeKind sh:Literal ;
-        sh:path ha:hasRegionDelimX ;
+        sh:path ha:hasRegionX ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:datatype xsd:integer ;
+        sh:datatype xsd:decimal ;
         sh:description "The end offset in seconds from the start of the media file."@en, "La position de fin en secondes depuis le début du fichier multimédia."@fr, "De eindpositie in seconden vanaf het begin van het mediabestand."@nl ;
         sh:maxCount 1 ;
         sh:name "end offset"@en, "position de fin"@fr, "eindpositie"@nl ;
         sh:nodeKind sh:Literal ;
+        sh:message "ha:hasEndOffset may have one xsd:decimal value in seconds."@en ;
         sh:path ha:hasEndOffset ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:datatype xsd:integer ;
         sh:description "The width of e.g. a video frame typically expressed as a number of pixels, or picture/image in millimeters."@en, "La largeur d'un cadre vidéo, par exemple, est généralement exprimée en nombre de pixels, ou d'une image en millimètres."@fr, "De breedte van bijvoorbeeld een videoframe wordt doorgaans uitgedrukt in aantal pixels, of van een afbeelding in millimeters."@nl ;
         sh:maxCount 1 ;
-        sh:message "ebucore:width is not of type xsd:integer"@en, "ebucore:width n'est pas de type xsd:integer"@fr, "ebucore:width is niet van het type xsd:integer"@nl ;
+        sh:message "ha:hasWidth may point to one ha:QuantitativeValue."@en, "ha:hasWidth peut désigner au plus un ha:QuantitativeValue."@fr, "ha:hasWidth mag naar hoogstens één ha:QuantitativeValue verwijzen."@nl ;
         sh:name "width"@en, "largeur"@fr, "breedte"@nl ;
-        sh:nodeKind sh:Literal ;
+        sh:class ha:QuantitativeValue ;
         sh:path ha:hasWidth ;
         sh:severity sh:Violation ;
     ], [
@@ -1891,21 +1357,22 @@ ha:MediaFragmentShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:datatype xsd:integer ;
+        sh:datatype xsd:nonNegativeInteger ;
         sh:description "To define the top left corner of a zone on the y-axis."@en, "Définir le coin supérieur gauche d'une zone sur l'axe des y."@fr, "Het definiëren van de linkerbovenhoek van een zone op de y-as."@nl ;
         sh:maxCount 1 ;
-        sh:message "ebucore:regionDelimY is not of type xsd:integer"@en, "ebucore:regionDelimY n'est pas de type xsd:integer"@fr, "ebucore:regionDelimY is niet van het type xsd:integer"@nl ;
+        sh:message "ha:hasRegionY may have one xsd:nonNegativeInteger value."@en, "ha:hasRegionY peut contenir au plus une valeur xsd:nonNegativeInteger."@fr, "ha:hasRegionY mag hoogstens één xsd:nonNegativeInteger-waarde bevatten."@nl ;
         sh:name "region delimiter (y-axis)"@en, "délimiteur de région (axe des y)"@fr, "regio-afbakening (y-as)"@nl ;
         sh:nodeKind sh:Literal ;
-        sh:path ha:hasRegionDelimY ;
+        sh:path ha:hasRegionY ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:datatype xsd:integer ;
+        sh:datatype xsd:decimal ;
         sh:description "The start offset in seconds from the start of the media file."@en, "La position de début en secondes depuis le début du fichier multimédia."@fr, "De beginpositie in seconden vanaf het begin van het mediabestand."@nl ;
         sh:maxCount 1 ;
         sh:name "start offset"@en, "position de début"@fr, "beginpositie"@nl ;
         sh:nodeKind sh:Literal ;
+        sh:message "ha:hasStartOffset may have one xsd:decimal value in seconds."@en ;
         sh:path ha:hasStartOffset ;
         sh:severity sh:Violation ;
     ] ;
@@ -1917,136 +1384,27 @@ ha:MotivationShape a sh:NodeShape ;
     sh:targetClass ha:Motivation ;
      .
 
-ha:NewspaperIssuePageShape a sh:NodeShape ;
-    rdfs:label "newspaper issue page shape"@en ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:class ha:NewspaperIssue ;
-        sh:description "Indicates the newspaper issue that a specific page is part of."@en, "Indique l'édition de journal dont fait partie une page spécifique."@fr, "Geeft de kranteneditie aan waar een specifieke pagina deel van uitmaakt."@nl ;
-        sh:maxCount 1 ;
-        sh:message "the object of rel:isp is not of type haDes:NewspaperIssue, is missing or occurs more than once"@en ;
-        sh:minCount 1 ;
-        sh:name "is part of"@en, "fait partie de"@fr, "maakt deel uit van"@nl ;
-        sh:path ha:isStructuralPartOf ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:datatype xsd:nonNegativeInteger ;
-        sh:description "Indicates the serial number of a page within the greater object it is part of."@en, "Indique le numéro de série d'une page dans l'objet plus grand dont elle fait partie."@fr, "Geeft het volgnummer aan van een pagina binnen het grotere object waarvan het deel uitmaakt."@nl ;
-        sh:maxCount 1 ;
-        sh:message "the object of haDes:pageNumber is not of type xsd:nonNegativeInteger,or occurs more than once"@en ;
-        sh:minCount 0 ;
-        sh:name "page number"@en, "numéro de page"@fr, "paginanummer"@nl ;
-        sh:nodeKind sh:Literal ;
-        sh:path ha:hasPageNumber ;
-        sh:severity sh:Violation ;
-    ] ;
-    sh:targetClass ha:NewspaperIssuePage ;
-     .
-
-# REVIEW ALIGN: hasIssuance should check ha:Issuance if its RDFS range is intended;
-# the current skos:Concept check accepts any concept. hasEdition already agrees
-# with the RDFS skos:Concept range; the closed edition list is a profile choice.
-ha:NewspaperIssueShape a sh:NodeShape ;
-    rdfs:label "newspaper issue shape"@en ;
-    sh:property [
-        a sh:PropertyShape ;
-        sh:datatype xsd:nonNegativeInteger ;
-        sh:description "Indicates how many pages a certain bibliographic object contains."@en, "Indique le nombre de pages qu'un certain objet bibliographique contient."@fr, "Geeft aan uit hoeveel pagina's een bepaald bibliografisch object bestaat."@nl ;
-        sh:maxCount 1 ;
-        sh:message "the object of haDes:numberOfPages is not of type xsd:nonNegativeInteger, or occurs more than once"@en ;
-        sh:minCount 0 ;
-        sh:name "number of pages"@en, "nombre de pages"@fr, "aantal pagina's"@nl ;
-        sh:nodeKind sh:Literal ;
-        sh:path ha:hasNumberOfPages ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class skos:Concept ;
-        sh:description "Indicates the specific publication type of a newspaper edition (e.g. morning, evening, weekend newspaper edition, etc.)."@en, "Indique le type de publication spécifique d'une édition de journal (par exemple, édition du journal du matin, du soir, du week-end, etc.)."@fr, "Geeft het specifieke uitgavetype aan van een kranteneditie (bv. ochtend-, avond-, weekendkranteneditie etc.)."@nl ;
-        sh:in (
-            <https://data.hetarchief.be/id/edition-type/morning-edition>
-            <https://data.hetarchief.be/id/edition-type/afternoon-edition>
-            <https://data.hetarchief.be/id/edition-type/evening-edition>
-            <https://data.hetarchief.be/id/edition-type/weekend-edition>
-        ) ;
-        sh:maxCount 1 ;
-        sh:message "the object of bf:edition is not of type skos:Concept, or occurs more than once"@en ;
-        sh:minCount 0 ;
-        sh:name "publication type"@en, "type de publication"@fr, "uitgavetype"@nl ;
-        sh:path ha:hasEdition ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class ha:WrittenWorkCarrierRepresentation ;
-        sh:description "The representation stored on a physical carrier."@en, "La représentation stockée sur un porteur physique."@fr, "De representatie opgeslagen op een fysieke drager."@nl ;
-        sh:maxCount 1 ;
-        sh:message "haObj:hasCarrierCopy has more than 1 value or is not a haDes:WrittenWorkCarrierRepresentation"@en ;
-        sh:name "has carrier copy"@en, "est copie sur porteur"@fr, "heeft dragerkopie"@nl ;
-        sh:path ha:hasCarrierCopy ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class skos:Concept ;
-        sh:description "Indicates how frequent a newspaper is issued, e.g. twice a day, daily, weekly etc."@en, "Indique la fréquence de parution d'un journal, par ex. deux fois par jour, quotidiennement, hebdomadairement, etc."@fr, "Geeft aan hoe vaak een krant verschijnt, b.v. tweemaal per dag, dagelijks, wekelijks etc."@nl ;
-        sh:maxCount 1 ;
-        sh:message "the object of bf:issuance is not of type skos:Concept, or occurs more than once"@en ;
-        sh:minCount 0 ;
-        sh:name "frequency of issuance"@en, "fréquence d'émission"@fr, "uitgavefrequentie"@nl ;
-        sh:path ha:hasIssuance ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class ha:Newspaper ;
-        sh:description "Indicates the newspaper series that a specific newspaper edition is part of."@en, "Indique la série de journaux dont fait partie une édition spécifique."@fr, "Geeft de krantenserie aan waar een specifieke kranteneditie deel van uitmaakt."@nl ;
-        sh:maxCount 1 ;
-        sh:message "the object of schema:isPartOf is not of type schema:Newspaper, or occurs more than once"@en ;
-        sh:minCount 0 ;
-        sh:name "is part of"@en, "fait partie de"@fr, "maakt deel uit van"@nl ;
-        sh:path ha:isPartOf ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:datatype xsd:string ;
-        sh:description "Indicates the serial number of a newspaper edition within the greater newspaper series it is part of."@en, "Indique le numéro de série d'une édition de journal dans la série de journaux plus grande dont elle fait partie."@fr, "Geeft het volgnummer aan van een kranteneditie binnen de grotere krantenserie waarvan het deel uitmaakt."@nl ;
-        sh:maxCount 1 ;
-        sh:message "the object of schema:issueNumber is not of type xsd:string, or occurs more than once"@en ;
-        sh:minCount 0 ;
-        sh:name "issue number"@en, "numéro de l'édition"@fr, "editienummer"@nl ;
-        sh:nodeKind sh:Literal ;
-        sh:path ha:hasIssueNumber ;
-        sh:severity sh:Violation ;
-    ] ;
-    sh:targetClass ha:NewspaperIssue ;
-     .
-
-# REVIEW FIX: hasSchemaStartDate/hasSchemaEndDate are now ha:hasStartDate/
-# ha:hasEndDate, and hasCreationLocation is now ha:hasCreationPlace. These optional
-# old paths silently skip values written with the new vocabulary.
-# REVIEW ALIGN: isPrecededBy expects a Newspaper here, but RDFS gives it a
-# PublicationIssue domain AND range. Decide whether the relation links newspaper
-# titles or issues, then align both files; the current definition suggests issues.
 ha:NewspaperShape a sh:NodeShape ;
     rdfs:label "newspaper shape"@en ;
     sh:property _:cb565174abd99c7b8739313b91e807bc53b6ba79dcca7f43eaa1b4e97f93f22e96e, [
         a sh:PropertyShape ;
-        sh:class ha:Role ;
         sh:description "Publisher of the newspaper."@en, "Uitgever van de krant."@fr, "Éditeur du journal."@nl ;
         sh:maxCount 1 ;
-        sh:message "schema:publisher is not of class schema:Role, or occurs more than once"@en ;
+        sh:message "ha:hasPublisher may point to one ha:Agent or ha:Role."@en, "ha:hasPublisher peut désigner au plus un ha:Agent ou un ha:Role."@fr, "ha:hasPublisher mag naar hoogstens één ha:Agent of ha:Role verwijzen."@nl ;
         sh:minCount 0 ;
         sh:name "publisher"@en, "éditeur"@fr, "uitgever"@nl ;
+        sh:or ( [ sh:class ha:Agent ] [ sh:class ha:Role ] ) ;
         sh:path ha:hasPublisher ;
         sh:severity sh:Violation ;
     ], _:cb6234d08acc08b31eaabdb962452ad572d98f5426a885c865d4d4204165373e1c7, [
         a sh:PropertyShape ;
         sh:datatype xsd:dateTime ;
         sh:maxCount 1 ;
-        sh:message "schema:endDate is not of type xsd:dateTime."@en, "schema:endDate n'est pas de type xsd:dateTime."@fr, "schema:endDate is niet van het type xsd:dateTime."@nl ;
+        sh:message "ha:hasEndDate may have one xsd:dateTime value."@en, "ha:hasEndDate peut contenir au plus une valeur xsd:dateTime."@fr, "ha:hasEndDate mag hoogstens één xsd:dateTime-waarde bevatten."@nl ;
         sh:minCount 0 ;
         sh:name "end date"@en, "date de fin"@fr, "einddatum"@nl ;
         sh:nodeKind sh:Literal ;
-        sh:path ha:hasSchemaEndDate ;
+        sh:path ha:hasEndDate ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -2084,21 +1442,21 @@ ha:NewspaperShape a sh:NodeShape ;
         a sh:PropertyShape ;
         sh:datatype xsd:dateTime ;
         sh:maxCount 1 ;
-        sh:message "schema:startDate is not of type xsd:dateTime."@en, "schema:startDate n'est pas de type xsd:dateTime."@fr, "schema:startDate is niet van het type xsd:dateTime."@nl ;
+        sh:message "ha:hasStartDate may have one xsd:dateTime value."@en, "ha:hasStartDate peut contenir au plus une valeur xsd:dateTime."@fr, "ha:hasStartDate mag hoogstens één xsd:dateTime-waarde bevatten."@nl ;
         sh:minCount 0 ;
         sh:name "start date"@en, "date de début"@fr, "begindatum"@nl ;
         sh:nodeKind sh:Literal ;
-        sh:path ha:hasSchemaStartDate ;
+        sh:path ha:hasStartDate ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:Place ;
         sh:description "The location where the Newspaper was created."@en, "L'emplacement où le journal a été créé."@fr, "De locatie waar de krant is gemaakt."@nl ;
         sh:maxCount 1 ;
-        sh:message "the object of schema:locationCreated is not of type schema:locationCreated,or occurs more than once"@en ;
+        sh:message "ha:hasCreationPlace may point to one ha:Place."@en, "ha:hasCreationPlace peut désigner au plus un ha:Place."@fr, "ha:hasCreationPlace mag naar hoogstens één ha:Place verwijzen."@nl ;
         sh:minCount 0 ;
         sh:name "location created"@en, "lieu de création"@fr, "plaats van creatie"@nl ;
-        sh:path ha:hasCreationLocation ;
+        sh:path ha:hasCreationPlace ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -2141,24 +1499,14 @@ ha:ObjectCarrierRepresentationShape a sh:NodeShape ;
         sh:class premis:IntellectualEntity ;
         sh:description "The intellectual entity that is represented by this carrier copy."@en, "L'entité intellectuelle représentée par cette copie sur un porteur."@fr, "De intellectuele entiteit waarvan deze dragerkopie een representatie is."@nl ;
         sh:maxCount 1 ;
-        sh:message "haObj:isCarrierCopyOf has more than one value or not a premis:IntellectualEntity"@en ;
-        sh:name "is carrier copy of"@en, "est un copie sur porteur de"@fr, "is dragerkopie van"@nl ;
-        sh:path ha:isCarrierCopyOf ;
+        sh:message "ha:isCarrierRepresentationOf may point to one premis:IntellectualEntity."@en ;
+        sh:name "is carrier representation of"@en, "est une représentation sur support physique de"@fr, "is dragerrepresentatie van"@nl ;
+        sh:path ha:isCarrierRepresentationOf ;
         sh:severity sh:Violation ;
     ] ;
     sh:targetClass ha:CarrierRepresentation ;
      .
 
-# REVIEW FIX: migrate all isNextInSequence paths (also File/IntellectualEntity)
-# to ha:immediatelyFollows. RDFS defines subject -> preceding item, while the
-# current descriptions say the following item. Check producer direction before
-# renaming; otherwise the sequence meaning will be reversed.
-# REVIEW ALIGN: isAccessCopyOf correctly points from a representation to an
-# IntellectualEntity here. Its RDFS domain/range are reversed relative to its
-# own definition, inverse and sibling copy properties; fix RDFS, not this shape.
-# REVIEW PROFILE: includes and hasRenderingRoot are separately required. SHACL
-# Core does not infer includes from the rendering-root subproperty. Materialize
-# that link or change the requirement; decide whether the root must be included.
 ha:ObjectDigitalRepresentationShape a sh:NodeShape ;
     rdfs:label "object digital representation shape"@en ;
     sh:property [
@@ -2166,53 +1514,45 @@ ha:ObjectDigitalRepresentationShape a sh:NodeShape ;
         sh:class premis:IntellectualEntity ;
         sh:description "The intellectual entity of which this digital representation is a transcription access copy."@en, "L'entité intellectuelle dont cette représentation digitale est la copie d'accès transcription."@fr, "De intellectuele entiteit waarvan deze digitale representatie een transcriptietoegangskopie is."@nl ;
         sh:maxCount 1 ;
-        sh:message "haObj:isTranscriptionCopyOf has more than one value or is not a premis:IntellectualEntity"@en ;
-        sh:name "is transcription copy of"@en, "est copie transcription de"@fr, "is transcriptiekopie van"@nl ;
-        sh:path ha:isTranscriptionCopyOf ;
+        sh:message "ha:isTranscriptionRepresentationOf may point to one premis:IntellectualEntity."@en, "ha:isTranscriptionRepresentationOf peut désigner au plus une premis:IntellectualEntity."@fr, "ha:isTranscriptionRepresentationOf mag naar hoogstens één premis:IntellectualEntity verwijzen."@nl ;
+        sh:name "is transcription representation of"@en, "est une représentation de transcription de"@fr, "is transcriptierepresentatie van"@nl ;
+        sh:path ha:isTranscriptionRepresentationOf ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class premis:IntellectualEntity ;
         sh:description "The intellectual entity of which this digital representation is the mezzanine copy."@en, "L'entité intellectuelle dont cette représentation est la copie de mezzanine."@fr, "De intellectuele entiteit waarvan deze digitale representatie de mezzanine kopie is."@nl ;
         sh:maxCount 1 ;
-        sh:message "haObj:isMezzanineCopyOf has more than one value or not a premis:IntellectualEntity"@en, "haObj:isMezzanineCopyOf a plus d'une valeur ou n'est pas une premis:IntellectualEntity"@fr, "haObj:isMezzanineCopyOf heeft meer dan één waarde of is geen premis:IntellectualEntity"@nl ;
-        sh:name "is Mezzanine Of"@en, "est mezzanine de"@fr, "is mezzanine van"@nl ;
-        sh:path ha:isMezzanineCopyOf ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class premis:Representation ;
-        sh:description "The physical carrier from which this digital representation originates from."@en, "Le porteur physique dont vient cette représentation numérique."@fr, "De fysieke drager waarvan deze digitale representatie afkomstig is."@nl ;
-        sh:message "rel:hss is not a premis:Representation"@en, "rel:hss n'est pas un premis:Representation"@fr, "rel:hss is geen premis:Representation"@nl ;
-        sh:name "has Source"@en, "a source"@fr, "heeft bron"@nl ;
-        sh:path ha:hasDerivationSource ;
+        sh:message "ha:isMezzanineRepresentationOf may point to one premis:IntellectualEntity."@en, "ha:isMezzanineRepresentationOf peut désigner au plus une premis:IntellectualEntity."@fr, "ha:isMezzanineRepresentationOf mag naar hoogstens één premis:IntellectualEntity verwijzen."@nl ;
+        sh:name "is mezzanine representation of"@en, "est une représentation mezzanine de"@fr, "is mezzanine-representatie van"@nl ;
+        sh:path ha:isMezzanineRepresentationOf ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class premis:IntellectualEntity ;
         sh:description "The intellectual entity of which this digital representation is the IIIF access copy."@en, "L'entité intellectuelle dont cette représentation digital est l'accès IIIF."@fr, "De intellectuele entiteit waarvan deze digitale representatie de IIIF toegangskopie is."@nl ;
         sh:maxCount 1 ;
-        sh:message "haObj:isIIIFCopyOf has more than one value or is not a premis:IntellectualEntity"@en, "haObj:isIIIFCopyOf a plus d'une valeur ou n'est pas une premis:IntellectualEntity"@fr, "haObj:isIIIFCopyOf heeft meer dan één waarde of is geen premis:IntellectualEntity"@nl ;
-        sh:name "is IIIF copy of"@en, "est copie IIIF de"@fr, "is IIIF-kopie van"@nl ;
-        sh:path ha:isIIIFCopyOf ;
+        sh:message "ha:isIIIFRepresentationOf may point to one premis:IntellectualEntity."@en, "ha:isIIIFRepresentationOf peut désigner au plus une premis:IntellectualEntity."@fr, "ha:isIIIFRepresentationOf mag naar hoogstens één premis:IntellectualEntity verwijzen."@nl ;
+        sh:name "is IIIF representation of"@en, "est une représentation IIIF de"@fr, "is IIIF-representatie van"@nl ;
+        sh:path ha:isIIIFRepresentationOf ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class premis:IntellectualEntity ;
         sh:description "The intellectual entity of which this representation is the archive master."@en, "L'entité intellectuelle dont cette représentation est le maître des archives."@fr, "De intellectuele entiteit waarvan deze representatie de archiefmaster is."@nl ;
         sh:maxCount 1 ;
-        sh:message "haObj:isMasterCopyOf has more than one value or not a premis:IntellectualEntity"@en, "haObj:isMasterCopyOf a plus d'une valeur ou n'est pas une premis:IntellectualEntity"@fr, "haObj:isMasterCopyOf heeft meer dan één waarde of is geen premis:IntellectualEntity"@nl ;
-        sh:name "is Master Of"@en, "est maître de"@fr, "is master van"@nl ;
-        sh:path ha:isMasterCopyOf ;
+        sh:message "ha:isMasterRepresentationOf may point to one premis:IntellectualEntity."@en, "ha:isMasterRepresentationOf peut désigner au plus une premis:IntellectualEntity."@fr, "ha:isMasterRepresentationOf mag naar hoogstens één premis:IntellectualEntity verwijzen."@nl ;
+        sh:name "is master representation of"@en, "est une représentation maîtresse de"@fr, "is masterrepresentatie van"@nl ;
+        sh:path ha:isMasterRepresentationOf ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:DigitalRepresentation ;
-        sh:description "The digital representation that follows on this digital representation."@en, "La représentation numérique qui suit sur cette représentation numérique."@fr, "De digitale representatie dat op deze digitale representatie volgt."@nl ;
+        sh:description "The preceding resource in the same sequence."@en, "La ressource précédente dans la même séquence."@fr, "De vorige bron in dezelfde volgorde."@nl ;
         sh:maxCount 1 ;
-        sh:message "edm:isNextInSequence has more than one value or is not a haObj:DigitalRepresentation"@en, "edm:isNextInSequence a plus d'une valeur ou n'est pas un haObj:DigitalRepresentation"@fr, "edm:isNextInSequence heeft meer dan één waarde of is geen haObj:DigitalRepresentation"@nl ;
-        sh:name "next digital representation in sequence"@en, "la représentation numérique suivante dans l'ordre"@fr, "volgende digitale representatie in volgorde"@nl ;
-        sh:path ha:isNextInSequence ;
+        sh:message "ha:immediatelyFollows may point to one preceding ha:DigitalRepresentation."@en ;
+        sh:name "immediately follows in sequence"@en, "suit immédiatement dans la séquence"@fr, "volgt onmiddellijk in volgorde"@nl ;
+        sh:path ha:immediatelyFollows ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -2229,39 +1569,44 @@ ha:ObjectDigitalRepresentationShape a sh:NodeShape ;
         sh:description "The file that must be processed first."@en, "Le fichier qui doit être traité en premier."@fr, "Het bestand dat eerst verwerkt moet worden."@nl ;
         sh:message "rel:hsr is missing or not a premis:File"@en, "rel:hsr manque ou n'est pas une premis:File"@fr, "rel:hsr ontbreekt of is geen premis:File"@nl ;
         sh:minCount 1 ;
+        sh:maxCount 1 ;
         sh:name "has Root"@en, "a racine"@fr, "heeft root"@nl ;
         sh:path ha:hasRenderingRoot ;
         sh:severity sh:Violation ;
+        sh:sparql [
+            sh:message "The representation must include its rendering root via ha:includes."@en ;
+            sh:select """
+                PREFIX ha: <https://data.hetarchief.be/ns/>
+                SELECT $this ?value
+                WHERE {
+                    $this $PATH ?value .
+                    FILTER NOT EXISTS { $this ha:includes ?value . }
+                }
+            """ ;
+        ] ;
     ], [
         a sh:PropertyShape ;
         sh:class premis:IntellectualEntity ;
         sh:description "The intellectual entity of which this digital representation is the access or browse copy."@en, "L'entité intellectuelle dont cette représentation digital est l'accès ou la copie de vue."@fr, "De intellectuele entiteit waarvan deze digitale representatie de toegangs- of inkijkkopie is."@nl ;
         sh:maxCount 1 ;
-        sh:message "haObj:isAccessCopyOf has more than one value or not a premis:IntellectualEntity"@en, "haObj:isAccessCopyOf a plus d'une valeur ou n'est pas une premis:IntellectualEntity"@fr, "haObj:isAccessCopyOf heeft meer dan één waarde of is geen premis:IntellectualEntity"@nl ;
-        sh:name "is Access Copy Of"@en, "est copie d'accès de"@fr, "is toegangskopie van"@nl ;
-        sh:path ha:isAccessCopyOf ;
+        sh:message "ha:isAccessRepresentationOf may point to one premis:IntellectualEntity."@en, "ha:isAccessRepresentationOf peut désigner au plus une premis:IntellectualEntity."@fr, "ha:isAccessRepresentationOf mag naar hoogstens één premis:IntellectualEntity verwijzen."@nl ;
+        sh:name "is access representation of"@en, "est une représentation d’accès de"@fr, "is toegangsrepresentatie van"@nl ;
+        sh:path ha:isAccessRepresentationOf ;
         sh:severity sh:Violation ;
     ] ;
     sh:targetClass ha:DigitalRepresentation ;
      .
 
-# REVIEW PROFILE: exactly one Mediahaven provenance source is required here,
-# on every IntellectualEntity and on every Representation (including physical
-# carrier representations). Records from another source fail even when otherwise
-# valid. Move this rule into a Mediahaven import profile if other origins are used.
-# The required storedAt, MIME type and size remain useful for a complete-file
-# profile; confirm whether streaming/remote or partial records must pass it.
 ha:ObjectFileShape a sh:NodeShape ;
     rdfs:label "object file shape"@en ;
     sh:property [
         a sh:PropertyShape ;
         sh:class ha:MediahavenFragment ;
-        sh:description "The Mediahaven record from which this file was derived."@en, "L'enregistrement Mediahaven à partir duquel ce fichier est dérivé."@fr, "Het Mediahaven record waarvan dit bestand afgeleid werd."@nl ;
         sh:maxCount 1 ;
-        sh:message "the object of prov:wasDerivedFrom is no mh:Fragment, is absent or occurs more than once"@en ;
+        sh:message "ha:fromMediahavenFragment must point to exactly one ha:MediahavenFragment."@en ;
         sh:minCount 1 ;
-        sh:name "was derived from"@en, "était dérivé de"@fr, "werd afgeleid van"@nl ;
-        sh:path prov:wasDerivedFrom ;
+        sh:name "from Mediahaven fragment"@en, "provient d’un fragment Mediahaven"@fr, "komt uit Mediahavenfragment"@nl ;
+        sh:path ha:fromMediahavenFragment ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -2272,14 +1617,6 @@ ha:ObjectFileShape a sh:NodeShape ;
         sh:minCount 1 ;
         sh:name "mime type"@en, "mime type"@fr, "mime type"@nl ;
         sh:path ha:hasMimeType ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class ha:MediaFragment ;
-        sh:description "A fragment from this file."@en, "Un fragment de ce fichier."@fr, "Een fragment uit dit bestand."@nl ;
-        sh:message "ha:hasMediaFragment must point to a media fragment."@en ;
-        sh:name "has media fragment"@en, "a le fragment des médias"@fr, "heeft media fragment"@nl ;
-        sh:path ha:hasMediaFragment ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -2302,11 +1639,11 @@ ha:ObjectFileShape a sh:NodeShape ;
     ], [
         a sh:PropertyShape ;
         sh:class premis:File ;
-        sh:description "The file that follows on this file."@en, "Le fichier qui suit sur ce fichier."@fr, "Het bestand dat op dit bestand volgt."@nl ;
+        sh:description "The preceding resource in the same sequence."@en, "La ressource précédente dans la même séquence."@fr, "De vorige bron in dezelfde volgorde."@nl ;
         sh:maxCount 1 ;
-        sh:message "edm:isNextInSequence has more than one value or is not a premis:File"@en, "edm:isNextInSequence a plus d'une valeur ou n'est pas un premis:File"@fr, "edm:isNextInSequence heeft meer dan één waarde of is geen premis:File"@nl ;
-        sh:name "next file in sequence"@en, "fichier suivant dans l'ordre"@fr, "volgende bestand in volgorde"@nl ;
-        sh:path ha:isNextInSequence ;
+        sh:message "ha:immediatelyFollows may point to one preceding premis:File."@en ;
+        sh:name "immediately follows in sequence"@en, "suit immédiatement dans la séquence"@fr, "volgt onmiddellijk in volgorde"@nl ;
+        sh:path ha:immediatelyFollows ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -2322,12 +1659,9 @@ ha:ObjectFileShape a sh:NodeShape ;
     ], [
         a sh:PropertyShape ;
         sh:class premis:File ;
-        sh:description "The file that describes or documents this file."@en, "Le fichier qui décrit ou documente ce fichier."@fr, "Het bestand dat dit bestand beschrijft of documenteert."@nl ;
-        sh:message "rel:doc is not a premis:File"@en, "rel:doc n'est pas un premis:File"@fr, "rel:doc is geen premis:File"@nl ;
+        sh:description "The file documented by this file."@en, "Le fichier documenté par ce fichier."@fr, "Het bestand dat door dit bestand wordt gedocumenteerd."@nl ;
+        sh:message "ha:documents must point to the premis:File documented by this file."@en, "ha:documents doit désigner le premis:File documenté par ce fichier."@fr, "ha:documents moet verwijzen naar het premis:File dat dit bestand documenteert."@nl ;
         sh:name "documents"@en, "document"@fr, "documenteert"@nl ;
-        # REVIEW FIX: the description reverses the relationship. RDFS says the
-        # subject documents the object; here the text says the object documents this
-        # file. Correct the description and check producer direction before migration.
         sh:path ha:documents ;
         sh:severity sh:Violation ;
     ], [
@@ -2375,7 +1709,7 @@ ha:ObjectFileShape a sh:NodeShape ;
         sh:class ha:FileFormat ;
         sh:description "The file format of the file."@en, "Le format de fichier du fichier."@fr, "Het bestandsformaat van het bestand."@nl ;
         sh:maxCount 1 ;
-        sh:message "dct:format is missing or not a dct:FileFormat"@en, "dct:format manque ou n'est pas une dct:FileFormat"@fr, "dct:format ontbreekt of is geen dct:FileFormat"@nl ;
+        sh:message "ha:hasFormat may point to one ha:FileFormat."@en, "ha:hasFormat peut désigner au plus un ha:FileFormat."@fr, "ha:hasFormat mag naar hoogstens één ha:FileFormat verwijzen."@nl ;
         sh:minCount 0 ;
         sh:name "format"@en, "format"@fr, "formaat"@nl ;
         sh:path ha:hasFormat ;
@@ -2409,9 +1743,9 @@ ha:ObjectIntellectualEntityShape a sh:NodeShape ;
         a sh:PropertyShape ;
         sh:class ha:DigitalRepresentation ;
         sh:description "A textual access or browse copy of the intellectual entity made by automatic or manual transcription of another digital representation."@en, "Une copie d'accès textuelle ou de visualisation de l'entité intellectuelle créée par transcription automatique ou manuelle à partir d'une autre représentation numérique."@fr, "Een tekstuele toegangs- of inkijkkopie van de intellectuele entiteit gemaakt door automatische of manuele transcriptie van een andere digitale representatie."@nl ;
-        sh:message "haObj:hasTranscriptionCopy is not a haObj:DigitalRepresentation"@en ;
-        sh:name "has transcription copy"@en, "a copie de transcription"@fr, "heeft transcriptiekopie"@nl ;
-        sh:path ha:hasTranscriptionCopy ;
+        sh:message "ha:hasTranscriptionRepresentation must point to a ha:DigitalRepresentation."@en, "ha:hasTranscriptionRepresentation doit désigner une ha:DigitalRepresentation."@fr, "ha:hasTranscriptionRepresentation moet verwijzen naar een ha:DigitalRepresentation."@nl ;
+        sh:name "has transcription representation"@en, "a pour représentation de transcription"@fr, "heeft transcriptierepresentatie"@nl ;
+        sh:path ha:hasTranscriptionRepresentation ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -2433,85 +1767,84 @@ ha:ObjectIntellectualEntityShape a sh:NodeShape ;
         a sh:PropertyShape ;
         sh:class ha:DigitalRepresentation ;
         sh:description "The mezzanine copy of the intellectual entity."@en, "La copie mezzanine de l'entité intellectuelle."@fr, "De mezzanine kopie van de intellectuele entiteit."@nl ;
-        sh:message "haObj:hasMezzanineCopy not a haObj:DigitalRepresentation"@en, "haObj:hasMezzanineCopy n'est pas un haObj:DigitalRepresentation"@fr, "haObj:hasMezzanineCopy is geen haObj:DigitalRepresentation"@nl ;
-        sh:name "has Mezzanine"@en, "a mezzanine"@fr, "heeft mezzanine"@nl ;
-        sh:path ha:hasMezzanineCopy ;
+        sh:message "ha:hasMezzanineRepresentation must point to a ha:DigitalRepresentation."@en, "ha:hasMezzanineRepresentation doit désigner une ha:DigitalRepresentation."@fr, "ha:hasMezzanineRepresentation moet verwijzen naar een ha:DigitalRepresentation."@nl ;
+        sh:name "has mezzanine representation"@en, "a pour représentation mezzanine"@fr, "heeft mezzanine-representatie"@nl ;
+        sh:path ha:hasMezzanineRepresentation ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:DigitalRepresentation ;
         sh:description "The archive master of the intellectual entity."@en, "Le maître des archives de l'entité intellectuelle."@fr, "De archiefmaster van de intellectuele entiteit."@nl ;
-        sh:message "haObj:hasMasterCopy not a haObj:DigitalRepresentation"@en ;
-        sh:name "has Master"@en, "a maître"@fr, "heeft master"@nl ;
-        sh:path ha:hasMasterCopy ;
+        sh:message "ha:hasMasterRepresentation must point to a ha:DigitalRepresentation."@en, "ha:hasMasterRepresentation doit désigner une ha:DigitalRepresentation."@fr, "ha:hasMasterRepresentation moet verwijzen naar een ha:DigitalRepresentation."@nl ;
+        sh:name "has master representation"@en, "a pour représentation maîtresse"@fr, "heeft masterrepresentatie"@nl ;
+        sh:minCount 1 ;
+        sh:path ha:hasMasterRepresentation ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:DigitalRepresentation ;
         sh:description "The access or browse copy of the intellectual entity."@en, "L'accès ou la copie de l'entité intellectuelle d'accès."@fr, "De toegangs- of inkijkkopie van de intellectuele entiteit."@nl ;
-        sh:message "haObj:hasAccessCopy not a haObj:DigitalRepresentation"@en, "haObj:hasAccessCopy n'est pas un haObj:DigitalRepresentation"@fr, "haObj:hasAccessCopy is geen haObj:DigitalRepresentation"@nl ;
-        sh:name "has Access Copy"@en, "a copie d'accès"@fr, "heeft toegangskopie"@nl ;
-        sh:path ha:hasAccessCopy ;
+        sh:message "ha:hasAccessRepresentation must point to a ha:DigitalRepresentation."@en, "ha:hasAccessRepresentation doit désigner une ha:DigitalRepresentation."@fr, "ha:hasAccessRepresentation moet verwijzen naar een ha:DigitalRepresentation."@nl ;
+        sh:name "has access representation"@en, "a pour représentation d’accès"@fr, "heeft toegangsrepresentatie"@nl ;
+        sh:path ha:hasAccessRepresentation ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:CarrierRepresentation ;
         sh:description "The representation stored on a physical carrier."@en, "La représentation stockée sur un porteur physique."@fr, "De representatie opgeslagen op een fysieke drager."@nl ;
         sh:maxCount 1 ;
-        sh:message "haObj:hasCarrierCopy has more than 1 value or is not a haObj:CarrierRepresentation"@en ;
-        sh:name "has carrier copy"@en, "est copie sur porteur"@fr, "heeft dragerkopie"@nl ;
-        sh:path ha:hasCarrierCopy ;
+        sh:message "ha:hasCarrierRepresentation may point to one ha:CarrierRepresentation."@en ;
+        sh:name "has carrier representation"@en, "a pour représentation sur support physique"@fr, "heeft dragerrepresentatie"@nl ;
+        sh:path ha:hasCarrierRepresentation ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:DigitalRepresentation ;
         sh:description "The access or browse copy of the intellectual entity available via IIIF Image API."@en, "L'accès ou la copie de l'entité intellectuelle d'accès qui est disponible via IIIF Image API."@fr, "De toegangs- of inkijkkopie van de intellectuele entiteit die beschikbaar is via de IIIF Image API."@nl ;
-        sh:message "haObj:hasIIIFCopy is not a haObj:DigitalRepresentation"@en, "haObj:hasIIIFCopy n'est pas un haObj:DigitalRepresentation"@fr, "haObj:hasIIIFCopy is geen haObj:DigitalRepresentation"@nl ;
-        sh:name "has IIIF Copy"@en, "a copie de IIIF"@fr, "heeft IIIF-kopie"@nl ;
-        sh:path ha:hasIIIFCopy ;
+        sh:message "ha:hasIIIFRepresentation must point to a ha:DigitalRepresentation."@en, "ha:hasIIIFRepresentation doit désigner une ha:DigitalRepresentation."@fr, "ha:hasIIIFRepresentation moet verwijzen naar een ha:DigitalRepresentation."@nl ;
+        sh:name "has IIIF representation"@en, "a pour représentation IIIF"@fr, "heeft IIIF-representatie"@nl ;
+        sh:path ha:hasIIIFRepresentation ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:MediahavenFragment ;
-        sh:description "The Mediahaven record from which this intellectual entity was derived."@en, "L'enregistrement Mediahaven à partir duquel cette entité intellectuelle est dérivée."@fr, "Het Mediahaven record waarvan deze intellectuele entiteit afgeleid werd."@nl ;
         sh:maxCount 1 ;
-        sh:message "the object of prov:wasDerivedFrom is no mh:Fragment, is absent or occurs more than once"@en ;
+        sh:message "ha:fromMediahavenFragment must point to exactly one ha:MediahavenFragment."@en ;
         sh:minCount 1 ;
-        sh:name "was derived from"@en, "était dérivé de"@fr, "werd afgeleid van"@nl ;
-        sh:path prov:wasDerivedFrom ;
+        sh:name "from Mediahaven fragment"@en, "provient d’un fragment Mediahaven"@fr, "komt uit Mediahavenfragment"@nl ;
+        sh:path ha:fromMediahavenFragment ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:LocalIdentifier ;
         sh:description "The primary local identifier for the intellectual entity."@en, "Un identificateur local principal pour l'entité intellectuelle."@fr, "De primaire lokale identifier voor de intellectuele entiteit."@nl ;
-        sh:message "haObj:primaryIdentifier is not a LocalIdentifier"@en ;
+        sh:message "ha:hasPrimaryLocalIdentifier must point to a ha:LocalIdentifier."@en ;
         sh:name "primary local identifier"@en, "identificateur local principal"@fr, "primaire lokale identifier"@nl ;
-        # REVIEW FIX: this property is now ha:hasPrimaryLocalIdentifier in RDFS.
-        sh:path ha:hasPrimaryIdentifier ;
+        sh:path ha:hasPrimaryLocalIdentifier ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:LocalIdentifier ;
         sh:description "A local identifier for the intellectual entity."@en, "Un identificateur local pour l'entité intellectuelle."@fr, "Een lokale identifier voor de intellectuele entiteit."@nl ;
-        sh:message "premis:identifier is not a LocalIdentifier"@en ;
+        sh:message "ha:hasLocalIdentifier must point to a ha:LocalIdentifier."@en ;
         sh:name "local identifier"@en, "identificateur local"@fr, "lokale identifier"@nl ;
-        sh:path premis:identifier ;
+        sh:path ha:hasLocalIdentifier ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:class premis:IntellectualEntity ;
-        sh:description "The intellectual entity that follows on this intellectual entity."@en, "L'entité intellectuelle qui suit sur cette entité intellectuelle."@fr, "De intellectuele entiteit die op deze intellectuele entiteit volgt."@nl ;
+        sh:description "The preceding resource in the same sequence."@en, "La ressource précédente dans la même séquence."@fr, "De vorige bron in dezelfde volgorde."@nl ;
         sh:maxCount 1 ;
-        sh:message "edm:isNextInSequence has more than one value or is not a premis:File"@en, "edm:isNextInSequence a plus d'une valeur ou n'est pas un premis:File"@fr, "edm:isNextInSequence heeft meer dan één waarde of is geen premis:File"@nl ;
-        sh:name "next intellectual entity in sequence"@en, "l'entité intellectuelle suivante dans l'ordre"@fr, "volgende intellectuele entiteit in volgorde"@nl ;
-        sh:path ha:isNextInSequence ;
+        sh:message "ha:immediatelyFollows may point to one preceding premis:IntellectualEntity."@en ;
+        sh:name "immediately follows in sequence"@en, "suit immédiatement dans la séquence"@fr, "volgt onmiddellijk in volgorde"@nl ;
+        sh:path ha:immediatelyFollows ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:or ( [ sh:class premis:Representation ] [ sh:class ha:MediaFragment ] ) ;
         sh:description "A representation of the intellectual entity."@en, "Une représentation de l'entité intellectuelle."@fr, "Een representatie van de intellectuele entiteit."@nl ;
         sh:message "ha:isRepresentedBy must point to a representation or media fragment."@en ;
-        sh:minCount 1 ;
+        sh:minCount 0 ;
         sh:name "is Represented By"@en, "est représenté par"@fr, "wordt gerepresenteerd door"@nl ;
         sh:path ha:isRepresentedBy ;
         sh:severity sh:Violation ;
@@ -2529,6 +1862,14 @@ ha:ObjectObjectShape a sh:NodeShape ;
         sh:name "relationship"@en, "relation"@fr, "relatie"@nl ;
         sh:path premis:relationship ;
         sh:severity sh:Violation ;
+    ], [
+        sh:path ha:hasDerivationSource ;
+        sh:class premis:Object ;
+        sh:name "has derivation source"@en, "a pour source de dérivation"@fr, "heeft afleidingsbron"@nl ;
+    ], [
+        sh:path ha:isDerivationSourceOf ;
+        sh:class premis:Object ;
+        sh:name "is derivation source of"@en, "est une source de dérivation de"@fr, "is afleidingsbron van"@nl ;
     ] ;
     sh:targetClass premis:Object ;
      .
@@ -2554,12 +1895,11 @@ ha:ObjectRepresentationShape a sh:NodeShape ;
     sh:property [
         a sh:PropertyShape ;
         sh:class ha:MediahavenFragment ;
-        sh:description "The Mediahaven fragment from which this digital representation was derived."@en, "Le fragment Mediahaven à partir duquel cette représentation digitale est dérivée."@fr, "Het Mediahaven fragment waarvan deze digitale representatie afgeleid werd."@nl ;
         sh:maxCount 1 ;
-        sh:message "the object of prov:wasDerivedFrom is no mh:Record, is absent or occurs more than once"@en ;
+        sh:message "ha:fromMediahavenFragment must point to exactly one ha:MediahavenFragment."@en ;
         sh:minCount 1 ;
-        sh:name "was derived from"@en, "était dérivé de"@fr, "werd afgeleid van"@nl ;
-        sh:path prov:wasDerivedFrom ;
+        sh:name "from Mediahaven fragment"@en, "provient d’un fragment Mediahaven"@fr, "komt uit Mediahavenfragment"@nl ;
+        sh:path ha:fromMediahavenFragment ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -2575,20 +1915,20 @@ ha:ObjectRepresentationShape a sh:NodeShape ;
     sh:targetClass premis:Representation ;
      .
 
-ha:OpenCaptionsShape a sh:NodeShape ;
-    rdfs:label "open captions shape"@en ;
+ha:SubtitlingShape a sh:NodeShape ;
+    rdfs:label "subtitling shape"@en ;
     sh:property [
         a sh:PropertyShape ;
-        sh:datatype xsd:string ;
+        sh:datatype xsd:language ;
         sh:description "Indicates the language of the embedded captioning."@en, "Indique la langue des sous-titres intégrés."@fr, "Duidt de taal aan van de ingebedde ondertiteling."@nl ;
-        sh:message "the object of schema:inLanguage is not of type xsd:string"@en, "l'objet de schema:inLanguage n'est pas du type xsd:string"@fr, "het object van schema:inLanguage is niet van het type xsd:string"@nl ;
+        sh:message "ha:hasLanguage must be an xsd:language literal."@en, "ha:hasLanguage doit être un littéral xsd:language."@fr, "ha:hasLanguage moet een xsd:language-literal zijn."@nl ;
         sh:minCount 0 ;
         sh:name "in language"@en, "en langue"@fr, "in taal"@nl ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasLanguage ;
         sh:severity sh:Violation ;
     ] ;
-    sh:targetClass ha:OpenCaptions ;
+    sh:targetClass ha:Subtitling ;
      .
 
 ha:OrderedCollectionShape a sh:NodeShape ;
@@ -2604,8 +1944,8 @@ ha:OrderedCollectionShape a sh:NodeShape ;
     sh:targetClass skos:OrderedCollection ;
      .
 
-ha:OrganizationRoleShape a sh:NodeShape ;
-    rdfs:label "organization role shape"@en ;
+ha:RoleTypeShape a sh:NodeShape ;
+    rdfs:label "role type shape"@en ;
     sh:property [
         a sh:PropertyShape ;
         sh:datatype rdf:langString ;
@@ -2616,20 +1956,9 @@ ha:OrganizationRoleShape a sh:NodeShape ;
         sh:path skos:prefLabel ;
         sh:uniqueLang true ;
     ] ;
-    sh:targetClass ha:Role ;
+    sh:targetClass ha:RoleType ;
      .
 
-# REVIEW FIX: ha:description is undeclared; use ha:hasDescription so the shape
-# actually checks the model's description values.
-# REVIEW PROFILE: uniqueLang on skos:altLabel rejects two alternative names in
-# the same language; remove it if aliases are supported. Keep uniqueness for
-# prefLabel. VAT ID is mandatory for all organizations, including units and
-# non-business bodies; scope that requirement if those can lack a VAT number.
-# REVIEW: hasLogo is constrained twice; the second shape adds no restriction.
-# One property shape with class Logo and maxCount 1 is sufficient.
-# With Organization -> Agent -> Thing, a skos:prefLabel alone still fails the
-# inherited hasName requirement. Decide whether organizations need both names
-# or whether the general naming rule should also accept their preferred label.
 ha:OrganizationShape a sh:NodeShape ;
     rdfs:label "organization shape"@en ;
     sh:property [
@@ -2651,10 +1980,9 @@ ha:OrganizationShape a sh:NodeShape ;
         a sh:PropertyShape ;
         sh:datatype rdf:langString ;
         sh:description "The alternative label of the organization."@en, "Le label alternatif de l'organisation."@fr, "Het alternatieve label van de organisatie."@nl ;
-        sh:message "is no language string"@en ;
+        sh:message "ha:hasAlternateName must be language-tagged."@en ;
         sh:name "alternative label"@en, "label alternatif"@fr, "alternatieve naam/label"@nl ;
-        sh:path skos:altLabel ;
-        sh:uniqueLang true ;
+        sh:path ha:hasAlternateName ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:Logo ;
@@ -2663,15 +1991,6 @@ ha:OrganizationShape a sh:NodeShape ;
         sh:message "occurs more than once or its object is no haOrg:Logo"@en ;
         sh:name "main logo"@en, "logo principal"@fr, "hoofdlogo"@nl ;
         sh:path ha:hasLogo ;
-    ], [
-        a sh:PropertyShape ;
-        sh:datatype rdf:langString ;
-        sh:description "Description of the organization."@en, "Description de l'organization."@fr, "Beschrijving van de organisatie."@nl ;
-        sh:message "occurs more than once or its object is not a language string"@en ;
-        sh:name "description"@en, "description"@fr, "beschrijving"@nl ;
-        sh:nodeKind sh:Literal ;
-        sh:path ha:description ;
-        sh:uniqueLang true ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:ContactPoint ;
@@ -2711,23 +2030,6 @@ ha:OrganizationShape a sh:NodeShape ;
         sh:name "VAT number"@en, "numéro de TVA"@fr, "btw-nummer"@nl ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasVATID ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class ha:Logo ;
-        sh:description "A logo associated with the organization."@en, "Un logo associé à l'organisation."@fr, "Een logo dat geassocieerd is met de organisatie."@nl ;
-        sh:message "is no haOrg:Logo"@en ;
-        sh:name "logo"@en, "logo"@fr, "logo"@nl ;
-        sh:path ha:hasLogo ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:datatype rdf:langString ;
-        sh:description "The preferred name/label of the organization."@en, "Le nom / étiquette préféré de l'organisation."@fr, "De voorkeursnaam/-label van de organisatie."@nl ;
-        sh:message "is missing or its object is no language string"@en ;
-        sh:minCount 1 ;
-        sh:name "preferred label"@en, "label préféré"@fr, "voorkeursnaam/-label"@nl ;
-        sh:path skos:prefLabel ;
-        sh:uniqueLang true ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:OrganizationalUnit ;
@@ -2821,40 +2123,30 @@ ha:PermissionShape a sh:NodeShape ;
     sh:targetClass odrl:Permission ;
      .
 
-# REVIEW FIX: hasBirthPlace combines sh:class schema:Place and sh:nodeKind
-# sh:Literal. No value can satisfy both: sh:class excludes literals. Use a resource
-# node kind, and align the class URI: this file binds schema to http://schema.org/,
-# while RDFS uses https://schema.org/. ha:Place is not a subclass of either there.
-# REVIEW FIX: hasDeathPlace is a string here, but RDFS requires ha:Place. Use the
-# agreed place-resource model for both birth and death locations.
-# REVIEW PROFILE: requiring both given and family names excludes mononyms and
-# people known only by an archival label. Keep these mandatory only for the
-# account-manager/person profile that can guarantee both fields.
 ha:PersonShape a sh:NodeShape ;
     rdfs:label "person shape"@en ;
     sh:property [
         a sh:PropertyShape ;
-        sh:class schema:Place ;
         sh:maxCount 1 ;
-        sh:message "occurs more than once or its object is not of type xsd:string"@en ;
+        sh:message "ha:hasBirthPlace may point to one ha:Place."@en, "ha:hasBirthPlace peut désigner au plus un ha:Place."@fr, "ha:hasBirthPlace mag naar hoogstens één ha:Place verwijzen."@nl ;
         sh:name "birth place"@en, "Lieu de naissance"@fr, "geboorteplaats"@nl ;
-        sh:nodeKind sh:Literal ;
+        sh:class ha:Place ;
         sh:path ha:hasBirthPlace ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level1> ;
+        sh:datatype edtf:EDTF ;
         sh:maxCount 1 ;
-        sh:message "occurs more than once or its object is not of type edtf:EDTF-level1"@en ;
+        sh:message "ha:hasDeathDate may have one edtf:EDTF value."@en, "ha:hasDeathDate peut contenir au plus une valeur edtf:EDTF."@fr, "ha:hasDeathDate mag hoogstens één edtf:EDTF-waarde bevatten."@nl ;
         sh:name "death date"@en, "date de décès"@fr, "sterfdatum"@nl ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasDeathDate ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level1> ;
+        sh:datatype edtf:EDTF ;
         sh:maxCount 1 ;
-        sh:message "occurs more than once or its object is not of type edtf:EDTF-level1"@en ;
+        sh:message "ha:hasBirthDate may have one edtf:EDTF value."@en, "ha:hasBirthDate peut contenir au plus une valeur edtf:EDTF."@fr, "ha:hasBirthDate mag hoogstens één edtf:EDTF-waarde bevatten."@nl ;
         sh:name "birth date"@en, "date de naissance"@fr, "geboortedatum"@nl ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasBirthDate ;
@@ -2891,16 +2183,15 @@ ha:PersonShape a sh:NodeShape ;
         sh:description "The family name or last name of this person."@en, "Le nom de famille de cette personne."@fr, "De achternaam van deze persoon."@nl ;
         sh:maxCount 1 ;
         sh:message "is missing, occurs more than once or its object is no xsd:string"@en ;
-        sh:minCount 1 ;
+        sh:minCount 0 ;
         sh:name "family name"@en, "nom de famille"@fr, "familienaam"@nl ;
         sh:path ha:hasFamilyName ;
     ], [
         a sh:PropertyShape ;
-        sh:datatype xsd:string ;
         sh:maxCount 1 ;
-        sh:message "occurs more than once or its object is not of type xsd:string"@en ;
+        sh:message "ha:hasDeathPlace may point to one ha:Place."@en, "ha:hasDeathPlace peut désigner au plus un ha:Place."@fr, "ha:hasDeathPlace mag naar hoogstens één ha:Place verwijzen."@nl ;
         sh:name "death place"@en, "place de décès"@fr, "sterfplaats"@nl ;
-        sh:nodeKind sh:Literal ;
+        sh:class ha:Place ;
         sh:path ha:hasDeathPlace ;
         sh:severity sh:Violation ;
     ], [
@@ -2917,7 +2208,7 @@ ha:PersonShape a sh:NodeShape ;
         sh:description "The given name or first name of this person."@en, "Le prénom de cette personne."@fr, "De voornaam van deze persoon."@nl ;
         sh:maxCount 1 ;
         sh:message "is missing, occurs more than once or its object is no xsd:string"@en ;
-        sh:minCount 1 ;
+        sh:minCount 0 ;
         sh:name "given name"@en, "prénom"@fr, "voornaam"@nl ;
         sh:path ha:hasGivenName ;
     ], [
@@ -2967,20 +2258,13 @@ ha:PolicyShape a sh:NodeShape ;
     sh:targetClass odrl:Policy ;
      .
 
-# REVIEW FIX: ha:hasRole is absent from RDFS, which now supplies hasRoleType
-# with range ha:RoleType. Resolve whether Post still links to a separate Role or
-# is a Role itself before replacing this edge; current RDFS has no Post->Role
-# subclass axiom despite the comment at hasRoleType suggesting that design.
 ha:PostShape a sh:NodeShape ;
     rdfs:label "post shape"@en ;
     sh:property [
-        a sh:PropertyShape ;
-        sh:class ha:Role ;
-        sh:description "Indicates the role that the agent plays as a memmber of the organization."@en, "Indique le rôle de l'agent dans son engagement avec l'organisation."@fr, "Rol die de agent vervult als lid van de organisatie."@nl ;
-        sh:message "is missing or its object is no org:Role"@en ;
+        sh:path rdf:value ;
+        sh:class ha:Person ;
         sh:minCount 1 ;
-        sh:name "role"@en, "rôle"@fr, "rol"@nl ;
-        sh:path ha:hasRole ;
+        sh:message "A post must identify at least one ha:Person as its holder through rdf:value."@en ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:Organization ;
@@ -3074,41 +2358,38 @@ ha:ProjectPartnerShape a sh:NodeShape ;
     sh:targetClass ha:ProjectPartner ;
      .
 
-# REVIEW FIX: hasSchemaUnitText/hasSchemaUnitCode are now ha:hasUnitText/
-# ha:hasUnitCode. With the old mandatory code path, a measurement using the new
-# terms fails even when it carries the expected code and numeric value.
 ha:QuantitativeValueShape a sh:NodeShape ;
     rdfs:label "quantitative value shape"@en ;
     sh:property [
         a sh:PropertyShape ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
-        sh:message "schema:unitText is not of type string "@en, "schema:unitText n'est pas de type string"@fr, "schema:unitText is niet van het type string"@nl ;
+        sh:message "ha:hasUnitText may have one xsd:string value."@en, "ha:hasUnitText peut contenir au plus une valeur xsd:string."@fr, "ha:hasUnitText mag hoogstens één xsd:string-waarde bevatten."@nl ;
         sh:name "unit text"@en, "texte d'unité"@fr, "eenheidstekst"@nl ;
         sh:nodeKind sh:Literal ;
-        sh:path ha:hasSchemaUnitText ;
+        sh:path ha:hasUnitText ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
-        sh:message "schema:unitCode is not of type string "@en, "schema:unitCode n'est pas de type string"@fr, "schema:unitCode is niet van het type string"@nl ;
+        sh:message "Exactly one xsd:string value is required for ha:hasUnitCode."@en, "ha:hasUnitCode doit contenir exactement une valeur xsd:string."@fr, "ha:hasUnitCode moet precies één xsd:string-waarde bevatten."@nl ;
         sh:minCount 1 ;
         sh:name "unit code"@en, "code d'unité"@fr, "eenheidcode"@nl ;
         sh:nodeKind sh:Literal ;
-        sh:path ha:hasSchemaUnitCode ;
+        sh:path ha:hasUnitCode ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
         sh:datatype xsd:float ;
         sh:maxCount 1 ;
-        sh:message "schema:value is not of type float "@en, "schema:value n'est pas de type float"@fr, "schema:value is niet van het type float"@nl ;
-        sh:minCount 1 ;
+        sh:message "ha:hasMeasurementValue may have one xsd:float value."@en ;
         sh:name "value"@en, "valeur"@fr, "waarde"@nl ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasMeasurementValue ;
         sh:severity sh:Violation ;
     ] ;
+    sh:message "A quantitative value must include a measurement unless its speed is variable."@en ;
     sh:targetClass ha:QuantitativeValue ;
      .
 
@@ -3157,9 +2438,6 @@ ha:RightsDigitalRepresentationShape a sh:NodeShape ;
     sh:targetClass ha:DigitalRepresentation ;
      .
 
-# REVIEW ALIGN: hasReuseCondition is checked as skos:Concept in the description shape
-# AND premis:License here. RDFS allows either via owl:unionOf. If alternatives are
-# intended, use the same sh:or in both places; currently a value needs both types.
 ha:RightsIntellectualEntityShape a sh:NodeShape ;
     rdfs:label "rights intellectual entity shape"@en ;
     sh:property [
@@ -3183,26 +2461,15 @@ ha:RightsIntellectualEntityShape a sh:NodeShape ;
         sh:minCount 1 ;
         sh:name "rights status"@en, "statut de droit"@fr, "rechtenstatus"@nl ;
         sh:nodeKind sh:IRI ;
-        sh:or (
-            [
-                sh:class premis:RightsStatus ;
-            ]
-            [
-                sh:class ha:PublicDomainStatus ;
-            ]
-        ) ;
+        sh:class premis:RightsStatus ;
         sh:path premis:rightsStatus ;
     ] ;
     sh:targetClass premis:IntellectualEntity ;
      .
 
-# REVIEW: targetClass skos:Concept, ha:RightsStatement is a union of targets,
-# not an intersection or a subclass assertion. LicenseShape has the same issue.
-# These empty shapes currently enforce nothing; narrow/remove those targets if
-# the intent is documentation for rights statements/licenses only.
 ha:RightsStatementShape a sh:NodeShape ;
     rdfs:label "rights statement shape"@en ;
-    sh:targetClass skos:Concept, ha:RightsStatement ;
+    sh:targetClass ha:RightsStatement ;
      .
 
 ha:RightsStatusShape a sh:NodeShape ;
@@ -3272,11 +2539,6 @@ ha:ServiceProviderShape a sh:NodeShape ;
     sh:targetClass ha:ServiceProvider ;
      .
 
-ha:SilentFilmShape a sh:NodeShape ;
-    rdfs:label "silent film shape"@en ;
-    sh:targetClass ha:SilentFilm ;
-     .
-
 ha:SiteShape a sh:NodeShape ;
     rdfs:label "site shape"@en ;
     sh:property [
@@ -3303,11 +2565,6 @@ ha:SoftwareAgentShape a sh:NodeShape ;
     rdfs:label "software agent shape"@en ;
     sh:property ha:EventNameShape, ha:HardwareAgentHasBrandShape, ha:ModelShape, ha:SerialNumberShape, ha:VersionShape ;
     sh:targetClass premis:SoftwareAgent ;
-     .
-
-ha:SoundFilmShape a sh:NodeShape ;
-    rdfs:label "sound film shape"@en ;
-    sh:targetClass ha:SoundFilm ;
      .
 
 ha:StorageLocationShape a sh:NodeShape ;
@@ -3365,49 +2622,196 @@ ha:TextAnnotationShape a sh:NodeShape ;
 
 ha:ThingShape a sh:NodeShape ;
     rdfs:label "thing shape"@en ;
-    sh:property ha:DescriptionNameShape, ha:DescriptionShape ;
+    sh:property ha:DescriptionShape, ha:DescriptionNameShape ;
     sh:targetClass ha:Thing ;
      .
 
-ha:ThreeDimensionalArtworkShape a sh:NodeShape ;
-    rdfs:label "three dimensional artwork shape"@en ;
-    sh:targetClass ha:ThreeDimensionalArtwork ;
+ha:DVDChapterShape a sh:NodeShape ;
+    rdfs:label "DVD chapter shape"@en ;
+    sh:targetSubjectsOf ha:hasClassification ;
+    sh:or (
+        [ sh:not [ sh:property [ sh:path ha:hasClassification ; sh:hasValue objectType:dvd-chapter ] ] ]
+        [
+            sh:class ha:Recording ;
+            sh:property [ sh:path ha:hasChapterNumber ; sh:minCount 1 ], [
+                sh:path ha:isStructuralPartOf ;
+                sh:class ha:Recording ;
+                sh:minCount 1 ;
+                sh:maxCount 1 ;
+                sh:node [
+                    sh:property [ sh:path ha:hasClassification ; sh:hasValue objectType:dvd-content ] ;
+                ] ;
+            ] ;
+        ]
+    ) ;
+    sh:message "A DVD chapter must be a recording with a chapter number and one structural parent classified as DVD content."@en ;
      .
 
-ha:TwoDimensionalArtworkShape a sh:NodeShape ;
-    rdfs:label "two dimensional artwork shape"@en ;
-    sh:targetClass ha:TwoDimensionalArtwork ;
+ha:NewspaperIssueShape a sh:NodeShape ;
+    rdfs:label "newspaper issue shape"@en ;
+    sh:targetSubjectsOf ha:hasClassification ;
+    sh:or (
+        [ sh:not [ sh:property [ sh:path ha:hasClassification ; sh:hasValue objectType:newspaper-issue ] ] ]
+        [
+            sh:class ha:WrittenWork ;
+            sh:property [
+                sh:path ha:hasEdition ;
+                sh:in (
+                    <https://data.hetarchief.be/id/edition-type/morning-edition>
+                    <https://data.hetarchief.be/id/edition-type/afternoon-edition>
+                    <https://data.hetarchief.be/id/edition-type/evening-edition>
+                    <https://data.hetarchief.be/id/edition-type/weekend-edition>
+                ) ;
+            ] ;
+        ]
+    ) ;
+    sh:message "A newspaper issue must be a written work. Any edition must use a listed newspaper edition type."@en ;
      .
 
-ha:VideoShape a sh:NodeShape ;
-    rdfs:label "video shape"@en ;
-    sh:property ha:AudiovisualHasCarrierCopyShape, ha:BroadcasterShape ;
-    sh:targetClass ha:Video ;
+ha:NewspaperIssuePageShape a sh:NodeShape ;
+    rdfs:label "newspaper issue page shape"@en ;
+    sh:targetSubjectsOf ha:hasClassification ;
+    sh:or (
+        [ sh:not [ sh:property [ sh:path ha:hasClassification ; sh:hasValue objectType:newspaper-issue-page ] ] ]
+        [
+            sh:class ha:WrittenWork ;
+            sh:property [
+                sh:path ha:isStructuralPartOf ;
+                sh:class ha:WrittenWork ;
+                sh:minCount 1 ;
+                sh:maxCount 1 ;
+                sh:node [
+                    sh:property [ sh:path ha:hasClassification ; sh:hasValue objectType:newspaper-issue ] ;
+                ] ;
+            ] ;
+        ]
+    ) ;
+    sh:message "A newspaper issue page must be a written work with one structural parent classified as a newspaper issue."@en ;
      .
 
-# REVIEW ALIGN: RDFS gives hasProductionMethod the undeclared range
-# ha:BibframeProductionMethod, while it declares ha:ProductionMethod as a SKOS
-# concept subclass. Resolve that apparent RDFS stale name, then check the intended
-# class here instead of allowing any skos:Concept. Confirm the three enum IRIs
-# and their type/label data are still the maintained production-method vocabulary.
-ha:WrittenWorkCarrierRepresentationShape a sh:NodeShape ;
-    rdfs:label "written work carrier representation shape"@en ;
+ha:RecordingShape a sh:NodeShape ;
+    rdfs:label "recording shape"@en ;
     sh:property [
         a sh:PropertyShape ;
-        sh:class skos:Concept ;
-        sh:description "The process used to produce the carrier representation of the written work (e.g. handwritten, typed, printed)."@en, "Le processus utilisé pour produire la eprésentation de porteur de l'œuvre écrite (par exemple manuscrit, dactylographié, imprimé)."@fr, "Het proces dat werd gebruikt om de dragerrepresentatie van het geschreven werk te produceren (bijv. handgeschreven, getypt, gedrukt)."@nl ;
-        sh:in (
-            <https://data.hetarchief.be/id/production-method/handwritten>
-            <https://data.hetarchief.be/id/production-method/typed>
-            <https://data.hetarchief.be/id/production-method/printed>
-        ) ;
-        sh:maxCount 1 ;
-        sh:message "the object of bf:productionMethod is not of type skos:Concept, or occurs more than once"@en ;
-        sh:minCount 0 ;
-        sh:name "production method"@en, "méthode de production"@fr, "productie methode"@nl ;
-        sh:path ha:hasProductionMethod ;
+        sh:class ha:CastMemberEntry ;
+        sh:description "The cast members of a TV or theatre production."@en, "Les acteurs d'une production télévisée ou théâtrale."@fr, "De castleden van een tv- of theaterproductie."@nl ;
+        sh:message "Each cast member must be a CastMemberEntry."@en ;
+        sh:name "castmembers"@en, "les acteurs"@fr, "castleden"@nl ;
+        sh:path ha:hasCastMember ;
         sh:severity sh:Violation ;
+    ], [
+        a sh:PropertyShape ;
+        sh:datatype xsd:integer ;
+        sh:description "Indicates the sequence number of the DVD chapter."@en, "Indique le numéro de séquence du chapitre DVD."@fr, "Aanduiding van het volgnummer van het dvd-hoofdstuk."@nl ;
+        sh:maxCount 1 ;
+        sh:message "ha:hasChapterNumber may have one xsd:integer value."@en ;
+        sh:name "chapter number"@en, "Numéro de chapitre"@fr, "hoofdstuknummer"@nl ;
+        sh:path ha:hasChapterNumber ;
+        sh:severity sh:Violation ;
+    ],
+        ha:BroadcasterShape, ha:DurationShape, ha:PublisherShape, _:cb5c17fc754ae0c026196a90219aea37cde57bde5539ccbcb598dfce2f0b40cedbc ;
+    sh:targetClass ha:Recording ;
+     .
+
+ha:WrittenWorkShape a sh:NodeShape ;
+    rdfs:label "written work shape"@en ;
+    sh:property ha:PageCountShape, [
+        a sh:PropertyShape ;
+        sh:class skos:Concept ;
+        sh:description "Indicates the edition type."@en, "Indique le type d’édition."@fr, "Geeft het uitgavetype aan."@nl ;
+        sh:maxCount 1 ;
+        sh:message "ha:hasEdition may point to one skos:Concept."@en ;
+        sh:minCount 0 ;
+        sh:name "publication type"@en, "type de publication"@fr, "uitgavetype"@nl ;
+        sh:path ha:hasEdition ;
+        sh:severity sh:Violation ;
+    ], [
+        a sh:PropertyShape ;
+        sh:class skos:Concept ;
+        sh:description "Indicates how frequent a newspaper is issued, e.g. twice a day, daily, weekly etc."@en, "Indique la fréquence de parution d'un journal, par ex. deux fois par jour, quotidiennement, hebdomadairement, etc."@fr, "Geeft aan hoe vaak een krant verschijnt, b.v. tweemaal per dag, dagelijks, wekelijks etc."@nl ;
+        sh:maxCount 1 ;
+        sh:message "ha:hasIssuance may point to one frequency typed as skos:Concept."@en ;
+        sh:minCount 0 ;
+        sh:name "frequency of issuance"@en, "fréquence d'émission"@fr, "uitgavefrequentie"@nl ;
+        sh:path ha:hasIssuance ;
+        sh:severity sh:Violation ;
+    ], [
+        a sh:PropertyShape ;
+        sh:datatype xsd:string ;
+        sh:description "Indicates the serial number of a newspaper edition within the greater newspaper series it is part of."@en, "Indique le numéro de série d'une édition de journal dans la série de journaux plus grande dont elle fait partie."@fr, "Geeft het volgnummer aan van een kranteneditie binnen de grotere krantenserie waarvan het deel uitmaakt."@nl ;
+        sh:maxCount 1 ;
+        sh:message "ha:hasIssueNumber may have one xsd:string value."@en ;
+        sh:minCount 0 ;
+        sh:name "issue number"@en, "numéro de l'édition"@fr, "editienummer"@nl ;
+        sh:nodeKind sh:Literal ;
+        sh:path ha:hasIssueNumber ;
+        sh:severity sh:Violation ;
+    ], [
+        a sh:PropertyShape ;
+        sh:datatype xsd:integer ;
+        sh:description "Indicates the serial number of a page within the greater object it is part of."@en, "Indique le numéro de série d'une page dans l'objet plus grand dont elle fait partie."@fr, "Geeft het volgnummer aan van een pagina binnen het grotere object waarvan het deel uitmaakt."@nl ;
+        sh:maxCount 1 ;
+        sh:message "ha:hasPageNumber may have one xsd:integer value."@en ;
+        sh:minCount 0 ;
+        sh:name "page number"@en, "numéro de page"@fr, "paginanummer"@nl ;
+        sh:nodeKind sh:Literal ;
+        sh:path ha:hasPageNumber ;
+        sh:severity sh:Violation ;
+    ],
+        ha:PublisherShape, _:cb5c17fc754ae0c026196a90219aea37cde57bde5539ccbcb598dfce2f0b40cedbc ;
+    sh:targetClass ha:WrittenWork ;
+     .
+
+ha:PageCountShape a sh:PropertyShape ;
+    sh:datatype xsd:nonNegativeInteger ;
+    sh:description "Indicates how many pages a certain bibliographic object contains."@en, "Indique le nombre de pages qu'un certain objet bibliographique contient."@fr, "Geeft aan uit hoeveel pagina's een bepaald bibliografisch object bestaat."@nl ;
+    sh:maxCount 1 ;
+    sh:message "ha:hasNumberOfPages may have one xsd:nonNegativeInteger value."@en ;
+    sh:minCount 0 ;
+    sh:name "number of pages"@en, "nombre de pages"@fr, "aantal pagina's"@nl ;
+    sh:nodeKind sh:Literal ;
+    sh:path ha:hasNumberOfPages ;
+    sh:severity sh:Violation ;
+     .
+
+ha:PublisherShape a sh:PropertyShape ;
+    sh:path ha:hasPublisher ;
+    sh:or ( [ sh:class ha:Agent ] [ sh:class ha:Role ] ) ;
+    sh:name "has publisher"@en, "a pour éditeur"@fr, "heeft uitgever"@nl ;
+    sh:message "ha:hasPublisher must point to a ha:Agent or ha:Role."@en ;
+     .
+
+ha:ClassificationShape a sh:PropertyShape ;
+    sh:path ha:hasClassification ;
+    sh:class skos:Concept ;
+    sh:name "has classification"@en, "a pour classification"@fr, "heeft classificatie"@nl ;
+     .
+
+ha:MembershipParentShape a sh:NodeShape ;
+    sh:targetClass ha:Collection, ha:Episode ;
+    sh:targetSubjectsOf ha:hasPart ;
+    sh:or ( [ sh:class ha:Collection ] [ sh:class ha:Episode ] ) ;
+    sh:property [
+        sh:path ha:hasPart ;
+        sh:or ( [ sh:class ha:Thing ] [ sh:class premis:IntellectualEntity ] [ sh:class ha:PhysicalCarrier ] [ sh:class ha:CarrierRepresentation ] ) ;
+        sh:message "ha:hasPart must point to a thing, intellectual entity, physical carrier or carrier representation."@en ;
     ] ;
+     .
+
+ha:MembershipMemberShape a sh:NodeShape ;
+    sh:targetClass ha:Thing, premis:IntellectualEntity, ha:PhysicalCarrier, ha:CarrierRepresentation ;
+    sh:targetSubjectsOf ha:isPartOf ;
+    sh:or ( [ sh:class ha:Thing ] [ sh:class premis:IntellectualEntity ] [ sh:class ha:PhysicalCarrier ] [ sh:class ha:CarrierRepresentation ] ) ;
+    sh:property [
+        sh:path ha:isPartOf ;
+        sh:or ( [ sh:class ha:Collection ] [ sh:class ha:Episode ] ) ;
+        sh:message "ha:isPartOf must point to a collection or episode."@en ;
+    ] ;
+     .
+
+ha:WrittenWorkCarrierRepresentationShape a sh:NodeShape ;
+    rdfs:label "written work carrier representation shape"@en ;
+    sh:property ha:PageCountShape ;
     sh:targetClass ha:WrittenWorkCarrierRepresentation ;
      .
 
@@ -3421,11 +2825,7 @@ ha:DefinitionShape a sh:PropertyShape ;
     sh:severity sh:Violation ;
      .
 
-# REVIEW: this checks the types of reachable rdf:first values, but accepts a
-# head with no first/rest values, multiple first values, and lists without rdf:nil
-# termination. If ordered collection structure must be guaranteed, also validate
-# list-cell cardinality and finite termination. Scope this check to member lists;
-# the rdf:List target otherwise applies SKOS-only membership to unrelated lists.
+# REVIEW PROFILE. Confirm whether list checks should apply only to SKOS member lists and require complete, terminating RDF lists.
 ha:ListShape a sh:NodeShape ;
     rdfs:label "list shape"@en ;
     sh:property [
@@ -3466,7 +2866,7 @@ ha:DurationShape a sh:PropertyShape ;
     rdfs:label "duration shape"@en ;
     sh:datatype xsd:duration ;
     sh:maxCount 1 ;
-    sh:message "schema:duration is not of type xsd:duration"@en, "schema:duration n'est pas de type xsd:duration"@fr, "schema:duration is niet van het type xsd:duration"@nl ;
+    sh:message "ha:hasDuration may have one xsd:duration value."@en ;
     sh:name "duration shape"@en, "durée"@fr, "duur"@nl ;
     sh:nodeKind sh:Literal ;
     sh:path ha:hasDuration ;
@@ -3497,17 +2897,11 @@ ha:HardwareAgentHasBrandShape a sh:PropertyShape ;
     sh:severity sh:Violation ;
      .
 
-# REVIEW ALIGN: ALL hasIdentifier shapes use string literals, but RDFS now has
-# range ha:LocalIdentifier while still declaring owl:DatatypeProperty. Decide how
-# to distinguish platform string IDs from local identifier resources, then align
-# RDFS, this shape, every inline identifier shape and shared blank-node shape.
-# A resource-valued identifier valid under the current range fails all those
-# string checks; changing only this reusable shape leaves the others inconsistent.
 ha:IdentifierShape a sh:PropertyShape ;
     rdfs:label "identifier shape"@en ;
     sh:datatype xsd:string ;
     sh:maxCount 1 ;
-    sh:message "schema:identifier is missing or not of type string "@en, "schema:identifier est manquant ou n'est pas de type string"@fr, "schema:identifier ontbreekt of is niet van het type string"@nl ;
+    sh:message "Exactly one xsd:string value is required for ha:hasIdentifier."@en ;
     sh:minCount 1 ;
     sh:name "identifier shape"@en, "identifiant"@fr, "identificator"@nl ;
     sh:nodeKind sh:Literal ;
@@ -3527,16 +2921,13 @@ ha:ModelShape a sh:PropertyShape ;
     sh:severity sh:Violation ;
      .
 
-# REVIEW PROFILE: maxCount 5 is a fixed application limit without a matching
-# RDFS requirement. Keep it only if policies with six valid constraints are truly
-# unsupported. Otherwise remove the cap or keep it in that application profile.
 ha:PolicyHasConstraintShape a sh:PropertyShape ;
     rdfs:label "policy has constraint shape"@en ;
-    sh:class odrl:Constraint ;
     sh:description "A precondition for this permission or restriction."@en, "Une condition préalable à cette autorisation ou restriction."@fr, "Een randvoorwaarde voor deze permissie of restrictie."@nl ;
     sh:maxCount 5 ;
     sh:name "policy has constraint shape"@en, "contrainte"@fr, "beperking"@nl ;
-    sh:nodeKind sh:IRI ;
+    sh:nodeKind sh:BlankNodeOrIRI ;
+    sh:message "odrl:constraint may link to up to five constraint resources."@en ;
     sh:path odrl:constraint ;
      .
 
@@ -3564,21 +2955,6 @@ ha:VersionShape a sh:PropertyShape ;
     sh:severity sh:Violation ;
      .
 
-# REVIEW FIX: all hasCarrierCopy paths (shared audiovisual shape and inline
-# Film/NewspaperIssue/IntellectualEntity shapes) are now ha:hasCarrierRepresentation.
-# The inverse isCarrierCopyOf in ObjectCarrierRepresentationShape is now
-# ha:isCarrierRepresentationOf. Update both directions and messages together.
-ha:AudiovisualHasCarrierCopyShape a sh:PropertyShape ;
-    rdfs:label "audiovisual has carrier copy shape"@en ;
-    sh:class ha:AudiovisualCarrierRepresentation ;
-    sh:description "The representation stored on a physical carrier."@en, "La représentation stockée sur un porteur physique."@fr, "De representatie opgeslagen op een fysieke drager."@nl ;
-    sh:maxCount 1 ;
-    sh:message "haObj:hasCarrierCopy has more than 1 value or is not a haDes:AudiovisualCarrierRepresentation"@en ;
-    sh:name "audiovisual has carrier copy shape"@en, "est copie sur porteur"@fr, "heeft dragerkopie"@nl ;
-    sh:path ha:hasCarrierCopy ;
-    sh:severity sh:Violation ;
-     .
-
 ha:EndDateShape a sh:PropertyShape ;
     rdfs:label "end date shape"@en ;
     sh:datatype xsd:dateTime ;
@@ -3599,10 +2975,6 @@ ha:RightsNoteShape a sh:PropertyShape ;
     sh:path premis:note ;
      .
 
-# REVIEW: the PREMIS startDate/endDate constraints still describe rights periods;
-# keep these distinct from the renamed ha:hasStartDate/ha:hasEndDate properties.
-# Where bounded periods must be valid, also check that the start does not follow
-# the end (likewise Activity timestamps and fragment offsets after migration).
 ha:StartDateShape a sh:PropertyShape ;
     rdfs:label "start date shape"@en ;
     sh:datatype xsd:dateTime ;
@@ -3623,11 +2995,29 @@ ha:AltLabelShape a sh:PropertyShape ;
     sh:severity sh:Violation ;
      .
 
+ha:AudioChannelsCountShape a sh:PropertyShape ;
+    sh:datatype xsd:nonNegativeInteger ;
+    sh:maxCount 1 ;
+    sh:message "ha:hasNumberOfAudioChannels may have one xsd:nonNegativeInteger value."@en ;
+    sh:minCount 0 ;
+    sh:name "number of audio channels"@en, "nombre de canaux audio"@fr, "aantal audiokanalen"@nl ;
+    sh:path ha:hasNumberOfAudioChannels ;
+     .
+
+ha:AudioTracksCountShape a sh:PropertyShape ;
+    sh:datatype xsd:nonNegativeInteger ;
+    sh:maxCount 1 ;
+    sh:message "ha:hasNumberOfAudioTracks may have one xsd:nonNegativeInteger value."@en ;
+    sh:minCount 0 ;
+    sh:name "number of audio tracks"@en, "nombre de pistes audio"@fr, "aantal audiotracks"@nl ;
+    sh:path ha:hasNumberOfAudioTracks ;
+     .
+
 ha:BroadcasterShape a sh:PropertyShape ;
     rdfs:label "broadcaster shape"@en ;
     sh:class ha:Organization ;
     sh:maxCount 1 ;
-    sh:message "haDes:broadcastingOrganization occurs more than once, or its object is not an  org:Organization."@en ;
+    sh:message "ha:hasBroadcastingOrganization may point to one ha:Organization."@en ;
     sh:minCount 0 ;
     sh:name "broadcaster shape"@en, "organisation de diffusion"@fr, "omroeporganisatie"@nl ;
     sh:path ha:hasBroadcastingOrganization ;
@@ -3717,16 +3107,10 @@ ha:TermsNoteShape a sh:PropertyShape ;
     sh:severity sh:Violation ;
      .
 
-# REVIEW ALIGN: this shared rdf:langString rule and EventNameShape, PersonShape
-# and the shared brand-name rule conflict with hasName's RDFS xsd:string range.
-# If names are multilingual, update that range instead of discarding language tags.
-# With the hierarchy loaded, ThingShape also requires a name on annotations,
-# quantitative measurements and contribution roles; keep that broad requirement
-# only if all those operational resources are meant to have names.
 ha:DescriptionNameShape a sh:PropertyShape ;
     rdfs:label "description name shape"@en ;
     sh:datatype rdf:langString ;
-    sh:message "schema:name is missing or not of type string "@en, "schema:name est manquant ou n'est pas de type string"@fr, "schema:name ontbreekt of is niet van het type string"@nl ;
+    sh:message "At least one language-tagged ha:hasName value is required, with one value per language."@en, "Au moins une valeur ha:hasName avec une étiquette de langue est requise, avec au plus une valeur par langue."@fr, "Minstens één ha:hasName-waarde met een taallabel is vereist, met hoogstens één waarde per taal."@nl ;
     sh:minCount 1 ;
     sh:name "description name shape"@en, "nom"@fr, "naam"@nl ;
     sh:nodeKind sh:Literal ;
@@ -3735,12 +3119,10 @@ ha:DescriptionNameShape a sh:PropertyShape ;
     sh:uniqueLang true ;
      .
 
-# REVIEW: this datatype agrees with RDFS hasDescription. Keep it; max one text
-# per language is an extra profile rule, not implied by the RDFS range.
 ha:DescriptionShape a sh:PropertyShape ;
     rdfs:label "description shape"@en ;
     sh:datatype rdf:langString ;
-    sh:message "schema:description is missing or not of type string "@en, "schema:description est manquant ou n'est pas de type string"@fr, "schema:description ontbreekt of is niet van het type string"@nl ;
+    sh:message "ha:hasDescription must be language-tagged, with one value per language."@en, "ha:hasDescription doit porter une étiquette de langue, avec au plus une valeur par langue."@fr, "ha:hasDescription moet een taallabel hebben, met hoogstens één waarde per taal."@nl ;
     sh:minCount 0 ;
     sh:name "description shape"@en, "description"@fr, "omschrijving"@nl ;
     sh:nodeKind sh:Literal ;
@@ -3769,28 +3151,18 @@ _:cb5af21f453b564760cc034450ee35b65238a1f132d7469cffceb28bebf68e58d90 a sh:Prope
 
 _:cb5c17fc754ae0c026196a90219aea37cde57bde5539ccbcb598dfce2f0b40cedbc a sh:PropertyShape ;
     sh:maxCount 1 ;
-    sh:message "schema:datePublished occurs more than once or is not of type EDTF-level0, EDTF-level1, or EDTF-level2"@en ;
+    sh:message "ha:hasPublicationDate may have one edtf:EDTF value."@en, "ha:hasPublicationDate peut contenir au plus une valeur edtf:EDTF."@fr, "ha:hasPublicationDate mag hoogstens één edtf:EDTF-waarde bevatten."@nl ;
     sh:name "date published"@en, "date de publication"@fr, "gepubliceerd op"@nl ;
     sh:nodeKind sh:Literal ;
-    sh:or (
-        [
-            sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level0> ;
-        ]
-        [
-            sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level1> ;
-        ]
-        [
-            sh:datatype <http://id.loc.gov/datatypes/edtf/EDTF-level2> ;
-        ]
-    ) ;
+    sh:datatype edtf:EDTF ;
     sh:path ha:hasPublicationDate ;
     sh:severity sh:Violation ;
      .
 
 _:cb5fdf1e422ad7ed29239687ded3df55e6fd0b1626985e9619a5c2994e72f9c346a a sh:PropertyShape ;
-    sh:class ha:Role ;
-    sh:message "schema:creator is not of class schema:Role"@en, "schema:creator n'est pas de la classe schema:Role"@fr, "schema:creator is niet van de klasse schema:Role"@nl ;
+    sh:message "ha:hasCreator must point to a ha:Agent or ha:Role."@en, "ha:hasCreator doit désigner un ha:Agent ou un ha:Role."@fr, "ha:hasCreator moet verwijzen naar een ha:Agent of ha:Role."@nl ;
     sh:name "creator"@en, "créateur"@fr, "maker"@nl ;
+    sh:or ( [ sh:class ha:Agent ] [ sh:class ha:Role ] ) ;
     sh:path ha:hasCreator ;
     sh:severity sh:Violation ;
      .

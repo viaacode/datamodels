@@ -1,0 +1,25 @@
+@prefix ha: <https://data.hetarchief.be/ns/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+ha:face a skos:Concept, ha:AnnotationType ;
+    skos:definition "An annotation that marks a face detected in visual material."@en, "Een annotatie die een gezicht aanduidt dat in beeldmateriaal is gedetecteerd."@nl ;
+    skos:inScheme <https://data.hetarchief.be/id/annotation-type> ;
+    skos:prefLabel "Face"@en, "Gezicht"@nl ;
+    skos:topConceptOf <https://data.hetarchief.be/id/annotation-type> .
+
+ha:speaker a skos:Concept, ha:AnnotationType ;
+    skos:definition "An annotation that marks a speaker detected in audio."@en, "Een annotatie die een spreker aanduidt die in een audio-opname is gedetecteerd."@nl ;
+    skos:inScheme <https://data.hetarchief.be/id/annotation-type> ;
+    skos:prefLabel "Speaker"@en, "Spreker"@nl ;
+    skos:topConceptOf <https://data.hetarchief.be/id/annotation-type> .
+
+ha:named-entity a skos:Concept, ha:AnnotationType ;
+    skos:definition "An annotation that marks a named entity, such as a person, place or organization mentioned in a text or transcript."@en, "Een annotatie die een benoemde entiteit aanduidt, zoals een persoon, plaats of organisatie die in een tekst of transcript wordt genoemd."@nl ;
+    skos:inScheme <https://data.hetarchief.be/id/annotation-type> ;
+    skos:prefLabel "Named entity"@en, "Benoemde entiteit"@nl ;
+    skos:topConceptOf <https://data.hetarchief.be/id/annotation-type> .
+
+<https://data.hetarchief.be/id/annotation-type> a skos:ConceptScheme ;
+    skos:definition "Controlled list of annotation types for Het Archief."@en, "Gecontroleerde lijst met annotatietypes voor Het Archief."@nl ;
+    skos:hasTopConcept ha:face, ha:speaker, ha:named-entity ;
+    skos:prefLabel "Annotation types"@en, "Annotatietypes"@nl .
