@@ -977,8 +977,7 @@ ha:hasExecutor a rdf:Property ;
     rdfs:isDefinedBy ha: ;
     rdfs:range [
         owl:unionOf (
-            ha:Person
-            ha:Organization
+            ha:Agent
             ha:Role
         ) ;
     ] ;
@@ -1024,7 +1023,7 @@ ha:hasHomepage a rdf:Property ;
     skos:definition "Identifies the main web page of an organization or other described entity."@en, "Identificeert de voornaamste webpagina van een organisatie of andere beschreven entiteit."@nl, "Identifie la page web principale d’une organisation ou d’une autre entité décrite."@fr ;
     rdfs:domain ha:Thing ;
     rdfs:isDefinedBy ha: ;
-    rdfs:range xsd:anyURI ;
+    rdfs:range rdfs:Resource ;
     rdfs:seeAlso <http://xmlns.com/foaf/0.1/homepage> ;
      .
 
@@ -1600,7 +1599,7 @@ ha:hasThumbnailURL a rdf:Property ; # was thumbnailUrl
     skos:definition "Identifies the web address of a small preview image for an archival resource or file."@en, "Identificeert het webadres van een kleine voorbeeldafbeelding van een archiefbron of bestand."@nl, "Identifie l’adresse web d’une petite image d’aperçu d’une ressource archivistique ou d’un fichier."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:seeAlso schema:thumbnailUrl ;
-    rdfs:range xsd:anyURI ;
+    rdfs:range rdfs:Resource ;
      .
 
 ha:hasTranscript a rdf:Property ;

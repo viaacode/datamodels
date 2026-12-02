@@ -315,7 +315,7 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `schema:copyrightHolder` | `ha:hasRightsHolder` | **CHANGE** | D | Preserve the rights-holder link and apply M02 typing, with `ha:Agent` as the fallback. |
 | `schema:copyrightNotice` | No exact target | **UNMAPPED** | D | No dedicated notice predicate as no longer relevant. Replaced by broader rights classes. |
 | `schema:copyrightYear` | Preserve the legacy year in provenance | **UNMAPPED** | D | A year alone cannot supply the `xsd:dateTime` expected by `ha:hasCopyrightDate` (M06). |
-| `schema:creator` | `ha:hasCreator` | **CHANGE** | D, O | Rename work-to-role links and use `rdf:value` for role-to-agent links (M02). On `premis:Fixity`, resolve every creator string to a `prov:Agent` resource (M13). |
+| `schema:creator` | `ha:hasCreator` | **CHANGE** | D, O | Rename work-to-role links and use `rdf:value` for role-to-agent links (M02). On `premis:Fixity`, resolve every creator string to an `ha:Agent` resource (M13). |
 | `schema:creditText` | `ha:hasCreditText` | **MAP** | D | Preserve language tags; target range now agrees; M07. |
 | `schema:dateCreated` | `ha:hasCreationDate` | **CHANGE** | D, O | Normalize to `edtf:EDTF` where lossless. Keep dates on their original subjects, including files and Mediahaven fragments (M06). |
 | `schema:dateDeleted` | `ha:hasDeletionDate` | **MAP** | O | Mediahaven fragment deletion timestamp; preserve xsd:dateTime. |
@@ -363,7 +363,7 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `schema:streetAddress` | `ha:hasStreetAddress` | **MAP** | G | — |
 | `schema:telephone` | `ha:hasTelephone` | **MAP** | G | — |
 | `schema:temporal` | `ha:hasTemporal` | **MAP** | D | Preserve language tags. The coverage superproperty now accommodates `rdf:langString` (M07). |
-| `schema:thumbnailUrl` | `ha:hasThumbnailURL` | **CHANGE** | D | Source IRI becomes an xsd:anyURI literal if following the declared range; M07. |
+| `schema:thumbnailUrl` | `ha:hasThumbnailURL` | **MAP** | D | Preserve the source IRI (M07). |
 | `schema:transcript` | `ha:hasTranscript` | **MAP** | D | Preserve the `xsd:string` on its digital representation (M08). |
 | `schema:unitCode` | `ha:hasUnitCode` | **MAP** | D | — |
 | `schema:unitText` | `ha:hasUnitText` | **MAP** | D | — |
@@ -388,7 +388,7 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `dct:format` | `ha:hasFormat` on files only | **CHANGE** | D, O | Preserve file-format links. On intellectual entities, retain the source string in provenance and use it as evidence for typing and classification under M03. |
 | `dct:license` | `ha:hasReuseCondition` | **MAP** | R | Preserve license IRIs on intellectual entities and digital representations (M17). |
 | `dct:rights` | `ha:hasRightsStatement` (statement IRIs) | **MAP** | D, R | Preserve both values when present. See M14/M17. |
-| `foaf:homepage` | `ha:hasHomepage` | **CHANGE** | G | Source IRI becomes an xsd:anyURI literal if following the declared range; M07. |
+| `foaf:homepage` | `ha:hasHomepage` | **MAP** | G | Preserve the source IRI (M07). |
 
 ### EBUCore, ordering and preservation relationship properties
 
@@ -494,7 +494,7 @@ The following model changes resolve migration findings. The REVIEW and UNMAPPED 
 | `ha:hasIssuance` describes frequency and ranges over `skos:Concept`, matching the draft issue shape. | Preserve legacy frequency concept IRIs and their SKOS typing (M11). |
 | `ha:hasProductionMethod` ranges over `ha:ProductionMethod`, and the three vocabulary entries have that type. | Keep production-method concept IRIs on their carrier representations (M11). |
 | `ha:hasBirthPlace` ranges over `ha:Place`, and `ha:hasCreationPlace` covers collections and intellectual entities. | Preserve the creation-place links on newspapers. Birth and death place strings still need resolution (M12). |
-| `ha:hasModel` has a domain covering hardware and software, and `ha:hasCreator` includes `premis:Fixity`. | Preserve model strings on both agent types. Convert each fixity creator string to a direct link to a `prov:Agent` (M13). |
+| `ha:hasModel` has a domain covering hardware and software, and `ha:hasCreator` includes `premis:Fixity`. | Preserve model strings on both agent types. Convert each fixity creator string to a direct link to an `ha:Agent` (M13). |
 | `ha:fromMediahavenFragment` links a preservation object to a Mediahaven fragment. `ha:hasDerivationSource` and `ha:isDerivationSourceOf` are inverses between preservation objects. | Rewrite Mediahaven-specific PROV links and preserve the direction of PREMIS derivations. Align the three draft Mediahaven provenance checks (M13). |
 | The access, IIIF, master, mezzanine and transcription predicate pairs now use representation names. | Rename the predicates using the crosswalk and preserve both link directions (M16). |
 | The draft constraint shape checks the operator and right operand against the left operand. | Preserve valid constraint combinations while rewriting operand IRIs and retaining the datatypes of timestamps and offsets (M17). |
@@ -544,7 +544,7 @@ The creator assignment below illustrates the fallback for a resource whose speci
 
 In an agent position, preserve the existing resource and link. Use `ha:Person` or `ha:Organization` when source evidence supports the classification. Otherwise give the generic `schema:Thing` resource an explicit `rdf:type ha:Agent`. Apply this rule to role agents, including cast performers and executors, as well as rights holders, owners and license distributors. Generic resources outside agent contexts map to `ha:Thing`.
 
-`ha:hasCreator`, `ha:hasContributor`, `ha:hasPublisher` and `ha:hasProducer` accept a direct `ha:Agent` where the source already has a direct agent link and the subject fits the domain. `ha:hasPublisher` covers `ha:WrittenWork`, `ha:Recording` and `ha:Newspaper`, so publisher links on newspaper series follow the same mapping. `ha:hasExecutor` accepts `ha:Person`, `ha:Organization` or `ha:Role`. Keep the role wrapper for executor credits with a generic agent.
+`ha:hasCreator`, `ha:hasContributor`, `ha:hasPublisher` and `ha:hasProducer` accept a direct `ha:Agent` where the source already has a direct agent link and the subject fits the domain. `ha:hasPublisher` covers `ha:WrittenWork`, `ha:Recording` and `ha:Newspaper`, so publisher links on newspaper series follow the same mapping. RDFS and SHACL both accept `ha:Agent` or `ha:Role` for `ha:hasExecutor`. During migration, preserve the role wrapper for executor credits with a generic agent.
 
 The draft `ha:NewspaperShape` still requires a `ha:Role` for every publisher value. Preserve existing wrappers and align the shape to accept directly linked `ha:Agent` resources where the recorded mapping allows them.
 
@@ -604,11 +604,13 @@ The width and height domains cover `premis:File`, `ha:MediaFragment` and `ha:Phy
 
 For region coordinates, validate that values are nonnegative and measured in pixels before emitting `ha:hasRegionX` / `ha:hasRegionY`. The Y property's corrected `seeAlso` now points to the actual source `ebucore:regionDelimY`; both coordinates use the same conversion checks.
 
-Keep `ha:hasAspectRatio` as `xsd:string` on `ha:ImageReel` and on `ha:AudiovisualCarrier` when the value describes its image. The legacy shapes also allowed aspect ratio on `haDes:AudioReel`, whose target `ha:SoundReel` is no longer listed in the domain. Record those statements in provenance for review. The draft SHACL checks the datatype and cardinality on image reels only. Extend those checks to audiovisual carriers and validate the subject of each aspect ratio against the new domain. The RDFS definition still refers only to film reels.
+Keep `ha:hasAspectRatio` as `xsd:string` on `ha:ImageReel` and on `ha:AudiovisualCarrier` when the value describes its image. Record legacy aspect ratios on `haDes:AudioReel` in provenance for review when mapping the reel to `ha:SoundReel`. The current RDFS domain includes image reels and audiovisual carriers, and the definition still refers only to film reels.
+
+SHACL applies `ha:AspectRatioShape` to `ha:ImageReelShape` and `ha:AudiovisualAndPhotoCarrierRepresentationShape`. An integer aspect ratio on an audiovisual carrier and a string aspect ratio on a sound reel both pass the current checks. Move the reference to `ha:AspectRatioShape` from the representation shape to `ha:AudiovisualCarrierShape`. Check that every subject of `ha:hasAspectRatio` is an image reel or audiovisual carrier.
 
 Keep noise reduction strings and recording speed links on `ha:AudiovisualCarrier`, as the draft carrier shape expects. Both properties now have that domain. Their use entails audiovisual carrier typing under RDFS, and `ha:AudiovisualCarrier` is disjoint with each of `ha:ImageReel` and `ha:SoundReel` under OWL. Review dual-typed carriers and audio settings on subjects that cannot be established as audiovisual carriers. Retain the source statements in provenance for those cases. The draft carrier shape checks the values on audiovisual carriers. Enforce subject typing and disjointness in the migration acceptance checks.
 
-For audio speed, preserve existing `/id/rotational-speed/` IRIs under `ha:hasAudioRecordingSpeed`. The target vocabulary types the ten numeric concepts as `ha:QuantitativeValue` and carries their existing float values and units under `ha:hasMeasurementValue`, `ha:hasUnitCode` and `ha:hasUnitText`. The `variable` entry has the same type and RPM units and omits the numeric measurement. The draft quantitative-value shape uses the current unit paths, but `sh:maxCount 0` on `ha:hasMeasurementValue` rejects all ten numeric concepts. Align the check so `variable` can omit the measurement and numeric speeds require one `xsd:float` measurement.
+For audio speed, preserve existing `/id/rotational-speed/` IRIs under `ha:hasAudioRecordingSpeed`. The target vocabulary types the ten numeric concepts as `ha:QuantitativeValue` and carries their existing float values and units under `ha:hasMeasurementValue`, `ha:hasUnitCode` and `ha:hasUnitText`. The `variable` entry has the same type and RPM units and omits the numeric measurement. The current quantitative-value shape allows up to one `xsd:float` measurement. A numeric concept such as `16-rpm` therefore passes with only its unit code. Require exactly one `xsd:float` measurement for the ten numeric speed concepts and keep the measurement optional for `variable`.
 
 `ha:hasMeasurementValue` is declared `rdfs:subPropertyOf rdf:value`. Keep `rdf:value` on identifiers, checksums, storage locations and role-agent links. Map quantitative-value contexts to `ha:hasMeasurementValue`.
 
@@ -651,7 +653,7 @@ Keep event and rights notes under `premis:note`, preserving their literals. Its 
 
 Map `schema:inLanguage` strings to `ha:hasLanguage` with `xsd:language` on the same resources. The expanded domain covers intellectual entities, digital representations, captioning and subtitling. Validate the lexical form and normalize only with evidence. The draft intellectual-entity, digital-representation and open-caption checks still use `xsd:string`. Align them with `xsd:language` and apply the open-caption language check to the migrated `ha:OpenSubtitling` resources (M08).
 
-Source `foaf:homepage` and `schema:thumbnailUrl` values are IRIs, while their target ranges are `xsd:anyURI`. If the target's literal representation is retained, convert the exact IRI string to an `xsd:anyURI` literal and update consumers accordingly. If links should remain RDF resources, the target ranges need adjustment instead. Do not silently mix the two representations.
+Map `foaf:homepage` to `ha:hasHomepage` and `schema:thumbnailUrl` to `ha:hasThumbnailURL`, preserving each source IRI. Both target ranges are `rdfs:Resource`. The organization homepage and file thumbnail shapes enforce `sh:nodeKind sh:IRI` and reject `xsd:anyURI` literals.
 
 ### M08 — Distinguish captioning, subtitles, caption text and transcripts
 
@@ -718,9 +720,9 @@ Map `rel:hss` to `ha:hasDerivationSource` from the derived preservation object t
 
 Keep `prov:generated` on generic `prov:Activity` instances. Only an established preservation-event-to-object link is eligible for the more specific `ha:hasOutput`; the original `evtObjRole:out` already maps there directly. Do not narrow arbitrary generated IRIs to preservation objects.
 
-For every `schema:creator` string on `premis:Fixity` (`objects/objects.shacl.ttl:1003`), resolve the string to a resource explicitly typed `prov:Agent` and link it directly with `ha:hasCreator`. Reuse an existing agent when its identity is established. Otherwise, create a local agent with a deterministic identifier for the source attribution. Preserve the original string in migration provenance. The direct link needs no role assignment or `ha:hasRoleType`.
+For every `schema:creator` string on `premis:Fixity` (`objects/objects.shacl.ttl:1003`), resolve the string to a resource explicitly typed `ha:Agent` and link it directly with `ha:hasCreator`. Reuse an existing agent when its identity is established. Otherwise, create a local agent with a deterministic identifier for the source attribution. Preserve the original string in migration provenance. The direct link needs no role assignment or `ha:hasRoleType`.
 
-Apply M02 typing where a person or organization is known. Also assert `ha:Agent` where the resolved resource lacks a type in that hierarchy, so it satisfies the current `ha:hasCreator` range. Update the draft fixity shape to check for a `prov:Agent` resource in place of its string datatype check.
+Apply M02 typing where a person or organization is known. Also assert `ha:Agent` where the resolved resource lacks a type in that hierarchy. `ha:FixityShape` checks that each `ha:hasCreator` value is an `ha:Agent`.
 
 Map `schema:model` directly to `ha:hasModel` for both hardware and software agents. Its `xsd:string` range and union domain match the shared source model property (`hetarchief/model.rdfs.ttl:1303` and `events/events.shacl.ttl:282`).
 
@@ -899,9 +901,10 @@ Write migration-specific acceptance checks from the agreed mapping decisions and
 | Target existence | Every emitted target class/property is declared in the model, one of its supplied imports, or an explicitly approved foundational/extension vocabulary. Flag undefined references such as `ha:hasRole` in the draft post shape. |
 | Controlled vocabularies | Load the target SKOS graphs and verify concept and scheme IRIs, labels and memberships. Check vocabulary types, format-priority directions, license ranks, numeric speed values and units, and the three event outcome types and IRIs. |
 | Value preservation | All multilingual texts, date precision, identifier lexical forms, checksum values, measurement units and status notes survive or have an explicit loss/exception decision. |
-| Context rules | Validate work and role chains with and without `ha:hasRoleType`. Each post has at least one explicit `rdf:value` pointing to a `ha:Person` identified as its holder. Check publisher links on newspaper series. Each fixity creator string yields a direct `ha:hasCreator` link to a `prov:Agent`. Confirm the M02 `ha:Agent` fallback and verify that model strings and generic generated resources retain their original scope. |
+| URL node kinds | Homepage and thumbnail mappings preserve source IRIs. The corresponding shapes reject literal values. |
+| Context rules | Validate work and role chains with and without `ha:hasRoleType`. Each post has at least one explicit `rdf:value` pointing to a `ha:Person` identified as its holder. Check publisher links on newspaper series. Each fixity creator string yields a direct `ha:hasCreator` link to an `ha:Agent`. Confirm the M02 `ha:Agent` fallback and verify that model strings and generic generated resources retain their original scope. |
 | File formats | Every `ha:hasFormat` subject is a `premis:File`. Format values retain their concept IRIs and have type `ha:FileFormat`. Migration emits zero `ha:hasFormat` triples for intellectual entities and retains their format strings in provenance. |
-| Carrier settings | Aspect ratio values are strings on image reels or audiovisual carriers. Audio speed and noise reduction stay on audiovisual carriers. Check carrier disjointness and account for legacy reel values retained in provenance. Numeric speed concepts retain their measurements, and variable speed retains its RPM units. |
+| Carrier settings | Image reels and audiovisual carriers have at most one aspect ratio string. Subjects of `ha:hasAspectRatio` belong to one of those two classes. Audio speed and noise reduction stay on audiovisual carriers. Check carrier disjointness and account for legacy reel values retained in provenance. Every numeric speed concept retains exactly one `xsd:float` measurement. Variable speed retains its RPM units and can omit the measurement. |
 | Relations | Structural membership, generic membership and inclusion retain their distinct predicates. Check issue–page and DVD–chapter pairs, and check that unclassified generic membership parents are explicitly typed `ha:Collection` and their links are preserved. Test episodes as parents and members, and physical carriers and carrier representations as members in both directions. Check membership and derivation inverses for unsupported type inferences. Each Mediahaven derivation retains its source fragment, with the fragment-to-record link preserved separately. Check both directions of the renamed representation predicate pairs (M16) and preserve sequence direction and newspaper predecessors at series level. |
 | Media | Source-file links connect `ha:MediaFile` and `ha:MediaFragment` in the original direction. Media files have a qualifying MIME type. Fragments preserve intellectual-entity and annotation links, and converted offsets use `xsd:decimal` seconds with source precision. |
 | Rights | Policy targets, actions, permissions/prohibitions, constraints and motivations retain their behavior. Validate each constraint's left operand, operator and right operand together. Every legacy public-domain status maps to a `ha:PublicDomainStatus` instance. Preserve basis IRIs and verify their specific rights-statement or licence type. Record any missing basis as a validation exception. |
