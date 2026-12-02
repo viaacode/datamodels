@@ -1,4 +1,3 @@
-@prefix ha: <http://sensormeasurement.appspot.com/ont/home/homeActivity#> .
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX edtf: <http://id.loc.gov/datatypes/edtf/>
 PREFIX ha: <https://data.hetarchief.be/ns/>
@@ -13,7 +12,6 @@ PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX skosxl: <http://www.w3.org/2008/05/skos-xl#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
-# REVIEW PROFILE. Requiring both timestamps and allowing one prov:generated value can reject ongoing or multiple-output activities, including PREMIS events.
 ha:ActivityShape a sh:NodeShape ;
     rdfs:label "activity shape"@en ;
     sh:property [
@@ -60,9 +58,7 @@ ha:ActivityShape a sh:NodeShape ;
     ], [
         a sh:PropertyShape ;
         sh:description "The generated object."@en, "L'objet généré."@fr, "Het gegenereerde object."@nl ;
-        sh:maxCount 1 ;
         sh:message "prov:generated occurs more than once or its value is not an IRI"@en ;
-        sh:minCount 0 ;
         sh:name "has generated"@en, "a généré"@fr, "heeft gegenereerd"@nl ;
         sh:nodeKind sh:IRI ;
         sh:path prov:generated ;

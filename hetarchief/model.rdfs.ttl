@@ -1,7 +1,3 @@
-@prefix ha: <http://sensormeasurement.appspot.com/ont/home/homeActivity#> .
-@prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix premis: <http://www.loc.gov/premis/rdf/v3/> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 PREFIX bibframe: <http://id.loc.gov/ontologies/bibframe/>
 PREFIX dc: <http://purl.org/dc/elements/1.1/>
 PREFIX dct: <http://purl.org/dc/terms/>
