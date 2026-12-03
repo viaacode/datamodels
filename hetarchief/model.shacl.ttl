@@ -2010,9 +2010,9 @@ ha:OrganizationShape a sh:NodeShape ;
         a sh:PropertyShape ;
         sh:class ha:OrganizationType ;
         sh:description "The type to which the organization belongs."@en, "Le type auquel appartient l'organisation."@fr, "Het type waartoe de organisatie behoort."@nl ;
-        sh:message "Each ha:hasClassification value on an organization must be a ha:OrganizationType."@en ;
+        sh:message "Each ha:classifiesAs value on an organization must be a ha:OrganizationType."@en ;
         sh:name "classification"@en, "classification"@fr, "classificatie"@nl ;
-        sh:path ha:hasClassification ;
+        sh:path ha:classifiesAs ;
     ], [
         a sh:PropertyShape ;
         sh:datatype xsd:string ;
@@ -2627,9 +2627,9 @@ ha:ThingShape a sh:NodeShape ;
 
 ha:DVDChapterShape a sh:NodeShape ;
     rdfs:label "DVD chapter shape"@en ;
-    sh:targetSubjectsOf ha:hasClassification ;
+    sh:targetSubjectsOf ha:classifiesAs ;
     sh:or (
-        [ sh:not [ sh:property [ sh:path ha:hasClassification ; sh:hasValue objectType:dvd-chapter ] ] ]
+        [ sh:not [ sh:property [ sh:path ha:classifiesAs ; sh:hasValue objectType:dvd-chapter ] ] ]
         [
             sh:class ha:Recording ;
             sh:property [ sh:path ha:hasChapterNumber ; sh:minCount 1 ], [
@@ -2638,7 +2638,7 @@ ha:DVDChapterShape a sh:NodeShape ;
                 sh:minCount 1 ;
                 sh:maxCount 1 ;
                 sh:node [
-                    sh:property [ sh:path ha:hasClassification ; sh:hasValue objectType:dvd-content ] ;
+                    sh:property [ sh:path ha:classifiesAs ; sh:hasValue objectType:dvd-content ] ;
                 ] ;
             ] ;
         ]
@@ -2648,9 +2648,9 @@ ha:DVDChapterShape a sh:NodeShape ;
 
 ha:NewspaperIssueShape a sh:NodeShape ;
     rdfs:label "newspaper issue shape"@en ;
-    sh:targetSubjectsOf ha:hasClassification ;
+    sh:targetSubjectsOf ha:classifiesAs ;
     sh:or (
-        [ sh:not [ sh:property [ sh:path ha:hasClassification ; sh:hasValue objectType:newspaper-issue ] ] ]
+        [ sh:not [ sh:property [ sh:path ha:classifiesAs ; sh:hasValue objectType:newspaper-issue ] ] ]
         [
             sh:class ha:WrittenWork ;
             sh:property [
@@ -2669,9 +2669,9 @@ ha:NewspaperIssueShape a sh:NodeShape ;
 
 ha:NewspaperIssuePageShape a sh:NodeShape ;
     rdfs:label "newspaper issue page shape"@en ;
-    sh:targetSubjectsOf ha:hasClassification ;
+    sh:targetSubjectsOf ha:classifiesAs ;
     sh:or (
-        [ sh:not [ sh:property [ sh:path ha:hasClassification ; sh:hasValue objectType:newspaper-issue-page ] ] ]
+        [ sh:not [ sh:property [ sh:path ha:classifiesAs ; sh:hasValue objectType:newspaper-issue-page ] ] ]
         [
             sh:class ha:WrittenWork ;
             sh:property [
@@ -2680,7 +2680,7 @@ ha:NewspaperIssuePageShape a sh:NodeShape ;
                 sh:minCount 1 ;
                 sh:maxCount 1 ;
                 sh:node [
-                    sh:property [ sh:path ha:hasClassification ; sh:hasValue objectType:newspaper-issue ] ;
+                    sh:property [ sh:path ha:classifiesAs ; sh:hasValue objectType:newspaper-issue ] ;
                 ] ;
             ] ;
         ]
@@ -2722,6 +2722,12 @@ ha:WrittenWorkShape a sh:NodeShape ;
         sh:minCount 0 ;
         sh:name "publication type"@en, "type de publication"@fr, "uitgavetype"@nl ;
         sh:path ha:hasEdition ;
+        sh:in (
+            <https://data.hetarchief.be/id/edition-type/morning-edition>
+            <https://data.hetarchief.be/id/edition-type/afternoon-edition>
+            <https://data.hetarchief.be/id/edition-type/evening-edition>
+            <https://data.hetarchief.be/id/edition-type/weekend-edition>
+        ) ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -2779,7 +2785,7 @@ ha:PublisherShape a sh:PropertyShape ;
      .
 
 ha:ClassificationShape a sh:PropertyShape ;
-    sh:path ha:hasClassification ;
+    sh:path ha:classifiesAs ;
     sh:class skos:Concept ;
     sh:name "has classification"@en, "a pour classification"@fr, "heeft classificatie"@nl ;
      .

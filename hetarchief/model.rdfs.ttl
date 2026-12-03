@@ -1,3 +1,4 @@
+@prefix premis: <http://www.loc.gov/premis/rdf/v3/> .
 @prefix ha: <http://sensormeasurement.appspot.com/ont/home/homeActivity#> .
 PREFIX bibframe: <http://id.loc.gov/ontologies/bibframe/>
 PREFIX dc: <http://purl.org/dc/elements/1.1/>
@@ -822,8 +823,8 @@ ha:hasCharacterName a rdf:Property ;
     rdfs:seeAlso schema:characterName ;
      .
 
-ha:hasClassification a rdf:Property, owl:ObjectProperty ;
-    rdfs:label "has classification"@en, "heeft classificatie"@nl, "a pour classification"@fr ;
+ha:classifiesAs a rdf:Property, owl:ObjectProperty ;
+    rdfs:label "classifies as"@en, "classificeert als"@nl, "a pour classification"@fr ;
     skos:definition "Classifies an organization, intellectual entity or carrier representation using a concept from a controlled classification scheme."@en, "Classificeert een organisatie, intellectuele entiteit of dragerrepresentatie met een begrip uit een gecontroleerd classificatieschema."@nl, "Classe une organisation, une entité intellectuelle ou une représentation sur support physique au moyen d’un concept issu d’un schéma de classification contrôlé."@fr ;
     rdfs:domain [ owl:unionOf ( ha:Organization premis:IntellectualEntity ha:CarrierRepresentation ) ] ;
     rdfs:isDefinedBy ha: ;

@@ -276,7 +276,7 @@ Apply mappings by subject type and graph context. In particular, the same contri
 
 | Source term | Target term / action | Status | Used in | Notes |
 | --- | --- | --- | --- | --- |
-| `org:classification` | `ha:hasClassification` | **MAP** | G | — |
+| `org:classification` | `ha:classifiesAs` | **MAP** | G | — |
 | `org:hasPost` | `ha:hasPost` | **MAP** | G | — |
 | `org:hasPrimarySite` | `ha:hasPrimarySite` | **MAP** | G | — |
 | `org:hasSite` | `ha:hasSite` | **MAP** | G | — |
@@ -300,8 +300,8 @@ Apply mappings by subject type and graph context. In particular, the same contri
 | `schema:addressLocality` | `ha:hasAddressLocality` | **MAP** | G | — |
 | `schema:addressRegion` | `ha:hasAddressRegion` | **MAP** | G | — |
 | `schema:alternateName` | `ha:hasAlternateName` | **MAP** | D | Preserve language-tagged alternate names on intellectual entities and newspapers (M07). |
-| `schema:artMedium` | `ha:hasMaterial` and, where needed, `ha:hasClassification` | **CHANGE** | D | Record the carrier material and preserve artistic-medium details and language-tagged wording through SKOS (M18). |
-| `schema:artform` | `ha:hasClassification` | **CHANGE** | D | Use a SKOS concept on the carrier representation and preserve the wording and language tags (M18). |
+| `schema:artMedium` | `ha:hasMaterial` and, where needed, `ha:classifiesAs` | **CHANGE** | D | Record the carrier material and preserve artistic-medium details and language-tagged wording through SKOS (M18). |
+| `schema:artform` | `ha:classifiesAs` | **CHANGE** | D | Use a SKOS concept on the carrier representation and preserve the wording and language tags (M18). |
 | `schema:birthDate` | `ha:hasBirthDate` | **CHANGE** | G | Validate and retype the EDTF literal while preserving its lexical form (M06). |
 | `schema:birthPlace` | `ha:hasBirthPlace` | **CHANGE** | G | Target now uses `ha:Place`. Source literal must become a resolved place entity (M12). |
 | `schema:brand` | `ha:hasBrand` | **MAP** | D, E | — |
@@ -564,7 +564,7 @@ The draft `ha:PostShape` still requires `ha:hasRole` pointing to `ha:Role` and h
 
 On `premis:File` subjects, source `dct:format` points to a `dct:FileFormat` resource. Map the predicate to `ha:hasFormat`, preserve the object IRI and retype the format resource to `ha:FileFormat`. The RDFS domain is now `premis:File`, and the draft file shape allows up to one `ha:FileFormat` value. The duplicate class declaration was removed. The remaining `ha:FileFormat` is a subclass of `skos:Concept` and equivalent to `dct:FileFormat`. The property's definition still describes physical media and dimensions, even though its declared domain and range describe file-format links.
 
-Skip the `ha:hasFormat` mapping for every `premis:IntellectualEntity`, including instances of its subclasses. The draft intellectual-entity shape has dropped its format requirement. The nine source `dct:format` strings (`description/description.shacl.ttl:464`) can inform typing and `ha:hasClassification` where the evidence supports it. The proposed concept IDs below refer to the [object-type scheme in M18](#proposed-object-type-concepts).
+Skip the `ha:hasFormat` mapping for every `premis:IntellectualEntity`, including instances of its subclasses. The draft intellectual-entity shape has dropped its format requirement. The nine source `dct:format` strings (`description/description.shacl.ttl:464`) can inform typing and `ha:classifiesAs` where the evidence supports it. The proposed concept IDs below refer to the [object-type scheme in M18](#proposed-object-type-concepts).
 
 | Source string | Candidate target treatment | Confidence / limitation |
 | --- | --- | --- |
@@ -774,7 +774,7 @@ Map `dct:license` to `ha:hasReuseCondition` on both intellectual entities and di
 
 ### Proposed object-type concepts
 
-M03 covers the concepts derived from `dct:format`. Apply the additional concepts below with `ha:hasClassification`.
+M03 covers the concepts derived from `dct:format`. Apply the additional concepts below with `ha:classifiesAs`.
 
 Use `skos:inScheme` to link the proposed concepts in M03 and M18 to the object-type scheme. Form each concept IRI by appending `/` and its ID to the scheme IRI. [Object-type scheme](https://data.hetarchief.be/id/object-type)
 
@@ -794,7 +794,7 @@ For the `image` case in M03, use `ha:Recording` for captured images, `ha:Written
 
 ### Related property migrations
 
-- The RDFS model removes `ha:hasArtform` and `ha:hasArtMedium` and adds `schema:artform` as a reference on `ha:hasClassification`. Use `ha:hasClassification` with a `skos:Concept` on the carrier representation for legacy art-form values. For artistic-medium values that describe the carrier material, use `ha:hasMaterial` on the physical carrier. Preserve artistic-medium detail or language-tagged wording through classification on the carrier representation wherever the material mapping loses it.
+- The RDFS model removes `ha:hasArtform` and `ha:hasArtMedium` and adds `schema:artform` as a reference on `ha:classifiesAs`. Use `ha:classifiesAs` with a `skos:Concept` on the carrier representation for legacy art-form values. For artistic-medium values that describe the carrier material, use `ha:hasMaterial` on the physical carrier. Preserve artistic-medium detail or language-tagged wording through classification on the carrier representation wherever the material mapping loses it.
 - Move ownership of the physical embodiment to `ha:hasOwner` on its carrier representation. Use `ha:hasRightsHolder` for rights in the work. Use the carrier representation as the collection member when membership concerns the physical embodiment. Preserve the inverse direction in `ha:isPartOf` and the M10 collection fallback for unclassified parents.
 - Record physical dimensions on the `ha:PhysicalCarrier` linked from the representation via `premis:storedAt`. The plan's migration note places dimensions on the representation. Under the proposed RDFS domain, putting `ha:hasDepth` on a representation would infer that it is a physical carrier. Preserve height and width on files and media fragments when the values describe those resources.
 - Use `ha:hasStructuralPart` for confirmed issue–page and DVD–chapter links within the same PREMIS object category. Use `ha:isStructuralPartOf` for the inverse direction. Keep chapter numbers on chapter recordings and page numbers on logical written-work pages. Check page numbers against `xsd:integer` and preserve the source literal in provenance when conversion is needed. Record page counts on the written work or written-work carrier representation according to what was counted.
