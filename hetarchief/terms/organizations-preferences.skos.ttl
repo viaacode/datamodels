@@ -2,6 +2,10 @@
 
 @base <https://data.hetarchief.be/id/organization-preferences/> .
 
+<https://data.hetarchief.be/id/organization-preferences> a skos:ConceptScheme ;
+    skos:hasTopConcept <preference>, <visitor-space-publication>, <iiif-dissemination>, <logo-embedding> ;
+    skos:prefLabel "Thesaurus motivaties ontsluitingsbeperking"@nl .
+
 <preference> a skos:Concept ;
     skos:narrower <visitor-space-publication>, <iiif-dissemination>, <logo-embedding> ;
     skos:prefLabel "Preference"@en, "Préférence"@fr, "Voorkeur"@nl ;

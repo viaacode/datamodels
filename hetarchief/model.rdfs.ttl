@@ -1,3 +1,4 @@
+@prefix ha: <http://sensormeasurement.appspot.com/ont/home/homeActivity#> .
 PREFIX bibframe: <http://id.loc.gov/ontologies/bibframe/>
 PREFIX dc: <http://purl.org/dc/elements/1.1/>
 PREFIX dct: <http://purl.org/dc/terms/>
@@ -592,11 +593,12 @@ ha:WrittenWorkCarrierRepresentation a rdfs:Class ;
     skos:prefLabel "Gebruikersgroepen"@nl ;
      .
 
-ha:anonymous a owl:NamedIndividual, skos:Concept ;
+ha:anonymous a owl:NamedIndividual, skos:Concept, ha:Thing ;
     rdfs:label "anonymous"@en ;
     rdfs:isDefinedBy ha: ;
     rdfs:comment "Indicates that the identity is intentionally withheld."@en, "Indique que l'identité est volontairement masquée."@fr, "Geeft aan dat de identiteit bewust niet wordt vermeld."@nl ;
     skos:prefLabel "anonymous"@en, "anonyme"@fr, "anoniem"@nl ;
+    skos:inScheme <https://data.hetarchief.be/id/thing> ;
      .
 
 ha:contentScope a owl:NamedIndividual, skos:Concept, odrl:LeftOperand ; # ! was ha:contentRange
@@ -1764,11 +1766,12 @@ ha:metadataScope a owl:NamedIndividual, skos:Concept, odrl:LeftOperand ; # ! was
     skos:prefLabel "Metadata scope"@en, "Gamme de métadonnées"@fr, "Metadatabereik"@nl ;
      .
 
-ha:none a owl:NamedIndividual, skos:Concept ;
+ha:none a owl:NamedIndividual, skos:Concept, ha:Thing ;
     rdfs:label "none"@en ;
     rdfs:isDefinedBy ha: ;
     skos:definition "Indicates that no value applies."@en, "Indique qu'aucune valeur ne s'applique."@fr, "Geeft aan dat er geen waarde van toepassing is."@nl ;
     skos:prefLabel "none"@en, "aucun"@fr, "geen"@nl ;
+    skos:inScheme <https://data.hetarchief.be/id/thing> ;
      .
 
 ha:success a owl:NamedIndividual, skos:Concept, premis:OutcomeStatus ;
@@ -1799,11 +1802,12 @@ ha:supersedes a rdf:Property, owl:ObjectProperty ;
     rdfs:subPropertyOf premis:relationship ;
      .
 
-ha:unknown a owl:NamedIndividual, skos:Concept ;
+ha:unknown a owl:NamedIndividual, skos:Concept, ha:Thing ;
     rdfs:label "unknown"@en ;
     rdfs:isDefinedBy ha: ;
     skos:definition "Indicates that the value is unknown."@en, "Indique que la valeur est inconnue."@fr, "Geeft aan dat de waarde onbekend is."@nl ;
     skos:prefLabel "unknown"@en, "inconnu"@fr, "onbekend"@nl ;
+    skos:inScheme <https://data.hetarchief.be/id/thing> ;
      .
 
 ha:ProductionMethod a rdfs:Class, owl:Class ;
@@ -2488,6 +2492,11 @@ _:representationOrFragment a owl:Class ;
 <https://data.hetarchief.be/id/constraint-operand> a skos:ConceptScheme ;
     skos:hasTopConcept ha:available-for-consultation, ha:between-partners, ha:downloadable, ha:educational-public, ha:extended, ha:full, ha:intra-muros, ha:limited, ha:partial, ha:public, ha:research-public ;
     skos:prefLabel "Thesaurus rechteroperanden"@nl, "Thesaurus rightoperands"@en ;
+     .
+
+<https://data.hetarchief.be/id/thing> a skos:ConceptScheme ;
+    skos:hasTopConcept ha:anonymous, ha:none, ha:unknown ;
+    skos:prefLabel "Thesaurus dingen"@nl, "Thesaurus things"@en ;
      .
 
 <https://data.hetarchief.be/id/event-outcome> a skos:ConceptScheme ;

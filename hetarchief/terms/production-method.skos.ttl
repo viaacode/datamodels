@@ -1,7 +1,6 @@
 @prefix ha: <https://data.hetarchief.be/ns/> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
-<http://id.loc.gov/vocabulary/mproduction/print> skos:exactMatch <https://data.hetarchief.be/id/production-method/printed> .
 
 <https://data.hetarchief.be/id/production-method/handwritten> a skos:Concept, ha:ProductionMethod ;
     skos:inScheme <https://data.hetarchief.be/id/production-method> ;
@@ -16,7 +15,7 @@
     skos:topConceptOf <https://data.hetarchief.be/id/production-method> .
 
 <https://data.hetarchief.be/id/production-method/printed> a skos:Concept, ha:ProductionMethod ;
-    skos:exactMatch <http://id.loc.gov/vocabulary/mproduction/print> ;
+    skos:closeMatch <http://id.loc.gov/vocabulary/mproduction/print> ;
     skos:inScheme <https://data.hetarchief.be/id/production-method> ;
     skos:prefLabel "Printed"@en, "Gedrukt"@nl ;
     skos:definition "Productiemethode waar tekst wordt geprint of gedrukt door middel van een printer of drukpers."@nl, "Production method where text is printed means of a printer or printing press."@en ;

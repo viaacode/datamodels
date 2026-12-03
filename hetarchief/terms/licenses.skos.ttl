@@ -1,6 +1,6 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
-<https://creativecommons.org/publicdomain/zero/1.0> skos:narrower <https://data.hetarchief.be/id/license/CC0-CONTENT> .
+<https://creativecommons.org/publicdomain/zero/1.0/> skos:narrower <https://data.hetarchief.be/id/license/CC0-CONTENT> .
 
 <https://data.hetarchief.be/id/license/VIAA-BIBLIOTHEKEN> a skos:Concept ;
     skos:altLabel "Licentie bibliotheken"@nl ;
@@ -28,17 +28,15 @@
     skos:scopeNote "meemoo mag de content en metadata gebruiken voor research doeleinden. Hier is nog geen concrete applicatie voor beschikbaar."@nl ;
     skos:topConceptOf <https://data.hetarchief.be/id/license> .
 
-<https://data.hetarchief.be/id/license/VIAA_ONDERWIJS> skos:related <https://data.hetarchief.be/id/license/ONDERWIJS-FRAGMENT> .
+<https://creativecommons.org/licenses/by-nc-nd/4.0/> skos:narrower <https://data.hetarchief.be/id/license/CC_BY-NC-ND-CONTENT>, <https://data.hetarchief.be/id/license/CC_BY-NC-ND-METADATA> .
 
-<https://creativecommons.org/licenses/by-nc-nd/4.0> skos:narrower <https://data.hetarchief.be/id/license/CC_BY-NC-ND-CONTENT>, <https://data.hetarchief.be/id/license/CC_BY-NC-ND-METADATA> .
+<https://creativecommons.org/licenses/by-nc/4.0/> skos:narrower <https://data.hetarchief.be/id/license/CC_BY-NC-CONTENT>, <https://data.hetarchief.be/id/license/CC_BY-NC-METADATA> .
 
-<https://creativecommons.org/licenses/by-nc/4.0> skos:narrower <https://data.hetarchief.be/id/license/CC_BY-NC-CONTENT>, <https://data.hetarchief.be/id/license/CC_BY-NC-METADATA> .
+<https://creativecommons.org/licenses/by-nd/4.0/> skos:narrower <https://data.hetarchief.be/id/license/CC_BY-ND-CONTENT>, <https://data.hetarchief.be/id/license/CC_BY-ND-METADATA> .
 
-<https://creativecommons.org/licenses/by-nd/4.0> skos:narrower <https://data.hetarchief.be/id/license/CC_BY-ND-CONTENT>, <https://data.hetarchief.be/id/license/CC_BY-ND-METADATA> .
+<https://creativecommons.org/licenses/by-sa/4.0/> skos:narrower <https://data.hetarchief.be/id/license/CC_BY-SA-CONTENT>, <https://data.hetarchief.be/id/license/CC_BY-SA-METADATA> .
 
-<https://creativecommons.org/licenses/by-sa/4.0> skos:narrower <https://data.hetarchief.be/id/license/CC_BY-SA-CONTENT>, <https://data.hetarchief.be/id/license/CC_BY-SA-METADATA> .
-
-<https://creativecommons.org/licenses/by/4.0> skos:narrower <https://data.hetarchief.be/id/license/CC_BY-CONTENT>, <https://data.hetarchief.be/id/license/CC_BY-METADATA> .
+<https://creativecommons.org/licenses/by/4.0/> skos:narrower <https://data.hetarchief.be/id/license/CC_BY-CONTENT>, <https://data.hetarchief.be/id/license/CC_BY-METADATA> .
 
 <https://data.hetarchief.be/id/license/BEZOEKERTOOL-CONTENT> a skos:Concept ;
     skos:altLabel "Licentie bezoekersruimte media"@nl ;
@@ -62,7 +60,7 @@
 
 <https://data.hetarchief.be/id/license/CC0-CONTENT> a skos:Concept ;
     skos:altLabel "CC0 1.0 Universeel Publiek Domein Verklaring"@nl ;
-    skos:broader <https://creativecommons.org/publicdomain/zero/1.0> ;
+    skos:broader <https://creativecommons.org/publicdomain/zero/1.0/> ;
     skos:definition """Geen auteursrecht
 De persoon die deze akte aan een werk heeft verbonden heeft het werk toegewezen aan het publiek domein door wereldwijd zijn of haar rechten op het werk onder het auteursrecht, inclusief alle bijbehorende en naburige rechten, af te staan, voor zover door de wet is toegestaan.
 
@@ -77,7 +75,7 @@ Deze licentie wordt momenteel niet gebruikt."""@nl ;
 
 <https://data.hetarchief.be/id/license/CC_BY-CONTENT> a skos:Concept ;
     skos:altLabel "Naamsvermelding 4.0 Internationaal"@nl ;
-    skos:broader <https://creativecommons.org/licenses/by/4.0> ;
+    skos:broader <https://creativecommons.org/licenses/by/4.0/> ;
     skos:definition """Je bent vrij om:
 het werk te delen: te kopiëren, te verspreiden en door te geven via elk medium of bestandsformaat
 het werk te bewerken: te remixen, te veranderen en afgeleide werken te maken
@@ -96,7 +94,7 @@ Deze licentie wordt momenteel niet gebruikt."""@nl ;
 
 <https://data.hetarchief.be/id/license/CC_BY-METADATA> a skos:Concept ;
     skos:altLabel "Naamsvermelding 4.0 Internationaal"@nl ;
-    skos:broader <https://creativecommons.org/licenses/by/4.0> ;
+    skos:broader <https://creativecommons.org/licenses/by/4.0/> ;
     skos:definition """Je bent vrij om:
 het werk te delen: te kopiëren, te verspreiden en door te geven via elk medium of bestandsformaat
 het werk te bewerken: te remixen, te veranderen en afgeleide werken te maken
@@ -115,7 +113,7 @@ Deze licentie wordt momenteel niet gebruikt."""@nl ;
 
 <https://data.hetarchief.be/id/license/CC_BY-NC-CONTENT> a skos:Concept ;
     skos:altLabel "Naamsvermelding-NietCommercieel 4.0 Internationaal"@nl ;
-    skos:broader <https://creativecommons.org/licenses/by-nc/4.0> ;
+    skos:broader <https://creativecommons.org/licenses/by-nc/4.0/> ;
     skos:definition """Je bent vrij om:
 het werk te delen: te kopiëren, te verspreiden en door te geven via elk medium of bestandsformaat
 het werk te bewerken: te remixen, te veranderen en afgeleide werken te maken
@@ -133,7 +131,7 @@ Deze licentie wordt momenteel niet gebruikt."""@nl ;
 
 <https://data.hetarchief.be/id/license/CC_BY-NC-METADATA> a skos:Concept ;
     skos:altLabel "Naamsvermelding-NietCommercieel 4.0 Internationaal"@nl ;
-    skos:broader <https://creativecommons.org/licenses/by-nc/4.0> ;
+    skos:broader <https://creativecommons.org/licenses/by-nc/4.0/> ;
     skos:definition """Je bent vrij om:
 het werk te delen: te kopiëren, te verspreiden en door te geven via elk medium of bestandsformaat
 het werk te bewerken: te remixen, te veranderen en afgeleide werken te maken
@@ -151,7 +149,7 @@ Deze licentie wordt momenteel niet gebruikt."""@nl ;
 
 <https://data.hetarchief.be/id/license/CC_BY-NC-ND-CONTENT> a skos:Concept ;
     skos:altLabel "Naamsvermelding-NietCommercieel-GeenAfgeleideWerken 4.0 Internationaal"@nl ;
-    skos:broader <https://creativecommons.org/licenses/by-nc-nd/4.0> ;
+    skos:broader <https://creativecommons.org/licenses/by-nc-nd/4.0/> ;
     skos:definition """Je bent vrij om:
 het werk te delen: te kopiëren, te verspreiden en door te geven via elk medium of bestandsformaat
 
@@ -170,7 +168,7 @@ Woordt gebruikt voor het downloaden van objecten op Art In Flanders."""@nl ;
 
 <https://data.hetarchief.be/id/license/CC_BY-NC-ND-METADATA> a skos:Concept ;
     skos:altLabel "Naamsvermelding-NietCommercieel-GeenAfgeleideWerken 4.0 Internationaal"@nl ;
-    skos:broader <https://creativecommons.org/licenses/by-nc-nd/4.0> ;
+    skos:broader <https://creativecommons.org/licenses/by-nc-nd/4.0/> ;
     skos:definition """Je bent vrij om:
 het werk te delen: te kopiëren, te verspreiden en door te geven via elk medium of bestandsformaat
 
@@ -189,7 +187,7 @@ Deze licentie wordt momenteel niet gebruikt."""@nl ;
 
 <https://data.hetarchief.be/id/license/CC_BY-ND-CONTENT> a skos:Concept ;
     skos:altLabel "Naamsvermelding-GeenAfgeleideWerken 4.0 Internationaal"@nl ;
-    skos:broader <https://creativecommons.org/licenses/by-nd/4.0> ;
+    skos:broader <https://creativecommons.org/licenses/by-nd/4.0/> ;
     skos:definition """Je bent vrij om:
 het werk te delen: te kopiëren, te verspreiden en door te geven via elk medium of bestandsformaat
 voor alle doeleinden, inclusief commerciële doeleinden.
@@ -208,7 +206,7 @@ Deze licentie wordt momenteel niet gebruikt."""@nl ;
 
 <https://data.hetarchief.be/id/license/CC_BY-ND-METADATA> a skos:Concept ;
     skos:altLabel "Naamsvermelding-GeenAfgeleideWerken 4.0 Internationaal"@nl ;
-    skos:broader <https://creativecommons.org/licenses/by-nd/4.0> ;
+    skos:broader <https://creativecommons.org/licenses/by-nd/4.0/> ;
     skos:definition """Je bent vrij om:
 het werk te delen: te kopiëren, te verspreiden en door te geven via elk medium of bestandsformaat
 voor alle doeleinden, inclusief commerciële doeleinden.
@@ -227,7 +225,7 @@ Deze licentie wordt momenteel niet gebruikt."""@nl ;
 
 <https://data.hetarchief.be/id/license/CC_BY-SA-CONTENT> a skos:Concept ;
     skos:altLabel "Naamsvermelding-Gelijkdelen 4.0 Internationaal"@nl ;
-    skos:broader <https://creativecommons.org/licenses/by-sa/4.0> ;
+    skos:broader <https://creativecommons.org/licenses/by-sa/4.0/> ;
     skos:definition """Je bent vrij om:
 het werk te delen: te kopiëren, te verspreiden en door te geven via elk medium of bestandsformaat
 het werk te bewerken: te remixen, te veranderen en afgeleide werken te maken
@@ -247,7 +245,7 @@ Deze licentie wordt momenteel niet gebruikt."""@nl ;
 
 <https://data.hetarchief.be/id/license/CC_BY-SA-METADATA> a skos:Concept ;
     skos:altLabel "Naamsvermelding-Gelijkdelen 4.0 Internationaal"@nl ;
-    skos:broader <https://creativecommons.org/licenses/by-sa/4.0> ;
+    skos:broader <https://creativecommons.org/licenses/by-sa/4.0/> ;
     skos:definition """Je bent vrij om:
 het werk te delen: te kopiëren, te verspreiden en door te geven via elk medium of bestandsformaat
 het werk te bewerken: te remixen, te veranderen en afgeleide werken te maken
@@ -323,7 +321,7 @@ Deze licentie wordt gebruikt op cataloguspro.hetarchief.be."""@nl ;
     skos:inScheme <https://data.hetarchief.be/id/license> ;
     skos:prefLabel "Onderwijslicentie fragment"@nl ;
     skos:notation "ONDERWIJS-FRAGMENT" ;
-    skos:related <https://data.hetarchief.be/id/license/VIAA-ONDERWIJS>, <https://data.hetarchief.be/id/license/VIAA_ONDERWIJS> ;
+    skos:related <https://data.hetarchief.be/id/license/VIAA-ONDERWIJS> ;
     skos:scopeNote """meemoo mag de content en metadata van één dan wel meerdere fragmenten van het item gebruiken voor ontsluiting richting het onderwijs, bijvoorbeeld op onderwijs.hetarchief.be.
 Deze licentie laat toe dat meemoo één of meerdere fragmenten van het item mag ontsluiten voor educatieve doeleinden; een fragment vormt daarbij een inhoudelijk, relevant (educatief) geheel; waarbij de som van de fragmenten niet meer dan 50% van het geheel bedraagt."""@nl ;
     skos:topConceptOf <https://data.hetarchief.be/id/license> .

@@ -29,6 +29,14 @@ Geen aanvullende restricties — Je mag geen juridische voorwaarden of technolog
     skos:prefLabel "CC-BY-NC-ND Attribution-NonCommercial-NoDerivatives 4.0"@en, "CC-BY-NC-ND Naamsvermelding-NietCommercieel-GeenAfgeleideWerken 4.0 Internationaal"@nl ;
     skos:topConceptOf <https://data.hetarchief.be/id/reuse-license> .
 
+<https://creativecommons.org/licenses/by-nd/4.0/> a premis:License, skos:Concept ;
+    skos:altLabel "CC-BY-ND"@en, "CC-BY-ND"@nl ;
+    skos:definition "This license permits sharing the original material, including for commercial purposes, with attribution. It does not permit sharing adapted material."@en, "Deze licentie laat toe het oorspronkelijke materiaal te delen, ook voor commerciële doeleinden, met naamsvermelding. Bewerkt materiaal mag onder deze licentie niet worden gedeeld."@nl ;
+    skos:inScheme <https://data.hetarchief.be/id/reuse-license> ;
+    skos:notation "CC-BY-ND" ;
+    skos:prefLabel "CC-BY-ND Attribution-NoDerivatives 4.0 International"@en, "CC-BY-ND Naamsvermelding-GeenAfgeleideWerken 4.0 Internationaal"@nl ;
+    skos:topConceptOf <https://data.hetarchief.be/id/reuse-license> .
+
 <https://creativecommons.org/licenses/by-nc/4.0/> a premis:License, skos:Concept ;
     skos:altLabel "CC-BY-NC"@en, "CC-BY-NC"@nl ;
     skos:definition """You are free to:
@@ -124,7 +132,7 @@ Je mag het werk zonder toestemming kopiëren, veranderen, verspreiden en uitvoer
     skos:topConceptOf <https://data.hetarchief.be/id/reuse-license> .
 
 <https://data.hetarchief.be/id/reuse-license> a skos:ConceptScheme ;
-    skos:hasTopConcept <https://creativecommons.org/licenses/by-nc-nd/4.0/>, <https://creativecommons.org/licenses/by-nc/4.0/>, <https://creativecommons.org/licenses/by-sa/4.0/>, <https://creativecommons.org/licenses/by/4.0/>, <https://creativecommons.org/publicdomain/zero/1.0/>, <https://data.hetarchief.be/id/reuse-license/non-public-license> ;
+    skos:hasTopConcept <https://creativecommons.org/licenses/by-nc-nd/4.0/>, <https://creativecommons.org/licenses/by-nc/4.0/>, <https://creativecommons.org/licenses/by-nd/4.0/>, <https://creativecommons.org/licenses/by-sa/4.0/>, <https://creativecommons.org/licenses/by/4.0/>, <https://creativecommons.org/publicdomain/zero/1.0/>, <https://data.hetarchief.be/id/reuse-license/non-public-license> ;
     skos:prefLabel "Thesaurus hergebruikvoorwaarden"@nl .
 
 # Ordering of Creative Commons licenses

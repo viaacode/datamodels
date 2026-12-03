@@ -100,7 +100,7 @@
     skos:prefLabel "client"@en, "opdrachtgever"@nl .
 
 <https://data.hetarchief.be/id/role/co-producer> a skos:Concept, ha:RoleType ;
-    skos:broader <https://data.hetarchief.be/id/role/producent> ;
+    skos:broader <https://data.hetarchief.be/id/role/producer> ;
     skos:changeNote "geen"@nl ;
     skos:definition "The co-producer is the institution that has acted as producer and financier of artistic projects such as films, television programs and theater performances, alongside one or more other producers."@en, "De coproducent is de instelling die heeft opgetreden als producent en financier van artistieke projecten zoals films, televisieprogramma's en theatervoorstellingen, naast een of meer andere producenten."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/role> ;
@@ -302,12 +302,11 @@
     skos:inScheme <https://data.hetarchief.be/id/role> ;
     skos:prefLabel "press agency"@en, "persagentschap"@nl .
 
-<https://data.hetarchief.be/id/role/producent> skos:narrower <https://data.hetarchief.be/id/role/co-producer> .
-
 <https://data.hetarchief.be/id/role/producer> a skos:Concept, ha:RoleType ;
     skos:changeNote "van maker naar producent, definitie herzien"@nl ;
     skos:definition "The producer is the person responsible for the production and often also financing of the film, the music recording, the radio program, all possible aspects of a television series or program, or a theater production."@en, "De producent is de verantwoordelijke persoon voor de productie en vaak ook financiering van de film, de muziekopname, het radioprogramma, alle mogelijke aspecten van een televisieserie of -programma, of een theatervoorstelling."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/role> ;
+    skos:narrower <https://data.hetarchief.be/id/role/co-producer> ;
     skos:prefLabel "producer"@en, "producent"@nl ;
     skos:topConceptOf <https://data.hetarchief.be/id/role> .
 
