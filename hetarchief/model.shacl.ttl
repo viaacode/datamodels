@@ -2306,7 +2306,7 @@ ha:PostalAddressShape a sh:NodeShape ;
     ], [
         a sh:PropertyShape ;
         sh:datatype xsd:string ;
-        sh:description "The region in which the locality is, and which is in the country. For example, California or another appropriate first-level <a href=\"https://en.wikipedia.org/wiki/List_of_administrative_divisions_by_country\">Administrative division</a>"@en, "La région dans laquelle la ville est, et qui est dans le pays. Par exemple, Californie ou une autre division administrative appropriée."@fr, "De provincie van het land waarin de stad zich bevindt. Bijvoorbeeld, Oost-Vlaanderen, Limburg, etc."@nl ;
+        sh:description "The region in which the locality is, and which is in the country. For example, California or another appropriate first-level Administrative division"@en, "La région dans laquelle la ville est, et qui est dans le pays. Par exemple, Californie ou une autre division administrative appropriée."@fr, "De provincie van het land waarin de stad zich bevindt. Bijvoorbeeld, Oost-Vlaanderen, Limburg, etc."@nl ;
         sh:maxCount 1 ;
         sh:message "occurs more than once or its object is not of type xsd:string"@en ;
         sh:name "region"@en, "provincie"@fr, "provincie"@nl ;
@@ -2992,7 +2992,7 @@ ha:EndDateShape a sh:PropertyShape ;
 
 ha:RightsNoteShape a sh:PropertyShape ;
     rdfs:label "rights note shape"@en ;
-    sh:datatype xsd:string ;
+    sh:datatype rdf:langString ;
     sh:description "A note or comment."@en, "Une note ou un commentaire."@fr, "Een notitie of opmerking."@nl ;
     sh:maxCount 1 ;
     sh:name "rights note shape"@en, "note"@fr, "notitie"@nl ;

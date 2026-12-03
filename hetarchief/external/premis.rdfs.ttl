@@ -1,5 +1,7 @@
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+# Source: https://raw.githubusercontent.com/PREMIS-EC/ontology/refs/heads/main/premis3.owl
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
 PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX owl: <http://www.w3.org/2002/07/owl#>
 PREFIX premis: <http://www.loc.gov/premis/rdf/v3/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -7,14 +9,30 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
+premis: a owl:Ontology ;
+    rdfs:label "PREMIS 3 Ontology"@en ;
+    rdfs:comment """Ontology for PREMIS 3, the international standard
+      for metadata to support the preservation of digital objects and ensure their
+      long-term usability."""@en ;
+    rdfs:seeAlso <http://www.loc.gov/standards/premis/>, <https://github.com/PREMIS-OWL-Revision-Team/revise-premis-owl/> ;
+    dct:modified "2018-10-12"^^xsd:date ;
+    owl:imports <http://www.w3.org/ns/prov-o-20130430> ;
+    owl:priorVersion <https://id.loc.gov/ontologies/premis-1-0-0> ;
+    owl:versionIRI <https://id.loc.gov/ontologies/premis-3-0-0> ;
+    owl:versionInfo "3.0.0"^^xsd:string .
+
 premis:Agent a rdfs:Class, owl:Class ;
     rdfs:label "Agent"@en, "Acteur"@fr, "Agent"@nl ;
+    rdfs:comment """Actor (human, machine, or software) associated with one or more Event and/or Rights
+      statement associated with a digital object."""@en ;
     rdfs:isDefinedBy premis: ;
+    rdfs:subClassOf prov:Agent, foaf:Agent ;
     skos:definition "Actor (human, machine, or software) associated with one or more Event and/or Rights statement associated with a digital object."@en, "Acteur (humain, machine ou logiciel) associé à un ou plusieurs événements (Events) et/ou déclaration(s) de droits associé(s) à un objet numérique."@fr, "Agens (mens, machine of software) geassocieerd met één of meer gebeurtenissen (Events) en/of rechtenuitdrukking(en) geassocieerd met een digitaal object."@nl ;
      .
 
 premis:Event a rdfs:Class, owl:Class ;
     rdfs:label "Event"@en, "Événement"@fr, "Gebeurtenis"@nl ;
+    rdfs:comment "Action performed within or outside the repository that affects its capability to preserve Objects over the long term."@en ;
     rdfs:isDefinedBy premis: ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/eventType> ;
     rdfs:subClassOf prov:Activity ;
@@ -23,6 +41,7 @@ premis:Event a rdfs:Class, owl:Class ;
 
 premis:File a rdfs:Class, owl:Class ;
     rdfs:label "File"@en, "Fichier"@fr, "Bestand"@nl ;
+    rdfs:comment "Named and ordered sequence of bytes that is known to an operating system."@en ;
     rdfs:isDefinedBy premis: ;
     rdfs:subClassOf premis:Object ;
     owl:disjointWith premis:Bitstream, premis:IntellectualEntity, premis:Representation ;
@@ -31,6 +50,8 @@ premis:File a rdfs:Class, owl:Class ;
 
 premis:Fixity a rdfs:Class, owl:Class ;
     rdfs:label "Fixity"@en, "Fixité"@fr, "Fixity"@nl ;
+    rdfs:comment """Information used to verify whether an object has been altered in an undocumented or
+      unauthorized way."""@en ;
     rdfs:isDefinedBy premis: ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions> ;
     skos:definition "Information used to verify whether an object has been altered in an undocumented or unauthorized way."@en, "Informations utilisées pour vérifier si un objet a été modifié de manière non documentée ou non autorisée."@fr, "Informatie die wordt gebruikt om na te gaan of een object op een ongedocumenteerde of ongeoorloofde manier werd gewijzigd."@nl ;
@@ -39,12 +60,21 @@ premis:Fixity a rdfs:Class, owl:Class ;
 premis:HardwareAgent a rdfs:Class, owl:Class ;
     rdfs:label "Hardware agent"@en, "Matériel acteur"@fr, "Hardware agent"@nl ;
     rdfs:isDefinedBy premis: ;
+    rdfs:subClassOf premis:Agent ;
     owl:disjointWith premis:Organization, premis:Person, premis:SoftwareAgent ;
+    owl:sameAs <http://id.loc.gov/vocabulary/preservation/agentType/har> ;
     skos:definition "Hardware agent (e.g., a computer) that is associated with one or more Events and/or Rights statement associated with a digital object."@en, "Agent matériel (par ex. un ordinateur) associé à un ou plusieurs événements (Events) et/ou déclaration(s) de droits associé(s) à un objet numérique."@fr, "Hardwareagent (bv. een computer) die gekoppeld is aan één of meer gebeurtenissen (Events) en/of rechtenuitdrukking(en) geassocieerd met een digitaal object."@nl ;
      .
 
 premis:IntellectualEntity a rdfs:Class, owl:Class ;
     rdfs:label "Intellectual entity"@en, "Entité intellectuelle"@fr, "Intellectuele entiteit"@nl ;
+    rdfs:comment """A set of content that is considered a single intellectual unit for purposes of management and
+      description: for example, a particular book, map, photograph, database, or piece of hardware or
+      software. An Intellectual Entity can include other Intellectual Entities; for example, a web site can
+      include a web page; a web page can include an image. An Intellectual Entity may have one or more digital
+      representations. An Intellectual Entity may also describe an environment, defined as technology
+      supporting a digital object in some way (e.g. by rendering or executing it). Environments can consist of
+      software, hardware, or a combination of both."""@en ;
     rdfs:isDefinedBy premis: ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/environmentFunctionType> ;
     rdfs:subClassOf premis:Object ;
@@ -54,20 +84,25 @@ premis:IntellectualEntity a rdfs:Class, owl:Class ;
 
 premis:License a rdfs:Class, owl:Class ;
     rdfs:label "License"@en, "Licence"@fr, "Licentie"@nl ;
+    rdfs:comment "A license agreement or other legal document that grants rights."@en ;
     rdfs:isDefinedBy premis: ;
     owl:disjointWith premis:Copyright, premis:InstitutionalPolicy, premis:Statute ;
     skos:definition "A license agreement or other legal document that grants rights."@en, "Un accord de licence ou un autre document juridique qui accorde les droits."@fr, "Een licentieovereenkomst of ander juridisch document dat rechten verleent."@nl ;
-    rdfs:subClassOf premis:RightsBasis;
+    rdfs:subClassOf premis:RightsBasis ;
      .
 
 premis:Object a rdfs:Class, owl:Class ;
     rdfs:label "Object"@en, "Objet"@fr, "Object"@nl ;
+    rdfs:comment """Discrete unit of information subject to digital preservation. Subclasses of Object are
+      Intellectual Entity, Representation, File and Bitstream."""@en ;
     rdfs:isDefinedBy premis: ;
+    rdfs:subClassOf prov:Entity ;
     skos:definition "Discrete unit of information subject to digital preservation. Subclasses of Object are Intellectual Entity, Representation, File and Bitstream."@en, "Unité discrète d'information soumise à la préservation numérique. Les sous-classes d'objet sont le Intellectual Entity (entité intellectuelle), la Representation (représentation), le File (fichier) et le Bitstream (flux binaire)."@fr, "Discrete eenheid van informatie die digitaal moet worden bewaard. Subklassen van Object zijn Intellectual Entity (intellectuele entiteit), Representation (voorstelling/weergave), File (bestand) en Bitstream (bitstream)."@nl ;
      .
 
 premis:OutcomeStatus a rdfs:Class, owl:Class ;
     rdfs:label "Outcome status"@en, "Statut de résultat"@fr, "Uitkomststatus"@nl ;
+    rdfs:comment "Overall result of the Event in terms of success, partial success, or failure."@en ;
     rdfs:isDefinedBy premis: ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/eventOutcome> ;
     skos:definition "Overall result of the Event in terms of success, partial success, or failure."@en, "Résultat global de l'événement en termes de succès, de succès partiel ou d'échec."@fr, "Algemeen resultaat van het Event in termen van succes, gedeeltelijk succes of falen."@nl ;
@@ -75,6 +110,10 @@ premis:OutcomeStatus a rdfs:Class, owl:Class ;
 
 premis:Representation a rdfs:Class, owl:Class ;
     rdfs:label "Representation"@en, "Représentation"@fr, "Representatie"@nl ;
+    rdfs:comment """Digital or physical Object instantiating or embodying an Intellectual Entity. A digital
+      representation is the set of stored digital files and structural metadata needed to provide a complete
+      and reasonable rendition of the Intellectual Entity. A physical representation is an item such as a
+      manuscript, video cassette, or printed document."""@en ;
     rdfs:isDefinedBy premis: ;
     rdfs:subClassOf premis:Object ;
     owl:disjointWith premis:Bitstream, premis:File, premis:IntellectualEntity ;
@@ -83,6 +122,7 @@ premis:Representation a rdfs:Class, owl:Class ;
 
 premis:RightsBasis a rdfs:Class, owl:Class ;
     rdfs:label "Rights basis"@en, "Base des droits"@fr, "Rechtenbasis"@nl ;
+    rdfs:comment "Designation of the basis for the right or permission governing the Object."@en ;
     rdfs:isDefinedBy premis: ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/rightsBasis> ;
     skos:definition "Designation of the basis for the right or permission governing the Object."@en, "Désignation de la base du droit ou de l'autorisation régissant l'objet."@fr, "Aanwijzing van de basis voor het recht of toestemming voor het object."@nl ;
@@ -90,6 +130,7 @@ premis:RightsBasis a rdfs:Class, owl:Class ;
 
 premis:RightsStatus a rdfs:Class, owl:Class ;
     rdfs:label "Rights status"@en, "Statut de droits"@fr, "Rechtenstatus"@nl ;
+    rdfs:comment "Information about how a RightsBasis applies to a particular object."@en ;
     rdfs:isDefinedBy premis: ;
     skos:definition "Information about how a RightsBasis applies to a particular object."@en, "Informations sur la façon dont une base de droits s'applique à un objet particulier."@fr, "Informatie over hoe een rechtenbasis van toepassing is op een bepaald object."@nl ;
      .
@@ -97,12 +138,15 @@ premis:RightsStatus a rdfs:Class, owl:Class ;
 premis:SoftwareAgent a rdfs:Class, owl:Class ;
     rdfs:label "Software agent"@en, "Logiciel acteur"@fr, "Software agent"@nl ;
     rdfs:isDefinedBy premis: ;
+    rdfs:subClassOf premis:Agent, prov:SoftwareAgent ;
     owl:disjointWith premis:HardwareAgent, premis:Organization, premis:Person ;
     skos:definition "Software agent (e.g., a computer program) that is associated with one or more Event and/or Rights statement associated with a digital object."@en, "Agent logiciel (par ex. un programme informatique) associé à un ou plusieurs événements (Events) et/ou déclaration(s) de droits associé(s) à un objet numérique."@fr, "Softwareagent (bv. een computerprogramma) die gekoppeld is aan één of meer gebeurtenissen (Events) en/of rechtenuitdrukking(en) geassocieerd met een digitaal object."@nl ;
      .
 
 premis:StorageLocation a rdfs:Class, owl:Class ;
     rdfs:label "Storage location"@en, "Emplacement de stockage"@fr, "Opslagplaats"@nl ;
+    rdfs:comment """Information needed to retrieve a physical item from its physical storage location or a file
+      from the storage system, or to access a bitstream within a file."""@en ;
     rdfs:isDefinedBy premis: ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/contentLocationType> ;
     skos:definition "Information needed to retrieve a physical item from its physical storage location or a file from the storage system, or to access a bitstream within a file."@en, "Informations nécessaires pour extraire un élément physique de son emplacement de stockage physique ou un fichier du système de stockage, ou pour accéder à un flux binaire (bitstream) dans un fichier (file)."@fr, "Informatie die nodig is om een fysiek voorwerp van zijn fysieke opslagplaats of een bestand uit het opslagsysteem op te halen, of om toegang te krijgen tot een bitstream binnen een bestand (file)."@nl ;
@@ -110,6 +154,8 @@ premis:StorageLocation a rdfs:Class, owl:Class ;
 
 premis:StorageMedium a rdfs:Class, owl:Class ;
     rdfs:label "Storage medium"@en, "Support de stockage"@fr, "Opslagmedium"@nl ;
+    rdfs:comment """The physical medium on which the Object is stored (e.g., magnetic tape, hard disk, CD-ROM,
+      DVD)."""@en ;
     rdfs:isDefinedBy premis: ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/storageMedium> ;
     skos:definition "The physical medium on which the Object is stored (e.g., magnetic tape, hard disk, CD-ROM, DVD)."@en, "Le support physique sur lequel l'Objet (Object) est stocké (par exemple, bande magnétique, le disque dur, le CD-ROM, le DVD)."@fr, "Het fysieke medium waarop het Object is opgeslagen (bijvoorbeeld, de magnetische tape, de harde schijf, de CD-ROM, de DVD)."@nl ;
@@ -117,6 +163,8 @@ premis:StorageMedium a rdfs:Class, owl:Class ;
 
 premis:basis a owl:ObjectProperty ;
     rdfs:label "has basis"@en, "a une base"@fr, "heeft basis"@nl ;
+    rdfs:comment """Links from a RightsStatus to the RightsBasis instance that supports or documents
+      it."""@en ;
     rdfs:domain premis:RightsStatus ;
     rdfs:isDefinedBy premis: ;
     rdfs:range premis:RightsBasis ;
@@ -126,7 +174,7 @@ premis:basis a owl:ObjectProperty ;
 premis:endDate a owl:DatatypeProperty ;
     rdfs:label "end date"@en, "date de fin"@fr, "einddatum"@nl ;
     rdfs:domain [
-        a rdfs:Class, owl:Class ;
+        a owl:Class ;
         owl:unionOf (
             premis:RightsStatus
             premis:Rule
@@ -210,6 +258,7 @@ premis:rightsStatus a owl:ObjectProperty ;
     rdfs:domain premis:Object ;
     rdfs:isDefinedBy premis: ;
     rdfs:range premis:RightsStatus ;
+    rdfs:subPropertyOf dc:rights ;
      .
 
 premis:size a owl:DatatypeProperty ;
@@ -229,7 +278,7 @@ premis:size a owl:DatatypeProperty ;
 premis:startDate a owl:DatatypeProperty ;
     rdfs:label "start date"@en, "date de début"@fr, "startdatum"@nl ;
     rdfs:domain [
-        a rdfs:Class, owl:Class ;
+        a owl:Class ;
         owl:unionOf (
             premis:RightsStatus
             premis:Rule
@@ -278,6 +327,7 @@ premis:Copyright a owl:Class ;
     rdfs:label "Copyright"@en ;
     rdfs:comment "Copyright law."@en ;
     rdfs:isDefinedBy premis: ;
+    rdfs:subClassOf premis:RightsBasis ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/copyrightStatus> ;
     owl:disjointWith premis:InstitutionalPolicy, premis:License, premis:Statute ;
      .
@@ -286,18 +336,21 @@ premis:InstitutionalPolicy a owl:Class ;
     rdfs:label "Institutional policy"@en ;
     rdfs:comment "A policy decision made by an organization."@en ;
     rdfs:isDefinedBy premis: ;
+    rdfs:subClassOf premis:RightsBasis ;
     owl:disjointWith premis:Copyright, premis:License, premis:Statute ;
      .
 
 premis:Organization a owl:Class ;
     rdfs:label "Organization"@en ;
     rdfs:isDefinedBy premis: ;
+    rdfs:subClassOf premis:Agent, prov:Organization, foaf:Organization ;
     owl:disjointWith premis:HardwareAgent, premis:Person, premis:SoftwareAgent ;
      .
 
 premis:Person a owl:Class ;
     rdfs:label "Person"@en ;
     rdfs:isDefinedBy premis: ;
+    rdfs:subClassOf premis:Agent, prov:Person, foaf:Person ;
     owl:disjointWith premis:HardwareAgent, premis:Organization, premis:SoftwareAgent ;
      .
 
@@ -306,6 +359,7 @@ premis:Statute a owl:Class ;
     rdfs:comment """A law that grants or revokes rights, such as laws governing privacy or orphan
       works."""@en ;
     rdfs:isDefinedBy premis: ;
+    rdfs:subClassOf premis:RightsBasis ;
     owl:disjointWith premis:Copyright, premis:InstitutionalPolicy, premis:License ;
      .
 
@@ -317,3 +371,228 @@ premis:Bitstream a owl:Class ;
     rdfs:subClassOf premis:Object ;
     owl:disjointWith premis:File, premis:IntellectualEntity, premis:Representation ;
      .
+
+premis:Action a owl:Class ;
+    rdfs:label "Action"@en ;
+    rdfs:comment "Operation type to perform on an Object. Effectively performing this action may produce an Event."@en ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/actionsGranted> .
+
+premis:Dependency a owl:Class ;
+    rdfs:label "Dependency"@en ;
+    rdfs:comment """Relationship where one Object requires another Object to support its function, delivery, or
+      the coherence of its content."""@en ;
+    rdfs:isDefinedBy premis: .
+
+premis:EnvironmentCharacteristic a owl:Class ;
+    rdfs:label "Environment characteristic"@en ;
+    rdfs:comment """An assessment of the extent to which the described environment supports its
+      purpose."""@en ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/environmentCharacteristic> .
+
+premis:Inhibitor a owl:Class ;
+    rdfs:label "Inhibitor"@en ;
+    rdfs:comment """Feature of a Digital Object intended to inhibit access, copying, dissemination, or
+      migration. Common Inhibitors are encryption and password protection."""@en ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/inhibitorType> .
+
+premis:PreservationPolicy a owl:Class ;
+    rdfs:label "Preservation policy"@en ;
+    rdfs:comment """Information indicating the decision or policy on the set of preservation functions to be
+      applied to an object and the context in which the decision or policy was made. Note that in addition to
+      subclasses declared at presLevType, SignificantProperties is also a subclass of PreservationPolicy.
+      Implementers may also wish to create locally-defined subclasses."""@en ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/preservationLevelRole> ;
+    rdfs:subClassOf dct:Policy .
+
+premis:Signature a owl:Class ;
+    rdfs:label "Signature"@en ;
+    rdfs:comment """Mathematical technique used to validate the authenticity and integrity of a message,
+      software or digital document."""@en ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/signatureMethod> .
+
+premis:SignatureEncoding a owl:Class ;
+    rdfs:label "Signature encoding"@en ;
+    rdfs:comment "Encoding used for the signature value and key information."@en ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/signatureEncoding> .
+
+premis:SignificantProperties a owl:Class ;
+    rdfs:label "Significant properties"@en ;
+    rdfs:comment """Characteristics of a particular object subjectively determined to be important to maintain
+      through preservation actions."""@en ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:subClassOf premis:PreservationPolicy .
+
+premis:act a owl:ObjectProperty ;
+    rdfs:label "act"@en ;
+    rdfs:domain premis:Rule ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range premis:Action .
+
+premis:allows a owl:ObjectProperty ;
+    rdfs:label "allows"@en ;
+    rdfs:domain premis:RightsBasis ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range premis:Rule .
+
+premis:characteristic a owl:ObjectProperty ;
+    rdfs:label "has characteristic"@en ;
+    rdfs:domain premis:Dependency ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range premis:EnvironmentCharacteristic .
+
+premis:dependency a owl:ObjectProperty ;
+    rdfs:label "has dependency"@en ;
+    rdfs:domain premis:Object ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range premis:Dependency .
+
+premis:documentation a owl:ObjectProperty ;
+    rdfs:label "has documentation"@en ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range rdfs:Resource .
+
+premis:encoding a owl:ObjectProperty ;
+    rdfs:label "has encoding"@en ;
+    rdfs:domain premis:Signature ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range premis:SignatureEncoding .
+
+premis:governs a owl:ObjectProperty ;
+    rdfs:label "governs"@en ;
+    rdfs:domain premis:RightsBasis ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range premis:Object .
+
+premis:inhibitedBy a owl:ObjectProperty ;
+    rdfs:label "inhibited by"@en ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf (
+            premis:Bitstream
+            premis:File
+        ) ;
+    ] ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range premis:Inhibitor .
+
+premis:inhibits a owl:ObjectProperty ;
+    rdfs:label "inhibits"@en ;
+    rdfs:domain premis:Inhibitor ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range premis:Action .
+
+premis:jurisdiction a owl:ObjectProperty ;
+    rdfs:label "has jurisdiction"@en ;
+    rdfs:domain premis:RightsBasis ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range rdfs:Resource .
+
+premis:policy a owl:ObjectProperty ;
+    rdfs:label "has policy"@en ;
+    rdfs:domain premis:Object ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range premis:PreservationPolicy ;
+    rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/preservationLevelRole> .
+
+premis:prohibits a owl:ObjectProperty ;
+    rdfs:label "prohibits"@en ;
+    rdfs:domain premis:RightsBasis ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range premis:Rule .
+
+premis:purpose a owl:ObjectProperty ;
+    rdfs:label "has purpose"@en ;
+    rdfs:domain premis:Dependency ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range premis:Action .
+
+premis:signature a owl:ObjectProperty ;
+    rdfs:label "has signature"@en ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf (
+            premis:Bitstream
+            premis:File
+        ) ;
+    ] ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range premis:Signature .
+
+premis:citation a owl:DatatypeProperty ;
+    rdfs:label "has citation"@en ;
+    rdfs:domain premis:RightsBasis ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range rdfs:Literal .
+
+premis:compositionLevel a owl:DatatypeProperty ;
+    rdfs:label "has composition level"@en ;
+    rdfs:domain premis:File ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range xsd:nonNegativeInteger .
+
+premis:determinationDate a owl:DatatypeProperty ;
+    rdfs:label "has determination date"@en ;
+    rdfs:domain premis:RightsStatus ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range xsd:date ;
+    rdfs:subPropertyOf dct:date .
+
+premis:key a owl:DatatypeProperty ;
+    rdfs:label "has key"@en ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf (
+            premis:Inhibitor
+            premis:Signature
+        ) ;
+    ] ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range rdfs:Literal .
+
+premis:rationale a owl:DatatypeProperty ;
+    rdfs:label "has rationale"@en ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range rdfs:Literal ;
+    rdfs:subPropertyOf premis:note .
+
+premis:restriction a owl:DatatypeProperty ;
+    rdfs:label "has restriction"@en ;
+    rdfs:domain premis:Rule ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range rdfs:Literal .
+
+premis:terms a owl:DatatypeProperty ;
+    rdfs:label "has terms"@en ;
+    rdfs:domain premis:RightsBasis ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range rdfs:Literal ;
+    rdfs:subPropertyOf premis:note .
+
+premis:validationRules a owl:DatatypeProperty ;
+    rdfs:label "has validation rules"@en ;
+    rdfs:domain premis:Signature ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range rdfs:Literal ;
+    rdfs:subPropertyOf premis:note .
+
+premis:version a owl:DatatypeProperty ;
+    rdfs:label "has version"@en ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf (
+            dct:FileFormat
+            premis:HardwareAgent
+            premis:IntellectualEntity
+            premis:SoftwareAgent
+        ) ;
+    ] ;
+    rdfs:isDefinedBy premis: ;
+    rdfs:range rdfs:Literal .
+
+dct:FileFormat a owl:Class .
