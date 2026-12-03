@@ -102,7 +102,7 @@ ha:AnnotationShape a sh:NodeShape ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:AnnotationType ;
-        sh:in (ha:face ha:speaker ha:named-entity) ;
+        sh:in ( ha:face ha:speaker ha:named-entity ) ;
         sh:description "To define a type of Annotation, such as a recognized face or Named Entity."@en, "Pour définir un type d'annotation, comme un visage reconnu ou une entité nommée."@fr, "Om het type annotatie te definiëren, zoals een herkend gezicht of Named Entity."@nl ;
         sh:maxCount 1 ;
         sh:message "ha:hasAnnotationType may have one value from the annotation type list, typed as ha:AnnotationType."@en ;
@@ -224,8 +224,6 @@ ha:ConceptSchemeShape a sh:NodeShape ;
     sh:targetClass skos:ConceptScheme ;
      .
 
-# TODO: Some supplied carrier, rights and event concepts lack the required SKOS metadata.
-# Confirm the scope of the completeness checks and whether SKOS-XL preferred labels may be multilingual.
 ha:ConceptShape a sh:NodeShape ;
     rdfs:label "concept shape"@en ;
     sh:or (
@@ -254,9 +252,13 @@ ha:ConceptShape a sh:NodeShape ;
     ], [
         a sh:PropertyShape ;
         sh:class skosxl:Label ;
-        sh:maxCount 1 ;
         sh:name "pref label"@en, "label préféré"@fr, "voorkeurslabel"@nl ;
         sh:path skosxl:prefLabel ;
+        sh:severity sh:Violation ;
+    ], [
+        a sh:PropertyShape ;
+        sh:path ( skosxl:prefLabel skosxl:literalForm ) ;
+        sh:uniqueLang true ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -381,34 +383,38 @@ ha:ConstraintShape a sh:NodeShape ;
     ] ;
     sh:or (
         [
-            sh:property [ sh:path odrl:leftOperand ; sh:hasValue odrl:recipient ],
-                [ sh:path odrl:operator ; sh:hasValue odrl:eq ],
-                [
-                    sh:path odrl:rightOperand ;
-                    sh:class ha:UserGroup ;
-                    sh:in ( ha:between-partners ha:educational-public ha:intra-muros ha:public ha:research-public ) ;
-                ] ;
+            sh:property [ sh:path odrl:leftOperand ; sh:hasValue odrl:recipient ], [
+                sh:path odrl:operator ;
+                sh:hasValue odrl:eq
+            ], [
+                sh:path odrl:rightOperand ;
+                sh:class ha:UserGroup ;
+                sh:in ( ha:between-partners ha:educational-public ha:intra-muros ha:public ha:research-public ) ;
+            ] ;
         ]
         [
-            sh:property [ sh:path odrl:leftOperand ; sh:hasValue ha:metadataScope ],
-                [ sh:path odrl:operator ; sh:hasValue odrl:eq ],
-                [ sh:path odrl:rightOperand ; sh:class ha:MetadataScope ; sh:in ( ha:extended ha:limited ) ] ;
+            sh:property [ sh:path odrl:leftOperand ; sh:hasValue ha:metadataScope ], [
+                sh:path odrl:operator ;
+                sh:hasValue odrl:eq
+            ], [ sh:path odrl:rightOperand ; sh:class ha:MetadataScope ; sh:in ( ha:extended ha:limited ) ] ;
         ]
         [
-            sh:property [ sh:path odrl:leftOperand ; sh:hasValue ha:contentScope ],
-                [ sh:path odrl:operator ; sh:hasValue odrl:eq ],
-                [ sh:path odrl:rightOperand ; sh:class ha:ContentScope ; sh:in ( ha:full ha:partial ) ] ;
+            sh:property [ sh:path odrl:leftOperand ; sh:hasValue ha:contentScope ], [
+                sh:path odrl:operator ;
+                sh:hasValue odrl:eq
+            ], [ sh:path odrl:rightOperand ; sh:class ha:ContentScope ; sh:in ( ha:full ha:partial ) ] ;
         ]
         [
-            sh:property [ sh:path odrl:leftOperand ; sh:hasValue odrl:dateTime ],
-                [ sh:path odrl:rightOperand ; sh:datatype xsd:dateTime ] ;
+            sh:property [ sh:path odrl:leftOperand ; sh:hasValue odrl:dateTime ], [
+                sh:path odrl:rightOperand ;
+                sh:datatype xsd:dateTime
+            ] ;
         ]
         [
-            sh:property [ sh:path odrl:leftOperand ; sh:hasValue odrl:absoluteTemporalPosition ],
-                [
-                    sh:path odrl:rightOperand ;
-                    sh:datatype xsd:decimal ;
-                ] ;
+            sh:property [ sh:path odrl:leftOperand ; sh:hasValue odrl:absoluteTemporalPosition ], [
+                sh:path odrl:rightOperand ;
+                sh:datatype xsd:decimal ;
+            ] ;
         ]
     ) ;
     sh:targetClass odrl:Constraint ;
@@ -2701,8 +2707,7 @@ ha:RecordingShape a sh:NodeShape ;
         sh:name "chapter number"@en, "Numéro de chapitre"@fr, "hoofdstuknummer"@nl ;
         sh:path ha:hasChapterNumber ;
         sh:severity sh:Violation ;
-    ],
-        ha:BroadcasterShape, ha:DurationShape, ha:PublisherShape, ha:PublicationDateShape ;
+    ], ha:BroadcasterShape, ha:DurationShape, ha:PublisherShape, ha:PublicationDateShape ;
     sh:targetClass ha:Recording ;
      .
 
@@ -2750,8 +2755,7 @@ ha:WrittenWorkShape a sh:NodeShape ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasPageNumber ;
         sh:severity sh:Violation ;
-    ],
-        ha:PublisherShape, ha:PublicationDateShape ;
+    ], ha:PublisherShape, ha:PublicationDateShape ;
     sh:targetClass ha:WrittenWork ;
      .
 
@@ -2786,7 +2790,9 @@ ha:MembershipParentShape a sh:NodeShape ;
     sh:or ( [ sh:class ha:Collection ] [ sh:class ha:Episode ] ) ;
     sh:property [
         sh:path ha:hasPart ;
-        sh:or ( [ sh:class ha:Thing ] [ sh:class premis:IntellectualEntity ] [ sh:class ha:PhysicalCarrier ] [ sh:class ha:CarrierRepresentation ] ) ;
+        sh:or ( [ sh:class ha:Thing ] [ sh:class premis:IntellectualEntity ] [ sh:class ha:PhysicalCarrier ] [
+                sh:class ha:CarrierRepresentation
+            ] ) ;
         sh:message "ha:hasPart must point to a thing, intellectual entity, physical carrier or carrier representation."@en ;
     ] ;
      .
@@ -2794,7 +2800,9 @@ ha:MembershipParentShape a sh:NodeShape ;
 ha:MembershipMemberShape a sh:NodeShape ;
     sh:targetClass ha:Thing, premis:IntellectualEntity, ha:PhysicalCarrier, ha:CarrierRepresentation ;
     sh:targetSubjectsOf ha:isPartOf ;
-    sh:or ( [ sh:class ha:Thing ] [ sh:class premis:IntellectualEntity ] [ sh:class ha:PhysicalCarrier ] [ sh:class ha:CarrierRepresentation ] ) ;
+    sh:or ( [ sh:class ha:Thing ] [ sh:class premis:IntellectualEntity ] [ sh:class ha:PhysicalCarrier ] [
+            sh:class ha:CarrierRepresentation
+        ] ) ;
     sh:property [
         sh:path ha:isPartOf ;
         sh:or ( [ sh:class ha:Collection ] [ sh:class ha:Episode ] ) ;

@@ -53,7 +53,7 @@
 <https://data.hetarchief.be/id/event-type/decompression> a skos:Concept ;
     rdfs:subClassOf premis:Event ;
     skos:definition "The process of reversing the effects of compression."@en, "Le processus d’inversion de la compression."@fr, "Het proces van het omkeren van de compressie."@nl ;
-    skos:exactmatch <http://id.loc.gov/vocabulary/preservation/eventType/dec> ;
+    skos:exactMatch <http://id.loc.gov/vocabulary/preservation/eventType/dec> ;
     skos:inScheme <https://data.hetarchief.be/id/event-type> ;
     skos:prefLabel "decompression"@en, "décompression"@fr, "decompressie"@nl ;
     skos:topConceptOf <https://data.hetarchief.be/id/event-type> .
@@ -80,7 +80,7 @@
     rdfs:subClassOf premis:Event ;
     skos:altLabel "ingestion"@en ;
     skos:definition "The process of adding objects to a preservation repository."@en, "Le processus d’ajout d’objets à une archive."@fr, "Het proces van het toevoegen van objecten aan een archief."@nl ;
-    skos:exactmatch <http://id.loc.gov/vocabulary/preservation/eventType/ing> ;
+    skos:exactMatch <http://id.loc.gov/vocabulary/preservation/eventType/ing> ;
     skos:example "ingest van LTO-tape"@nl ;
     skos:inScheme <https://data.hetarchief.be/id/event-type> ;
     skos:prefLabel "ingest"@en, "ingérer"@fr, "inname"@nl ;
@@ -125,7 +125,7 @@
     rdfs:subClassOf premis:Event ;
     skos:altLabel "overbrenging"@nl, "overdracht"@nl, "overzetten"@nl ;
     skos:definition "Transferring the digital information on one storage medium to another storage medium."@en, "Transfert des informations numériques d'un support de stockage vers un autre support de stockage."@fr, "Het overzetten van de digitale informatie op één opslagmedium naar een ander opslagmedium."@nl ;
-    skos:exactmatch <https://id.loc.gov/vocabulary/preservation/eventType/tra> ;
+    skos:exactMatch <https://id.loc.gov/vocabulary/preservation/eventType/tra> ;
     skos:example "het verplaatsen/overzetten van digitale informatie naar een medium voor ingest, bv. LTO"@nl ;
     skos:inScheme <https://data.hetarchief.be/id/event-type> ;
     skos:prefLabel "transfer"@en, "transfert"@fr, "overdragen"@nl ;
@@ -196,7 +196,7 @@
     rdfs:subClassOf premis:Event ;
     skos:altLabel "creatie"@nl ;
     skos:definition "Creating a digital resource."@en, "Création d'une ressource numérique."@fr, "Het aanmaken van een digitale resource."@nl ;
-    skos:exactmatch <http://id.loc.gov/vocabulary/preservation/eventType/cre> ;
+    skos:exactMatch <http://id.loc.gov/vocabulary/preservation/eventType/cre> ;
     skos:example "een S3-object"@nl, "een digitaal bestand"@nl ;
     skos:inScheme <https://data.hetarchief.be/id/event-type> ;
     skos:narrower <https://data.hetarchief.be/id/event-type/digital-transfer>, <https://data.hetarchief.be/id/event-type/digitization>, <https://data.hetarchief.be/id/event-type/migration>, <https://data.hetarchief.be/id/event-type/transcription> ;

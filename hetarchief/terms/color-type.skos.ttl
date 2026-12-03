@@ -7,6 +7,7 @@
     skos:topConceptOf <https://data.hetarchief.be/id/color-type> .
 
 <https://data.hetarchief.be/id/color-type/Color> a skos:Concept ;
+    skos:definition "A film image recorded in color."@en ;
     skos:inScheme <https://data.hetarchief.be/id/color-type> ;
     skos:prefLabel "color"@en, "kleur"@nl ;
     skos:topConceptOf <https://data.hetarchief.be/id/color-type> .
@@ -14,31 +15,31 @@
 <https://data.hetarchief.be/id/color-type/Colorized> a skos:Concept ;
     skos:inScheme <https://data.hetarchief.be/id/color-type> ;
     skos:prefLabel "colorized"@en, "gekleurd"@nl ;
-    #skos:definition ""@en, ""@nl;
+    skos:definition "A film image to which colors were individually applied after it was recorded in black and white."@en ;
     skos:topConceptOf <https://data.hetarchief.be/id/color-type> .
 
 <https://data.hetarchief.be/id/color-type/Composite> a skos:Concept ;
     skos:inScheme <https://data.hetarchief.be/id/color-type> ;
     skos:prefLabel "composite"@en, "composiet"@nl ;
-    #skos:definition ""@en, ""@nl;
+    skos:definition "A film that combines sequences with different color treatments."@en ;
     skos:topConceptOf <https://data.hetarchief.be/id/color-type> .
 
 <https://data.hetarchief.be/id/color-type/Tinted> a skos:Concept ;
     skos:inScheme <https://data.hetarchief.be/id/color-type> ;
     skos:prefLabel "tinted"@en, "getint"@nl ;
-    #skos:definition ""@en, ""@nl;
+    skos:definition "A film treated with dye that colors the lighter areas of the image."@en ;
     skos:topConceptOf <https://data.hetarchief.be/id/color-type> .
 
 <https://data.hetarchief.be/id/color-type/Toned> a skos:Concept ;
     skos:inScheme <https://data.hetarchief.be/id/color-type> ;
     skos:prefLabel "toned"@en, "getoned"@nl ;
-    #skos:definition ""@en, ""@nl;
+    skos:definition "A film treated so that its darker image areas take on a color."@en ;
     skos:topConceptOf <https://data.hetarchief.be/id/color-type> .
 
 <https://data.hetarchief.be/id/color-type/UnknownColorType> a skos:Concept ;
     skos:inScheme <https://data.hetarchief.be/id/color-type> ;
     skos:prefLabel "unknown color type"@en, "onbekend kleurtype"@nl ;
-    #skos:definition ""@en, ""@nl;
+    skos:definition "The film's color characteristics could not be determined."@en ;
     skos:topConceptOf <https://data.hetarchief.be/id/color-type> .
 
 <https://data.hetarchief.be/id/color-type> a skos:ConceptScheme ;

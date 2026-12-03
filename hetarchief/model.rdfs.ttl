@@ -603,6 +603,8 @@ ha:contentScope a owl:NamedIndividual, skos:Concept, odrl:LeftOperand ; # ! was 
     rdfs:label "content scope"@en, "Plage de contenu"@fr, "Inhoudsbereik"@nl ;
     rdfs:isDefinedBy ha: ;
     rdfs:comment "The intended reach of the object's media content. For example, whether it is about the full content or only a part."@en, "La portée prévue du contenu multimédia de l'objet du.Par exemple, qu'il s'agisse du contenu complet ou seulement une pièce."@fr, "Het beoogde bereik van de mediainhoud van het object. Bijvoorbeeld, of het over de volledige inhoud gaat of slechts een deel."@nl ;
+    skos:definition "The extent of the object's media content covered by a permission, such as the full content or an excerpt."@en ;
+    skos:inScheme <https://data.hetarchief.be/id/constraint-operand> ;
     skos:prefLabel "Content scope"@en, "Plage de contenu"@fr, "Inhoudsbereik"@nl ;
      .
 
@@ -629,6 +631,7 @@ ha:fail a owl:NamedIndividual, skos:Concept, premis:OutcomeStatus ;
     skos:definition "The event did not succeed in producing the intended result."@en ;
     rdfs:label "fail"@en ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/eventOutcome/fai> ;
+    skos:inScheme <https://data.hetarchief.be/id/event-outcome> ;
     skos:prefLabel "fail"@en ;
      .
 
@@ -1757,6 +1760,7 @@ ha:metadataScope a owl:NamedIndividual, skos:Concept, odrl:LeftOperand ; # ! was
     rdfs:label "metadata scope"@en, "Gamme de métadonnées"@fr, "Metadatabereik"@nl ;
     rdfs:isDefinedBy ha: ;
     skos:definition "The intended reach of the object's metadata. For example, whether it is about the full set of metadata or only a part."@en, "La portée prévue des métadonnées de l'objet.Par exemple, qu'il s'agisse de l'ensemble complet de métadonnées ou seulement une pièce."@fr, "Het beoogde bereik van de metadata van het object. Bijvoorbeeld, of het over de volledige set aan metadata gaat of slechts een deel."@nl ;
+    skos:inScheme <https://data.hetarchief.be/id/constraint-operand> ;
     skos:prefLabel "Metadata scope"@en, "Gamme de métadonnées"@fr, "Metadatabereik"@nl ;
      .
 
@@ -1770,12 +1774,17 @@ ha:none a owl:NamedIndividual, skos:Concept ;
 ha:success a owl:NamedIndividual, skos:Concept, premis:OutcomeStatus ;
     rdfs:label "success"@en ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/eventOutcome/suc> ;
+    skos:definition "The event produced the intended result."@en ;
+    skos:inScheme <https://data.hetarchief.be/id/event-outcome> ;
     skos:prefLabel "success"@en ;
      .
 
 ha:warning a owl:NamedIndividual, skos:Concept, premis:OutcomeStatus ;
     rdfs:label "warning"@en ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/eventOutcome/war> ;
+    skos:definition "The event completed with one or more issues that require attention."@en ;
+    skos:inScheme <https://data.hetarchief.be/id/event-outcome> ;
+    skos:prefLabel "warning"@en ;
     ha:hasAuthoritativeLabel "warning"@en ;
      .
 
@@ -2192,6 +2201,7 @@ ha:available-for-consultation a owl:NamedIndividual, skos:Concept, odrl:Action ;
     rdfs:label "available for consultation"@en ;
     skos:altLabel "listen"@en, "view"@en, "bekijken"@nl, "beluisteren"@nl ;
     rdfs:comment "To make a digital copy available for consultation by third-parties."@en, "Om een ​​digitale kopie beschikbaar te stellen voor raadpleging door derden."@nl ;
+    skos:definition "To make a digital copy available for consultation by third parties."@en, "Een digitale kopie beschikbaar stellen voor raadpleging door derden."@nl ;
     skos:exactmatch odrl:display ;
     skos:inScheme <https://data.hetarchief.be/id/constraint-operand> ;
     skos:prefLabel "Make available for consultation"@en, "Raadpleegbaar maken"@nl ;
@@ -2324,6 +2334,7 @@ ha:isSubOrganizationOf a rdf:Property, owl:ObjectProperty ;
 ha:limited a owl:NamedIndividual, skos:Concept, ha:MetadataScope ;
     rdfs:label "limited"@en ;
     rdfs:comment "The metadata will be displayed in the form of a limited set, according to the agreements."@en, "Een beperkte set metadata, bepaald volgens afspraken en documentatie, wordt ontsloten."@nl ;
+    skos:definition "The metadata will be displayed in the form of a limited set, according to the agreements."@en, "Een beperkte set metadata, bepaald volgens afspraken en documentatie, wordt ontsloten."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/constraint-operand> ;
     skos:prefLabel "Limited"@en, "Limité"@fr, "Beperkt"@nl ;
     skos:topConceptOf <https://data.hetarchief.be/id/constraint-operand> ;
@@ -2332,6 +2343,7 @@ ha:limited a owl:NamedIndividual, skos:Concept, ha:MetadataScope ;
 ha:partial a owl:NamedIndividual, skos:Concept, ha:ContentScope ;
     rdfs:label "partial"@en ;
     rdfs:comment "The material can be displayed in part, according to the agreements made."@en, "De toestemming is van toepassing op het materiaal in de vorm van één of meerdere fragmenten, volgens een aangegeven tijdsstempel of volgens de bilaterale afspraken (zodanig dat de duur van het fragment minder dan de helft van de totale duur van het materiaal is)."@nl ;
+    skos:definition "The material can be displayed in part, according to the agreements made."@en, "De toestemming is van toepassing op het materiaal in de vorm van één of meerdere fragmenten, volgens een aangegeven tijdsstempel of volgens de bilaterale afspraken (zodanig dat de duur van het fragment minder dan de helft van de totale duur van het materiaal is)."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/constraint-operand> ;
     skos:prefLabel "Partial"@en, "Partiel"@fr, "Deels"@nl ;
     skos:topConceptOf <https://data.hetarchief.be/id/constraint-operand> ;
@@ -2340,6 +2352,7 @@ ha:partial a owl:NamedIndividual, skos:Concept, ha:ContentScope ;
 ha:public a owl:NamedIndividual, skos:Concept, ha:UserGroup ;
     rdfs:label "public"@en ;
     rdfs:comment "Anyone with internet access."@en, "Iedereen met toegang tot internet."@nl ;
+    skos:definition "Anyone with internet access."@en, "Iedereen met toegang tot internet."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/constraint-operand> ;
     skos:prefLabel "public"@en, "Publiek"@nl ;
     skos:topConceptOf <https://data.hetarchief.be/id/constraint-operand> ;
@@ -2348,6 +2361,7 @@ ha:public a owl:NamedIndividual, skos:Concept, ha:UserGroup ;
 ha:research-public a owl:NamedIndividual, skos:Concept, ha:UserGroup ;
     rdfs:label "research public"@en ;
     rdfs:comment "Anyone who falls under the Scientific Research user group as described in Appendix 2 of the meemoo collaboration agreement."@en, "Iedereen die valt onder de gebruikersgroep Wetenschappelijk Onderzoek zoals beschreven in bijlage 2 van de meemoo samenwerkingsovereenkomst."@nl ;
+    skos:definition "Anyone who falls under the Scientific Research user group as described in Appendix 2 of the meemoo collaboration agreement."@en, "Iedereen die valt onder de gebruikersgroep Wetenschappelijk Onderzoek zoals beschreven in bijlage 2 van de meemoo samenwerkingsovereenkomst."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/constraint-operand> ;
     skos:prefLabel "Research public"@en, "Onderzoek"@nl ;
     skos:topConceptOf <https://data.hetarchief.be/id/constraint-operand> ;
@@ -2473,5 +2487,9 @@ _:representationOrFragment a owl:Class ;
 
 <https://data.hetarchief.be/id/constraint-operand> a skos:ConceptScheme ;
     skos:hasTopConcept ha:available-for-consultation, ha:between-partners, ha:downloadable, ha:educational-public, ha:extended, ha:full, ha:intra-muros, ha:limited, ha:partial, ha:public, ha:research-public ;
-    skos:prefLabel "Thesaurus rechteroperanden"@nl, "Thesaurus rightoperands"@nl ;
+    skos:prefLabel "Thesaurus rechteroperanden"@nl, "Thesaurus rightoperands"@en ;
+     .
+
+<https://data.hetarchief.be/id/event-outcome> a skos:ConceptScheme ;
+    skos:prefLabel "Event outcomes"@en, "Gebeurtenisuitkomsten"@nl ;
      .
