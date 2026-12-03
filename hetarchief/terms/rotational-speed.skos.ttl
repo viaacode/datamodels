@@ -1,6 +1,5 @@
 @prefix ha: <https://data.hetarchief.be/ns/> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://data.hetarchief.be/id/rotational-speed/variable> a ha:QuantitativeValue, skos:Concept ;
     ha:hasUnitCode "RPM" ;
@@ -13,7 +12,7 @@
 <https://data.hetarchief.be/id/rotational-speed/16-rpm> a ha:QuantitativeValue, skos:Concept ;
     ha:hasUnitCode "RPM" ;
     ha:hasUnitText "r/min" ;
-    ha:hasMeasurementValue "16.0"^^xsd:float ;
+    ha:hasMeasurementValue 16.0 ;
     skos:definition "A rotational speed of 16 revolutions per minute."@en, "Een draaisnelheid van 16 omwentelingen per minuut."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/rotational-speed> ;
     skos:prefLabel "16 RPM"@en, "16 rpm"@nl ;
@@ -22,7 +21,7 @@
 <https://data.hetarchief.be/id/rotational-speed/19-cm-s> a ha:QuantitativeValue, skos:Concept ;
     ha:hasUnitCode "2M" ;
     ha:hasUnitText "cm/s" ;
-    ha:hasMeasurementValue "19.0"^^xsd:float ;
+    ha:hasMeasurementValue 19.0 ;
     skos:definition "A rotational speed of 19 cm per second."@en, "Een draaisnelheid van 19 cm per seconde."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/rotational-speed> ;
     skos:prefLabel "19 cm/s"@en, "19 cm/s"@nl ;
@@ -31,7 +30,7 @@
 <https://data.hetarchief.be/id/rotational-speed/2.375-cm-s> a ha:QuantitativeValue, skos:Concept ;
     ha:hasUnitCode "2M" ;
     ha:hasUnitText "cm/s" ;
-    ha:hasMeasurementValue "2.375"^^xsd:float ;
+    ha:hasMeasurementValue 2.375 ;
     skos:definition "A rotational speed of 2.375 cm per second."@en, "Een draaisnelheid van 2,375 cm per seconde."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/rotational-speed> ;
     skos:prefLabel "2.375 cm/s"@en, "2,375 cm/s"@nl ;
@@ -40,7 +39,7 @@
 <https://data.hetarchief.be/id/rotational-speed/33-1-3-rpm> a ha:QuantitativeValue, skos:Concept ;
     ha:hasUnitCode "RPM" ;
     ha:hasUnitText "r/min" ;
-    ha:hasMeasurementValue "33.33"^^xsd:float ;
+    ha:hasMeasurementValue 33.33 ;
     skos:definition "A rotational speed of 33 1/3 revolutions per minute."@en, "Een draaisnelheid van 33 1/3 omwentelingen per minuut."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/rotational-speed> ;
     skos:prefLabel "33⅓ rpm"@en, "33⅓ rpm"@nl ;
@@ -49,7 +48,7 @@
 <https://data.hetarchief.be/id/rotational-speed/38-cm-s> a ha:QuantitativeValue, skos:Concept ;
     ha:hasUnitCode "2M" ;
     ha:hasUnitText "cm/s" ;
-    ha:hasMeasurementValue "38.0"^^xsd:float ;
+    ha:hasMeasurementValue 38.0 ;
     skos:definition "A rotational speed of 38 cm per second."@en, "Een draaisnelheid van 38 cm per seconde."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/rotational-speed> ;
     skos:prefLabel "38 cm/s"@en, "38 cm/s"@nl ;
@@ -58,7 +57,7 @@
 <https://data.hetarchief.be/id/rotational-speed/4.75-cm-s> a ha:QuantitativeValue, skos:Concept ;
     ha:hasUnitCode "2M" ;
     ha:hasUnitText "cm/s" ;
-    ha:hasMeasurementValue "4.75"^^xsd:float ;
+    ha:hasMeasurementValue 4.75 ;
     skos:definition "A rotational speed of 4.75 cm per second."@en, "Een draaisnelheid van 4,75 cm per seconde."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/rotational-speed> ;
     skos:prefLabel "4.75 cm/s"@en, "4,75 cm/s"@nl ;
@@ -67,7 +66,7 @@
 <https://data.hetarchief.be/id/rotational-speed/72-cm-s> a ha:QuantitativeValue, skos:Concept ;
     ha:hasUnitCode "2M" ;
     ha:hasUnitText "cm/s" ;
-    ha:hasMeasurementValue "72.0"^^xsd:float ;
+    ha:hasMeasurementValue 72.0 ;
     skos:definition "A rotational speed of 72 cm per second."@en, "Een draaisnelheid van 72 cm per seconde."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/rotational-speed> ;
     skos:prefLabel "72 cm/s"@en, "72 cm/s"@nl ;
@@ -76,7 +75,7 @@
 <https://data.hetarchief.be/id/rotational-speed/78-rpm> a ha:QuantitativeValue, skos:Concept ;
     ha:hasUnitCode "RPM" ;
     ha:hasUnitText "r/min" ;
-    ha:hasMeasurementValue "78.0"^^xsd:float ;
+    ha:hasMeasurementValue 78.0 ;
     skos:definition "A rotational speed of 78 revolutions per minute."@en, "Een draaisnelheid van 78 omwentelingen per minuut."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/rotational-speed> ;
     skos:prefLabel "78 rpm"@en, "78 rpm"@nl ;
@@ -85,7 +84,7 @@
 <https://data.hetarchief.be/id/rotational-speed/90-rpm> a ha:QuantitativeValue, skos:Concept ;
     ha:hasUnitCode "RPM" ;
     ha:hasUnitText "r/min" ;
-    ha:hasMeasurementValue "90.0"^^xsd:float ;
+    ha:hasMeasurementValue 90.0 ;
     skos:definition "A rotational speed of 90 revolutions per minute."@en, "Een draaisnelheid van 90 omwentelingen per minuut."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/rotational-speed> ;
     skos:prefLabel "90 rpm"@en, "90 rpm"@nl ;
@@ -94,7 +93,7 @@
 <https://data.hetarchief.be/id/rotational-speed/9.5-cm-s> a ha:QuantitativeValue, skos:Concept ;
     ha:hasUnitCode "2M" ;
     ha:hasUnitText "cm/s" ;
-    ha:hasMeasurementValue "9.5"^^xsd:float ;
+    ha:hasMeasurementValue 9.5 ;
     skos:definition "A rotational speed of 9.5 cm per second."@en, "Een draaisnelheid van 9,5 cm per seconde."@nl ;
     skos:inScheme <https://data.hetarchief.be/id/rotational-speed> ;
     skos:prefLabel "9.5 cm/s"@en, "9,5 cm/s"@nl ;
