@@ -1,5 +1,3 @@
-@prefix premis: <http://www.loc.gov/premis/rdf/v3/> .
-@prefix ha: <http://sensormeasurement.appspot.com/ont/home/homeActivity#> .
 PREFIX bibframe: <http://id.loc.gov/ontologies/bibframe/>
 PREFIX dc: <http://purl.org/dc/elements/1.1/>
 PREFIX dct: <http://purl.org/dc/terms/>
@@ -318,26 +316,6 @@ ha:Logo a rdfs:Class ;
     rdfs:label "logo"@en, "logo"@nl, "logo"@fr ;
     skos:definition "A graphic mark or emblem identifying an organization involved with the archive."@en, "Een grafisch teken of embleem dat een bij het archief betrokken organisatie identificeert."@nl, "Un signe graphique ou un emblème identifiant une organisation liée aux archives."@fr ;
     rdfs:isDefinedBy ha: ;
-     .
-
-ha:MediaFile a rdfs:Class, owl:Class ;
-    rdfs:label "media file"@en, "mediabestand"@nl, "fichier multimédia"@fr ;
-    skos:definition "An audio, video or image file whose content may be annotated or divided into media fragments."@en, "Een audio-, video- of afbeeldingsbestand waarvan de inhoud kan worden geannoteerd of in mediafragmenten verdeeld."@nl, "Un fichier audio, vidéo ou image dont le contenu peut être annoté ou divisé en fragments de média."@fr ;
-    rdfs:isDefinedBy ha: ;
-    rdfs:seeAlso ebucore:MediaResource ;
-    rdfs:subClassOf premis:File ;
-    owl:equivalentClass [
-        a owl:Class ;
-        owl:intersectionOf ( premis:File [
-            a owl:Restriction ;
-            owl:onProperty ha:hasMimeType ;
-            owl:someValuesFrom [
-                a rdfs:Datatype ;
-                owl:onDatatype xsd:string ;
-                owl:withRestrictions ( [ xsd:pattern "(audio|video|image)/.+" ] ) ;
-            ] ;
-        ] ) ;
-    ] ;
      .
 
 ha:MediaFragment a rdfs:Class, owl:Class ;
@@ -1146,8 +1124,16 @@ ha:hasMaterialExtent a rdf:Property ;
     rdfs:seeAlso schema:materialExtent ;
      .
 
+ha:hasPrimaryMediaFragment a rdf:Property ;
+    rdfs:domain premis:File ;
+    rdfs:label "has primary media fragment"@en, "heeft primair mediafragment"@nl, "a pour fragment de média principal"@fr ;
+    skos:definition "Identifies a spatial or temporal segment designated as a primary media fragment of the file."@en, "Identificeert een ruimtelijk of temporeel segment dat als primair mediafragment van het bestand is aangewezen."@nl, "Identifie un segment spatial ou temporel désigné comme fragment de média principal du fichier."@fr ;
+    rdfs:isDefinedBy ha: ;
+    rdfs:range ha:MediaFragment ;
+     .
+
 ha:hasMediaFragment a rdf:Property ;
-    rdfs:domain ha:MediaFile ;
+    rdfs:domain premis:File ;
     rdfs:label "has media fragment"@en, "heeft mediafragment"@nl, "a pour fragment de média"@fr ;
     skos:definition "Identifies a spatial or temporal segment within a media resource."@en, "Identificeert een ruimtelijk of temporeel segment binnen een mediabron."@nl, "Identifie un segment spatial ou temporel au sein d’une ressource médiatique."@fr ;
     rdfs:isDefinedBy ha: ;
@@ -1504,7 +1490,7 @@ ha:hasMeasurementValue a rdf:Property ;
     skos:definition "Records the numeric component of a quantitative measurement, with its unit specified separately."@en, "Legt de numerieke component van een kwantitatieve meting vast, met de eenheid afzonderlijk opgegeven."@nl, "Consigne la composante numérique d’une mesure quantitative, dont l’unité est indiquée séparément."@fr ;
     rdfs:domain ha:QuantitativeValue ;
     rdfs:isDefinedBy ha: ;
-    rdfs:range xsd:float ;
+    rdfs:range xsd:decimal ;
     rdfs:seeAlso schema:value ;
     rdfs:subPropertyOf rdf:value .
 
@@ -1606,8 +1592,8 @@ ha:hasThumbnailURL a rdf:Property ; # was thumbnailUrl
 
 ha:hasTranscript a rdf:Property ;
     rdfs:label "has transcript"@en, "heeft transcriptie"@nl, "a pour transcription"@fr ;
-    skos:definition "Provides a written rendering of spoken content in an audio or audiovisual resource."@en, "Geeft een schriftelijke weergave van gesproken inhoud in een audio- of audiovisuele bron."@nl, "Fournit une restitution écrite du contenu parlé d’une ressource audio ou audiovisuelle."@fr ;
-    rdfs:domain ha:DigitalRepresentation ;
+    skos:definition "Provides a written rendering of spoken content in an audio or audiovisual file."@en, "Geeft een schriftelijke weergave van gesproken inhoud in een audio- of audiovisueel bestand."@nl, "Fournit une restitution écrite du contenu parlé d’un fichier audio ou audiovisuel."@fr ;
+    rdfs:domain premis:File ;
     rdfs:isDefinedBy ha: ;
     rdfs:range xsd:string ;
     rdfs:seeAlso schema:transcript ;
@@ -1675,11 +1661,11 @@ ha:isAbout a rdf:Property ;
     rdfs:seeAlso schema:about ;
      .
 
-ha:annotatesMediaResource a rdf:Property ; #! was isAnnotatedMediaResource
+ha:annotates a rdf:Property ; #! was isAnnotatedMediaResource
     rdfs:label "annotates media resource"@en, "annoteert mediabron"@nl, "annote une ressource médiatique"@fr ;
     skos:definition "Relates an annotation to the media resource or fragment it annotates."@en, "Verbindt een annotatie met de mediabron of het fragment dat ze annoteert."@nl, "Relie une annotation à la ressource médiatique ou au fragment qu’elle annote."@fr ;
     rdfs:domain ha:Annotation ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( ha:MediaFile ha:MediaFragment ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( premis:File ha:MediaFragment ) ] ;
     rdfs:seeAlso ebucore:isAnnotatedMediaResource ;
      .
 
@@ -1880,11 +1866,11 @@ ha:hasExtent a rdf:Property ;
     rdfs:range xsd:string ;
      .
 
-ha:hasFragmentRepresentation a rdf:Property ;
+ha:isRepresentedByMediaFragment a rdf:Property ;
     rdfs:domain premis:IntellectualEntity ;
     rdfs:range ha:MediaFragment ;
-    rdfs:label "has fragment representation"@en, "heeft fragmentrepresentatie"@nl, "a pour représentation de fragment"@fr ;
-    skos:definition "Relates an intellectual entity to a spatial or temporal segment serving as its partial digital representation."@en, "Verbindt een intellectuele entiteit met een ruimtelijk of temporeel segment dat als haar gedeeltelijke digitale representatie dient."@nl, "Relie une entité intellectuelle à un segment spatial ou temporel servant de représentation numérique partielle de celle-ci."@fr ;
+    rdfs:label "is represented by media fragment"@en, "wordt gerepresenteerd door mediafragment"@nl, "est représenté par un fragment de média"@fr ;
+    skos:definition "Relates an intellectual entity to a media fragment that represents some or all of its content."@en, "Verbindt een intellectuele entiteit met een mediafragment dat haar inhoud geheel of gedeeltelijk representeert."@nl, "Relie une entité intellectuelle à un fragment de média qui représente tout ou partie de son contenu."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:isRepresentedBy ;
     owl:inverseOf ha:isFragmentRepresentationOf ;
@@ -2061,10 +2047,10 @@ ha:isFragmentRepresentationOf a rdf:Property ;
     rdfs:domain ha:MediaFragment ;
     rdfs:range premis:IntellectualEntity ;
     rdfs:label "is fragment representation of"@en, "is fragmentrepresentatie van"@nl, "est une représentation de fragment de"@fr ;
-    skos:definition "Relates a partial digital representation to the intellectual entity whose content it represents."@en, "Verbindt een gedeeltelijke digitale representatie met de intellectuele entiteit waarvan ze de inhoud representeert."@nl, "Relie une représentation numérique partielle à l’entité intellectuelle dont elle représente le contenu."@fr ;
+    skos:definition "Relates a media fragment to the intellectual entity whose content it represents in whole or in part."@en, "Verbindt een mediafragment met de intellectuele entiteit waarvan het de inhoud geheel of gedeeltelijk representeert."@nl, "Relie un fragment de média à l’entité intellectuelle dont il représente tout ou partie du contenu."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:represents ;
-    owl:inverseOf ha:hasFragmentRepresentation ;
+    owl:inverseOf ha:isRepresentedByMediaFragment ;
      .
 
 ha:isHeldBy a rdf:Property, owl:ObjectProperty ;
@@ -2103,7 +2089,7 @@ ha:isMediaFragmentOf a rdf:Property ;
     skos:definition "Relates a media fragment to the media resource containing that segment."@en, "Verbindt een mediafragment met de mediabron die dat segment bevat."@nl, "Relie un fragment de média à la ressource médiatique qui contient ce segment."@fr ;
     rdfs:domain ha:MediaFragment ;
     rdfs:isDefinedBy ha: ;
-    rdfs:range ha:MediaFile ;
+    rdfs:range premis:File ;
     rdfs:seeAlso ebucore:isMediaFragmentOf, ma:isFragmentOf ;
      .
 

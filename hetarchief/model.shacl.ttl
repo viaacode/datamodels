@@ -112,12 +112,12 @@ ha:AnnotationShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:or ( [ sh:class ha:MediaFile ] [ sh:class ha:MediaFragment ] ) ;
+        sh:or ( [ sh:class premis:File ] [ sh:class ha:MediaFragment ] ) ;
         sh:description "The media fragment or resource that is linked to this Annotation."@en, "Le fragment multimédia lié à cette annotation."@fr, "Het media fragment of resource dat gelinkt is aan deze annotatie."@nl ;
-        sh:message "ha:annotatesMediaResource must point to a media file or media fragment."@en ;
+        sh:message "ha:annotates must point to a media file or media fragment."@en ;
         sh:minCount 1 ;
         sh:name "annotates"@en, "annote"@fr, "annoteert"@nl ;
-        sh:path ha:annotatesMediaResource ;
+        sh:path ha:annotates ;
         sh:severity sh:Violation ;
     ] ;
     sh:targetClass ha:Annotation ;
@@ -597,15 +597,6 @@ ha:DescriptionDigitalRepresentationShape a sh:NodeShape ;
         sh:datatype edtf:EDTF ;
         sh:path ha:hasCreationDate ;
         sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1 ;
-        sh:message "ha:hasTranscript may have at most one xsd:string value."@en ;
-        sh:name "transcription"@en, "transcription"@fr, "transcriptie"@nl ;
-        sh:nodeKind sh:Literal ;
-        sh:path ha:hasTranscript ;
-        sh:severity sh:Violation ;
     ], ha:PublicationDateShape, ha:CreatorShape, [
         a sh:PropertyShape ;
         sh:datatype xsd:language ;
@@ -656,6 +647,15 @@ ha:DescriptionFileShape a sh:NodeShape ;
         sh:name "caption"@en, "légende"@fr, "onderschrift"@nl ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasCaptionText ;
+        sh:severity sh:Violation ;
+    ], [
+        a sh:PropertyShape ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:message "ha:hasTranscript may have at most one xsd:string value."@en ;
+        sh:name "transcription"@en, "transcription"@fr, "transcriptie"@nl ;
+        sh:nodeKind sh:Literal ;
+        sh:path ha:hasTranscript ;
         sh:severity sh:Violation ;
     ] ;
     sh:targetClass premis:File ;
@@ -1277,26 +1277,12 @@ ha:LogoShape a sh:NodeShape ;
     sh:targetClass ha:Logo ;
      .
 
-ha:MediaFileShape a sh:NodeShape ;
-    sh:class ha:MediaFile ;
-    sh:property [
-        sh:path ha:hasMimeType ;
-        sh:qualifiedValueShape [ sh:datatype xsd:string ; sh:pattern "^(audio|video|image)/.+$" ] ;
-        sh:qualifiedMinCount 1 ;
-        sh:message "A media file must have an audio, video or image MIME type."@en ;
-    ], [
-        sh:path ha:hasMediaFragment ;
-        sh:class ha:MediaFragment ;
-    ] ;
-    sh:targetClass ha:MediaFile ;
-    sh:targetSubjectsOf ha:hasMediaFragment ;
-     .
 
 ha:MediaFragmentShape a sh:NodeShape ;
     rdfs:label "media fragment shape"@en ;
     sh:property [
         sh:class premis:IntellectualEntity ;
-        sh:description "The intellectual entity of which this fragment is a representation."@en, "L'entité intellectuelle dont ce fragment est une représentation."@fr, "De intellectuele entiteit waarvan dit fragment een representatie is."@nl ;
+        sh:description "Relates a media fragment to the intellectual entity whose content it represents in whole or in part."@en, "Relie un fragment de média à l’entité intellectuelle dont il représente tout ou partie du contenu."@fr, "Verbindt een mediafragment met de intellectuele entiteit waarvan het de inhoud geheel of gedeeltelijk representeert."@nl ;
         sh:maxCount 1 ;
         sh:name "is fragment representation of"@en, "est une représentation de fragment de"@fr, "is fragmentrepresentatie van"@nl ;
         sh:path ha:isFragmentRepresentationOf ;
@@ -1350,7 +1336,7 @@ ha:MediaFragmentShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:class ha:MediaFile ;
+        sh:class premis:File ;
         sh:description "The file of which this is a fragment."@en, "Le fichier dont il s'agit d'un fragment."@fr, "Het bestand waarvan dit een fragment is."@nl ;
         sh:message "ha:isMediaFragmentOf must point to a media file."@en ;
         sh:name "is Media Fragment Of"@en, "est fragment des médias de"@fr, "is media fragment van"@nl ;
@@ -1726,6 +1712,25 @@ ha:ObjectFileShape a sh:NodeShape ;
         sh:nodeKind sh:Literal ;
         sh:path premis:size ;
         sh:severity sh:Violation ;
+    ], [
+        a sh:PropertyShape ;
+        sh:class ha:MediaFragment ;
+        sh:description "Identifies a spatial or temporal segment within a media resource."@en, "Identifie un segment spatial ou temporel au sein d’une ressource médiatique."@fr, "Identificeert een ruimtelijk of temporeel segment binnen een mediabron."@nl ;
+        sh:message "Each ha:hasMediaFragment value must be a ha:MediaFragment."@en ;
+        sh:name "has media fragment"@en, "a pour fragment de média"@fr, "heeft mediafragment"@nl ;
+        sh:path ha:hasMediaFragment ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+    ], [
+        a sh:PropertyShape ;
+        sh:class ha:MediaFragment ;
+        sh:description "Identifies a spatial or temporal segment designated as a primary media fragment of the file."@en, "Identifie un segment spatial ou temporel désigné comme fragment de média principal du fichier."@fr, "Identificeert een ruimtelijk of temporeel segment dat als primair mediafragment van het bestand is aangewezen."@nl ;
+        sh:message "Each ha:hasPrimaryMediaFragment value must be a ha:MediaFragment."@en ;
+        sh:name "has primary media fragment"@en, "a pour fragment de média principal"@fr, "heeft primair mediafragment"@nl ;
+        sh:path ha:hasPrimaryMediaFragment ;
+        sh:maxCount 1 ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
     ] ;
     sh:targetClass premis:File ;
      .
@@ -1759,10 +1764,10 @@ ha:ObjectIntellectualEntityShape a sh:NodeShape ;
     ], [
         a sh:PropertyShape ;
         sh:class ha:MediaFragment ;
-        sh:description "A representation which incorporates a file fragment."@en, "Une représentation qui inclut une partie d'un fichier."@fr, "Een representatie dat een bestandsfragment bevat."@nl ;
-        sh:message "ha:hasFragmentRepresentation must point to a media fragment."@en ;
-        sh:name "has fragment"@en, "a fragment"@fr, "heeft fragment"@nl ;
-        sh:path ha:hasFragmentRepresentation ;
+        sh:description "Relates an intellectual entity to a media fragment that represents some or all of its content."@en, "Relie une entité intellectuelle à un fragment de média qui représente tout ou partie de son contenu."@fr, "Verbindt een intellectuele entiteit met een mediafragment dat haar inhoud geheel of gedeeltelijk representeert."@nl ;
+        sh:message "Each ha:isRepresentedByMediaFragment value must be a ha:MediaFragment."@en ;
+        sh:name "is represented by media fragment"@en, "est représenté par un fragment de média"@fr, "wordt gerepresenteerd door mediafragment"@nl ;
+        sh:path ha:isRepresentedByMediaFragment ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -2381,9 +2386,9 @@ ha:QuantitativeValueShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:datatype xsd:float ;
+        sh:datatype xsd:decimal ;
         sh:maxCount 1 ;
-        sh:message "ha:hasMeasurementValue may have one xsd:float value."@en ;
+        sh:message "ha:hasMeasurementValue may have one xsd:decimal value."@en ;
         sh:name "value"@en, "valeur"@fr, "waarde"@nl ;
         sh:nodeKind sh:Literal ;
         sh:path ha:hasMeasurementValue ;
