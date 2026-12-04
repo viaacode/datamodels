@@ -8,3 +8,4 @@ TextField
 ThesaurusField
 EDTFField
 BooleanField
+PositionField
