@@ -1,14 +1,20 @@
 RecordType,SuggestedRecordType,RecordTypeMappingNotes
-2DArtwork,IntellectualEntity,M18: refine to IntellectualEntity.Recording or IntellectualEntity.WrittenWork only when supported by the content; otherwise retain IntellectualEntity. Retain material-artwork and two-dimensional-artwork classifications; model the physical embodiment separately.
-3DArtwork,IntellectualEntity,M18: refine to IntellectualEntity.Recording or IntellectualEntity.WrittenWork only when supported by the content; otherwise retain IntellectualEntity. Retain material-artwork and three-dimensional-artwork classifications; model the physical embodiment separately.
-Audio,IntellectualEntity.Recording,M03/M18: retain audio classification.
-Carrier,CarrierRepresentation,"R01/M18: suggested implementation mapping, conditional on the record describing a carrier representation. Specialize by evidenced medium as FilmCarrierRepresentation, AudiovisualAndPhotoCarrierRepresentation or WrittenWorkCarrierRepresentation; otherwise retain CarrierRepresentation. Reel counts/flags require FilmCarrierRepresentation; audio track counts also allow AudiovisualAndPhotoCarrierRepresentation. Keep nested PhysicalCarrierField resources as separate PhysicalCarrier resources."
-DVD,IntellectualEntity.Recording,M18: retain dvd-content classification; use the existing DVD medium concept on the separate physical carrier.
-DVDChapter,IntellectualEntity.Recording,"M18: retain dvd-chapter classification, chapter number and structural link to the parent recording."
-DigitalReproduction,DigitalRepresentation,"R01/M16: suggested implementation mapping, conditional on the record describing a digital representation rather than a file or intellectual content; migration.md has no explicit class crosswalk for this implementation name. Keep linked File resources distinct."
-File,File,R01/M04: retain File when the record describes a file; keep media fragments and digital representations distinct.
-Film,IntellectualEntity.Recording,M03/M18: retain film-content classification; model the film carrier representation separately.
-Image,IntellectualEntity.Recording | IntellectualEntity.WrittenWork | IntellectualEntity,"M03/M18: alternatives selected by evidence: IntellectualEntity.Recording for captured images, IntellectualEntity.WrittenWork for qualifying publications, otherwise IntellectualEntity; retain still-image classification."
-NewspaperIssue,IntellectualEntity.WrittenWork,"M03/M18: retain newspaper-issue classification; Collection.Series.Newspaper describes the series, not the issue."
-NewspaperIssuePage,IntellectualEntity.WrittenWork,"M03/M18: retain newspaper-issue-page classification, page number and structural link to the parent issue."
-Video,IntellectualEntity.Recording,M03/M18: retain video classification.
+2DArtwork,IntellectualEntity,"- Gebruik IntellectualEntity.Recording of IntellectualEntity.WrittenWork alleen als de inhoud dit onderbouwt; behoud anders IntellectualEntity.
+- Behoud material-artwork en two-dimensional-artwork als classificaties en modelleer de fysieke verschijningsvorm afzonderlijk."
+3DArtwork,IntellectualEntity,"- Gebruik IntellectualEntity.Recording of IntellectualEntity.WrittenWork alleen als de inhoud dit onderbouwt; behoud anders IntellectualEntity.
+- Behoud material-artwork en three-dimensional-artwork als classificaties en modelleer de fysieke verschijningsvorm afzonderlijk."
+Audio,IntellectualEntity.Recording,Behoud de classificatie audio op de opname.
+Carrier,CarrierRepresentation,"- Gebruik CarrierRepresentation alleen als het record een dragerrepresentatie beschrijft.
+- Kies op basis van het medium FilmCarrierRepresentation, AudiovisualAndPhotoCarrierRepresentation of WrittenWorkCarrierRepresentation; behoud anders CarrierRepresentation.
+- Plaats rollentellingen en ontbrekende-rollen-vlaggen op FilmCarrierRepresentation; audiotracktellingen mogen ook op AudiovisualAndPhotoCarrierRepresentation.
+- Houd geneste PhysicalCarrierField-resources als afzonderlijke PhysicalCarrier-resources."
+DVD,IntellectualEntity.Recording,Behoud dvd-content als classificatie. Gebruik het bestaande DVD-mediumconcept op de afzonderlijke fysieke drager.
+DVDChapter,IntellectualEntity.Recording,"Behoud dvd-chapter als classificatie, het hoofdstuknummer en de structurele relatie met de bovenliggende opname."
+DigitalReproduction,DigitalRepresentation,Gebruik DigitalRepresentation alleen als het record een digitale representatie beschrijft. Houd intellectuele inhoud en gekoppelde File-resources afzonderlijk.
+File,File,Behoud File als het record een bestand beschrijft. Houd mediafragmenten en digitale representaties afzonderlijk.
+Film,IntellectualEntity.Recording,Behoud film-content als classificatie en modelleer de filmdragerrepresentatie afzonderlijk.
+Image,IntellectualEntity.Recording | IntellectualEntity.WrittenWork | IntellectualEntity,"- Kies IntellectualEntity.Recording voor opgenomen beelden, IntellectualEntity.WrittenWork voor passende publicaties en anders IntellectualEntity.
+- Behoud still-image als classificatie."
+NewspaperIssue,IntellectualEntity.WrittenWork,"Behoud newspaper-issue als classificatie. Gebruik Collection.Series.Newspaper voor de krantenreeks, afzonderlijk van de aflevering."
+NewspaperIssuePage,IntellectualEntity.WrittenWork,"Behoud newspaper-issue-page als classificatie, het paginanummer en de structurele relatie met de bovenliggende aflevering."
+Video,IntellectualEntity.Recording,Behoud video als classificatie op de opname.
