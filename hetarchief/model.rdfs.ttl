@@ -2417,6 +2417,20 @@ ha:hasLocalIdentifier a rdf:Property, owl:ObjectProperty ;
     rdfs:subPropertyOf premis:identifier ;
      .
 
+ha:wasAssignedBy a rdf:Property, owl:ObjectProperty ;
+    rdfs:label "was assigned by"@en, "werd toegekend door"@nl, "a été attribué par"@fr ;
+    skos:definition "Identifies the agent that assigned the local identifier."@en, "Identificeert de agent die de lokale identificatie heeft toegekend."@nl, "Identifie l’agent qui a attribué l’identifiant local."@fr ;
+    rdfs:domain ha:LocalIdentifier ;
+    rdfs:range ha:Agent ;
+    rdfs:isDefinedBy ha: .
+
+ha:hasIdentifierStatus a rdf:Property, owl:DatatypeProperty ;
+    rdfs:label "has identifier status"@en, "heeft identificatiestatus"@nl, "a pour statut d’identifiant"@fr ;
+    skos:definition "Records whether the local identifier is active, temporarily unused (inactive), or should no longer be used (deprecated)."@en, "Geeft aan of de lokale identificatie actief is (active), tijdelijk niet wordt gebruikt (inactive), of niet meer mag worden gebruikt (deprecated)."@nl, "Indique si l’identifiant local est actif (active), temporairement inutilisé (inactive), ou ne doit plus être utilisé (deprecated)."@fr ;
+    rdfs:domain ha:LocalIdentifier ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy ha: .
+
 ha:hasPosition a rdf:Property ;
     rdfs:label "has position"@en, "heeft positie"@nl, "a pour position"@fr ;
     skos:definition "Records an item’s ordinal position within an ordered series or sequence."@en, "Legt de rangpositie van een item binnen een geordende reeks of volgorde vast."@nl, "Consigne la position ordinale d’un élément dans une série ou une séquence ordonnée."@fr ;

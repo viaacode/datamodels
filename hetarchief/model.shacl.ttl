@@ -1268,6 +1268,27 @@ ha:LocalIdentifierShape a sh:NodeShape ;
         sh:nodeKind sh:Literal ;
         sh:path rdf:value ;
         sh:severity sh:Violation ;
+    ], [
+        a sh:PropertyShape ;
+        sh:class ha:Agent ;
+        sh:description "Identifies the agent that assigned the local identifier."@en, "Identificeert de agent die de lokale identificatie heeft toegekend."@nl, "Identifie l’agent qui a attribué l’identifiant local."@fr ;
+        sh:maxCount 1 ;
+        sh:message "ha:wasAssignedBy may point to at most one ha:Agent resource."@en ;
+        sh:name "was assigned by"@en, "werd toegekend door"@nl, "a été attribué par"@fr ;
+        sh:nodeKind sh:BlankNodeOrIRI ;
+        sh:path ha:wasAssignedBy ;
+        sh:severity sh:Violation ;
+    ], [
+        a sh:PropertyShape ;
+        sh:datatype xsd:string ;
+        sh:description "The identifier's status: active, temporarily unused (inactive), or no longer to be used (deprecated)."@en, "De status van de identificatie: actief (active), tijdelijk niet gebruikt (inactive), of niet meer te gebruiken (deprecated)."@nl, "Le statut de l’identifiant : actif (active), temporairement inutilisé (inactive), ou à ne plus utiliser (deprecated)."@fr ;
+        sh:in ( "active" "inactive" "deprecated" ) ;
+        sh:maxCount 1 ;
+        sh:message "ha:hasIdentifierStatus must be at most one xsd:string value: active, inactive or deprecated."@en ;
+        sh:name "has identifier status"@en, "heeft identificatiestatus"@nl, "a pour statut d’identifiant"@fr ;
+        sh:nodeKind sh:Literal ;
+        sh:path ha:hasIdentifierStatus ;
+        sh:severity sh:Violation ;
     ] ;
     sh:targetClass ha:LocalIdentifier ;
      .
