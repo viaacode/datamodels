@@ -10,8 +10,8 @@ Carrier,CarrierRepresentation,"- Gebruik CarrierRepresentation alleen als het re
 - Houd geneste PhysicalCarrierField-resources als afzonderlijke PhysicalCarrier-resources."
 DVD,IntellectualEntity.Recording,Behoud dvd-content als classificatie. Gebruik het bestaande DVD-mediumconcept op de afzonderlijke fysieke drager.
 DVDChapter,IntellectualEntity.Recording,"Behoud dvd-chapter als classificatie, het hoofdstuknummer en de structurele relatie met de bovenliggende opname."
-DigitalReproduction,DigitalRepresentation,Gebruik DigitalRepresentation alleen als het record een digitale representatie beschrijft. Houd intellectuele inhoud en gekoppelde File-resources afzonderlijk.
-File,File,Behoud File als het record een bestand beschrijft. Houd mediafragmenten en digitale representaties afzonderlijk.
+DigitalReproduction,DigitalRepresentation,Gebruik DigitalRepresentation alleen als het record een digitale representatie beschrijft. Houd intellectuele inhoud en gekoppelde Media-records afzonderlijk.
+File,Media,Gebruik het gereserveerde recordtype Media als het record een bestand beschrijft en exporteer het als premis:File. Houd mediafragmenten en digitale representaties afzonderlijk.
 Film,IntellectualEntity.Recording,Behoud film-content als classificatie en modelleer de filmdragerrepresentatie afzonderlijk.
 Image,IntellectualEntity.Recording | IntellectualEntity.WrittenWork | IntellectualEntity,"- Kies IntellectualEntity.Recording voor opgenomen beelden, IntellectualEntity.WrittenWork voor passende publicaties en anders IntellectualEntity.
 - Behoud still-image als classificatie."
