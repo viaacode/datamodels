@@ -1,0 +1,14 @@
+RecordType,SuggestedRecordType,RecordTypeMappingNotes
+2DArtwork,IntellectualEntity,M18: refine to IntellectualEntity.Recording or IntellectualEntity.WrittenWork only when supported by the content; otherwise retain IntellectualEntity. Retain material-artwork and two-dimensional-artwork classifications; model the physical embodiment separately.
+3DArtwork,IntellectualEntity,M18: refine to IntellectualEntity.Recording or IntellectualEntity.WrittenWork only when supported by the content; otherwise retain IntellectualEntity. Retain material-artwork and three-dimensional-artwork classifications; model the physical embodiment separately.
+Audio,IntellectualEntity.Recording,M03/M18: retain audio classification.
+Carrier,CarrierRepresentation,"R01/M18: suggested implementation mapping, conditional on the record describing a carrier representation. Specialize by evidenced medium as FilmCarrierRepresentation, AudiovisualAndPhotoCarrierRepresentation or WrittenWorkCarrierRepresentation; otherwise retain CarrierRepresentation. Reel counts/flags require FilmCarrierRepresentation; audio track counts also allow AudiovisualAndPhotoCarrierRepresentation. Keep nested PhysicalCarrierField resources as separate PhysicalCarrier resources."
+DVD,IntellectualEntity.Recording,M18: retain dvd-content classification; use the existing DVD medium concept on the separate physical carrier.
+DVDChapter,IntellectualEntity.Recording,"M18: retain dvd-chapter classification, chapter number and structural link to the parent recording."
+DigitalReproduction,DigitalRepresentation,"R01/M16: suggested implementation mapping, conditional on the record describing a digital representation rather than a file or intellectual content; migration.md has no explicit class crosswalk for this implementation name. Keep linked File resources distinct."
+File,File,R01/M04: retain File when the record describes a file; keep media fragments and digital representations distinct.
+Film,IntellectualEntity.Recording,M03/M18: retain film-content classification; model the film carrier representation separately.
+Image,IntellectualEntity.Recording | IntellectualEntity.WrittenWork | IntellectualEntity,"M03/M18: alternatives selected by evidence: IntellectualEntity.Recording for captured images, IntellectualEntity.WrittenWork for qualifying publications, otherwise IntellectualEntity; retain still-image classification."
+NewspaperIssue,IntellectualEntity.WrittenWork,"M03/M18: retain newspaper-issue classification; Collection.Series.Newspaper describes the series, not the issue."
+NewspaperIssuePage,IntellectualEntity.WrittenWork,"M03/M18: retain newspaper-issue-page classification, page number and structural link to the parent issue."
+Video,IntellectualEntity.Recording,M03/M18: retain video classification.
