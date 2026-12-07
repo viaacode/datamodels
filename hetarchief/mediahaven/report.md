@@ -15,7 +15,7 @@ Gebruik deze briefing om de Mediahaven-configuratie te herzien en een RDF-export
 | --- | --- |
 | `RecordType` | Oorspronkelijke recordtypes waarop de velddefinitie is gebaseerd, met behoud van de oorspronkelijke rijgroepering. |
 | `SuggestedCustomFieldType` | Voorgestelde aanpassing van het veldtype. |
-| `SuggestedField` | Voorgestelde Mediahaven-veldnaam. Recordvelden hanteren `Dynamic.ha_` of een externe namespaceprefix. |
+| `SuggestedField` | Voorgestelde Mediahaven-veldnaam. Aangepaste recordvelden hanteren uitsluitend `Dynamic.ha_`, ook bij RDF-doelpredicaten in `premis:` of `odrl:`; `TargetTerm` bepaalt het RDF-predicaat. |
 | `SuggestedFieldType` | Voorgesteld veldtype. Definieer nieuwe typen vóór gebruik. Een leeg relationeel type vereist de native relatieconfiguratie. |
 | `SuggestedRecordType` | Voorgestelde implementatietypes; dit zijn geen RDF-klasse-IRI’s. In RecordTypes.csv scheidt een komma de unieke gesuggereerde types voor de brontypes in die rij. In RecordTypeMappings.csv scheidt een `\|` voorwaardelijke alternatieven voor één brontype. |
 | `TargetTerm` | Exact RDF-doelpredicaat, of `rdf:langString` voor taalsleutels. Een lege cel geeft geen rechtstreeks ondersteunde mapping aan. |
@@ -128,7 +128,7 @@ Exporteer het gekozen gesuggereerde recordtype met de volgende RDF-typering:
 
 ### R04 — Exporteer dragerinstellingen op het juiste RDF-type
 
-Exporteer `CarrierRepresentation` en de gekozen subtypen als dragerrepresentaties volgens R01. Exporteer ieder PhysicalCarrierField onder `Dynamic.premis_storedAt` als een afzonderlijke fysieke drager, met een `premis:storedAt`-relatie van de dragerrepresentatie naar die drager. Het gedeelde veldtype laat verschillende fysieke RDF-typen toe; controleer de eigenschappen per resource.
+Exporteer `CarrierRepresentation` en de gekozen subtypen als dragerrepresentaties volgens R01. Exporteer ieder PhysicalCarrierField onder `Dynamic.ha_storedAt` als een afzonderlijke fysieke drager, met een `premis:storedAt`-relatie van de dragerrepresentatie naar die drager. Het gedeelde veldtype laat verschillende fysieke RDF-typen toe; controleer de eigenschappen per resource.
 
 | Gesuggereerd veld | RDF-uitvoer |
 | --- | --- |
@@ -194,7 +194,7 @@ Voor `Dynamic.ha_hasSpatial` met type `ComplexListField<PositionField>`:
 
 ### R09 — Exporteer rechtenstatussen, verklaringen en licenties
 
-- Exporteer `Dynamic.premis_rightsStatus` via `premis:rightsStatus` naar een afzonderlijke recordspecifieke RightsStatementField-resource, getypeerd als `premis:RightsStatus`. Exporteer `RightsStatementField.basis` via `premis:basis` naar de geselecteerde verklaring uit onderstaande tabel.
+- Exporteer `Dynamic.ha_rightsStatus` via `premis:rightsStatus` naar een afzonderlijke recordspecifieke RightsStatementField-resource, getypeerd als `premis:RightsStatus`. Exporteer `RightsStatementField.basis` via `premis:basis` naar de geselecteerde verklaring uit onderstaande tabel.
 - Gebruik de bestaande concepten en SKOS-gegevens uit [rights-statement.skos.ttl](../terms/rights-statement.skos.ttl), met expliciete `ha:RightsStatement`-typering.
 
 | Code in `RightsStatementField.basis` | Concept-IRI |
@@ -218,7 +218,7 @@ Voor `Dynamic.ha_hasSpatial` met type `ComplexListField<PositionField>`:
 
 ### R10 — Exporteer beleid, toestemmingen en verboden
 
-- Exporteer `Dynamic.odrl_hasPolicy` op `DigitalRepresentation` via `odrl:hasPolicy` naar de PolicyField-resource, getypeerd als `odrl:Policy`. Behoud of maak een stabiele beleids-IRI en neem beleidsdoelen, acties en volledige voorwaarden over: linkeroperand, operator en rechteroperand.
+- Exporteer `Dynamic.ha_hasPolicy` op `DigitalRepresentation` via `odrl:hasPolicy` naar de PolicyField-resource, getypeerd als `odrl:Policy`. Behoud of maak een stabiele beleids-IRI en neem beleidsdoelen, acties en volledige voorwaarden over: linkeroperand, operator en rechteroperand.
 - Exporteer iedere code in `PolicyField.permission` als `odrl:permission` naar de bestaande IRI onder `https://data.hetarchief.be/id/permission/`. Gebruik de volledige mapping van de 14 codes en laad de bijbehorende acties en voorwaarden uit het [toestemmingsvocabularium](../terms/permission.skos.ttl).
 - Exporteer `PolicyField.prohibition` via `odrl:prohibition` naar de afzonderlijke ProhibitionField-resource, getypeerd als `odrl:Prohibition`, met stabiele identiteit, actie, voorwaarden en motivatie. Leid verboden acties of doelgroepen niet af uit alleen een motivatie.
 - Exporteer de zeven codes in `ProhibitionField.isMotivatedBy` via `ha:isMotivatedBy` naar bestaande `ha:Motivation`-IRI’s onder `https://data.hetarchief.be/id/motivation/`, volgens onderstaande tabel. Behoud de codes in de herkomstgegevens.
