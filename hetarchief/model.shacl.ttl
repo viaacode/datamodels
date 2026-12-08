@@ -1,6 +1,7 @@
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX edtf: <http://id.loc.gov/datatypes/edtf/>
 PREFIX ha: <https://data.hetarchief.be/ns/>
+PREFIX iiif: <http://iiif.io/api/presentation/3#>
 PREFIX objectType: <https://data.hetarchief.be/id/object-type/>
 PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
 PREFIX premis: <http://www.loc.gov/premis/rdf/v3/>
@@ -1538,15 +1539,6 @@ ha:ObjectDigitalRepresentationShape a sh:NodeShape ;
     ], [
         a sh:PropertyShape ;
         sh:class premis:IntellectualEntity ;
-        sh:description "The intellectual entity of which this digital representation is the IIIF access copy."@en, "L'entité intellectuelle dont cette représentation digital est l'accès IIIF."@fr, "De intellectuele entiteit waarvan deze digitale representatie de IIIF toegangskopie is."@nl ;
-        sh:maxCount 1 ;
-        sh:message "ha:isIIIFRepresentationOf may point to one premis:IntellectualEntity."@en ;
-        sh:name "is IIIF representation of"@en, "est une représentation IIIF de"@fr, "is IIIF-representatie van"@nl ;
-        sh:path ha:isIIIFRepresentationOf ;
-        sh:severity sh:Violation ;
-    ], [
-        a sh:PropertyShape ;
-        sh:class premis:IntellectualEntity ;
         sh:description "The intellectual entity of which this representation is the archive master."@en, "L'entité intellectuelle dont cette représentation est le maître des archives."@fr, "De intellectuele entiteit waarvan deze representatie de archiefmaster is."@nl ;
         sh:maxCount 1 ;
         sh:message "ha:isMasterRepresentationOf may point to one premis:IntellectualEntity."@en ;
@@ -1756,6 +1748,30 @@ ha:ObjectFileShape a sh:NodeShape ;
     sh:targetClass premis:File ;
      .
 
+ha:IIIFManifestShape a sh:NodeShape ;
+    rdfs:label "IIIF manifest shape"@en ;
+    sh:property [
+        a sh:PropertyShape ;
+        sh:class premis:IntellectualEntity ;
+        sh:description "The intellectual entity represented by this IIIF manifest."@en, "L’entité intellectuelle représentée par ce manifeste IIIF."@fr, "De intellectuele entiteit die door dit IIIF-manifest wordt gerepresenteerd."@nl ;
+        sh:maxCount 1 ;
+        sh:message "ha:isIIIFManifestOf may point to one premis:IntellectualEntity."@en ;
+        sh:name "is IIIF manifest of"@en, "est un manifeste IIIF de"@fr, "is IIIF-manifest van"@nl ;
+        sh:path ha:isIIIFManifestOf ;
+        sh:severity sh:Violation ;
+    ], [
+        a sh:PropertyShape ;
+        sh:class premis:File ;
+        sh:description "A source file from which this IIIF manifest was derived."@en, "Un fichier source dont ce manifeste IIIF est dérivé."@fr, "Een bronbestand waarvan dit IIIF-manifest is afgeleid."@nl ;
+        sh:minCount 1 ;
+        sh:message "ha:hasDerivationSource must link to at least one premis:File."@en ;
+        sh:name "has derivation source"@en, "a pour source de dérivation"@fr, "heeft afleidingsbron"@nl ;
+        sh:path ha:hasDerivationSource ;
+        sh:severity sh:Violation ;
+    ] ;
+    sh:targetClass iiif:Manifest ;
+     .
+
 ha:ObjectIntellectualEntityShape a sh:NodeShape ;
     rdfs:label "object intellectual entity shape"@en ;
     sh:property [
@@ -1826,11 +1842,11 @@ ha:ObjectIntellectualEntityShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:class ha:DigitalRepresentation ;
-        sh:description "The access or browse copy of the intellectual entity available via IIIF Image API."@en, "L'accès ou la copie de l'entité intellectuelle d'accès qui est disponible via IIIF Image API."@fr, "De toegangs- of inkijkkopie van de intellectuele entiteit die beschikbaar is via de IIIF Image API."@nl ;
-        sh:message "ha:hasIIIFRepresentation must point to a ha:DigitalRepresentation."@en ;
-        sh:name "has IIIF representation"@en, "a pour représentation IIIF"@fr, "heeft IIIF-representatie"@nl ;
-        sh:path ha:hasIIIFRepresentation ;
+        sh:class iiif:Manifest ;
+        sh:description "The IIIF manifest that represents the intellectual entity."@en, "Le manifeste IIIF qui représente l’entité intellectuelle."@fr, "Het IIIF-manifest dat de intellectuele entiteit representeert."@nl ;
+        sh:message "ha:isRepresentedByIIIFManifest must point to an iiif:Manifest."@en ;
+        sh:name "is represented by IIIF manifest"@en, "est représenté par un manifeste IIIF"@fr, "wordt gerepresenteerd door IIIF-manifest"@nl ;
+        sh:path ha:isRepresentedByIIIFManifest ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
@@ -1868,9 +1884,9 @@ ha:ObjectIntellectualEntityShape a sh:NodeShape ;
         sh:severity sh:Violation ;
     ], [
         a sh:PropertyShape ;
-        sh:or ( [ sh:class premis:Representation ] [ sh:class ha:MediaFragment ] ) ;
+        sh:or ( [ sh:class premis:Representation ] [ sh:class ha:MediaFragment ] [ sh:class iiif:Manifest ] ) ;
         sh:description "A representation of the intellectual entity."@en, "Une représentation de l'entité intellectuelle."@fr, "Een representatie van de intellectuele entiteit."@nl ;
-        sh:message "ha:isRepresentedBy must point to a representation or media fragment."@en ;
+        sh:message "ha:isRepresentedBy must point to a representation, media fragment or IIIF manifest."@en ;
         sh:minCount 0 ;
         sh:name "is Represented By"@en, "est représenté par"@fr, "wordt gerepresenteerd door"@nl ;
         sh:path ha:isRepresentedBy ;

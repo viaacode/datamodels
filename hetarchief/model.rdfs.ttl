@@ -5,6 +5,7 @@ PREFIX ebucore: <http://www.ebu.ch/metadata/ontologies/ebucore/ebucore#>
 PREFIX ebucoreplus: <http://www.ebu.ch/metadata/ontologies/ebucoreplus#>
 PREFIX edtf: <http://id.loc.gov/datatypes/edtf/>
 PREFIX ha: <https://data.hetarchief.be/ns/>
+PREFIX iiif: <http://iiif.io/api/presentation/3#>
 PREFIX ma: <http://www.w3.org/ns/ma-ont#>
 PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
 PREFIX org: <http://www.w3.org/ns/org#>
@@ -1887,15 +1888,14 @@ ha:hasHigherPriorityThan a rdf:Property ;
     owl:inverseOf ha:hasLowerPriorityThan ;
      .
 
-# ! Do we want to keep this or do we simplify it by e.g., linking to the manifest root? 
-ha:hasIIIFRepresentation a rdf:Property ; # ! change to ha:hasIIIFRepresentation?
+ha:isRepresentedByIIIFManifest a rdf:Property ;
     rdfs:domain premis:IntellectualEntity ;
-    rdfs:range ha:DigitalRepresentation ;
-    rdfs:label "has IIIF representation"@en, "heeft IIIF-representatie"@nl, "a pour représentation IIIF"@fr ;
-    skos:definition "Relates an intellectual entity to a digital representation made available through the International Image Interoperability Framework (IIIF)."@en, "Verbindt een intellectuele entiteit met een digitale representatie die via het International Image Interoperability Framework (IIIF) beschikbaar is."@nl, "Relie une entité intellectuelle à une représentation numérique accessible au moyen de l’International Image Interoperability Framework (IIIF)."@fr ;
+    rdfs:range iiif:Manifest ;
+    rdfs:label "is represented by IIIF manifest"@en, "wordt gerepresenteerd door IIIF-manifest"@nl, "est représenté par un manifeste IIIF"@fr ;
+    skos:definition "Relates an intellectual entity to a IIIF manifest made available through the International Image Interoperability Framework (IIIF)."@en, "Verbindt een intellectuele entiteit met een IIIF-manifest die via het International Image Interoperability Framework (IIIF) beschikbaar is."@nl, "Relie une entité intellectuelle à un manifeste IIIF accessible au moyen de l’International Image Interoperability Framework (IIIF)."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:isRepresentedBy ;
-    owl:inverseOf ha:isIIIFRepresentationOf ;
+    owl:inverseOf ha:isIIIFManifestOf ;
      .
 
 # ! If we need a generic hasImage, resolve the semantics of hasTumbnailUrl, hasLogo, etc.
@@ -2064,14 +2064,14 @@ ha:isHeldBy a rdf:Property, owl:ObjectProperty ;
     rdfs:subPropertyOf rdf:value ;
      .
 
-ha:isIIIFRepresentationOf a rdf:Property ;
-    rdfs:domain ha:DigitalRepresentation ;
+ha:isIIIFManifestOf a rdf:Property ;
+    rdfs:domain iiif:Manifest ;
     rdfs:range premis:IntellectualEntity ;
-    rdfs:label "is IIIF representation of"@en, "is IIIF-representatie van"@nl, "est une représentation IIIF de"@fr ;
-    skos:definition "Relates a digital representation made available through IIIF to the intellectual entity it represents."@en, "Verbindt een digitale representatie die via IIIF beschikbaar is met de intellectuele entiteit die ze representeert."@nl, "Relie une représentation numérique accessible au moyen d’IIIF à l’entité intellectuelle qu’elle représente."@fr ;
+    rdfs:label "is IIIF manifest of"@en, "is IIIF-manifest van"@nl, "est un manifeste IIIF de"@fr ;
+    skos:definition "Relates an IIIF manifest to the intellectual entity it represents."@en, "Verbindt een IIIF-manifest met de intellectuele entiteit die het representeert."@nl, "Relie un manifeste IIIF à l’entité intellectuelle qu’il représente."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subPropertyOf ha:represents ;
-    owl:inverseOf ha:hasIIIFRepresentation ;
+    owl:inverseOf ha:isRepresentedByIIIFManifest ;
      .
 
 ha:isMasterRepresentationOf a rdf:Property ;
@@ -2472,7 +2472,7 @@ ha:isRepresentedBy a rdf:Property, owl:ObjectProperty ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/relationshipSubType/isr> ;
     rdfs:subPropertyOf premis:relationship ;
     rdfs:domain premis:IntellectualEntity ;
-    rdfs:range _:representationOrFragment ;
+    rdfs:range [owl:unionOf ( premis:Representation ha:MediaFragment iiif:Manifest )] ;
     owl:equivalentProperty <http://id.loc.gov/vocabulary/preservation/relationshipSubType/isr> ;
     owl:inverseOf ha:represents .
 
@@ -2482,13 +2482,11 @@ ha:represents a rdf:Property, owl:ObjectProperty ;
     rdfs:isDefinedBy ha: ;
     rdfs:seeAlso <http://id.loc.gov/vocabulary/preservation/relationshipSubType/rep> ;
     rdfs:subPropertyOf premis:relationship ;
-    rdfs:domain _:representationOrFragment ;
+    rdfs:domain [owl:unionOf ( premis:Representation ha:MediaFragment iiif:Manifest )] ;
     rdfs:range premis:IntellectualEntity ;
     owl:equivalentProperty <http://id.loc.gov/vocabulary/preservation/relationshipSubType/rep> ;
     owl:inverseOf ha:isRepresentedBy .
 
-_:representationOrFragment a owl:Class ;
-    owl:unionOf ( premis:Representation ha:MediaFragment ) .
 
 <https://data.hetarchief.be/id/constraint-operand> a skos:ConceptScheme ;
     skos:hasTopConcept ha:available-for-consultation, ha:between-partners, ha:downloadable, ha:educational-public, ha:extended, ha:full, ha:intra-muros, ha:limited, ha:partial, ha:public, ha:research-public ;
