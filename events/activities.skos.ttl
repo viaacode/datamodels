@@ -1,0 +1,19 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<https://data.hetarchief.be/id/activity-type/update> a skos:Concept ;
+    rdfs:subClassOf prov:Activity ;
+    skos:altLabel "bijwerking"@nl ;
+    skos:definition "Changing an existing resource or its metadata."@en,
+        "La modification d'une ressource existante ou de ses métadonnées."@fr,
+        "Het wijzigen van een bestaande resource of de metadata ervan."@nl ;
+    skos:inScheme <https://data.hetarchief.be/id/activity-type> ;
+    skos:prefLabel "update"@en,
+        "mise à jour"@fr,
+        "bijwerken"@nl ;
+    skos:topConceptOf <https://data.hetarchief.be/id/activity-type> .
+
+<https://data.hetarchief.be/id/activity-type> a skos:ConceptScheme ;
+    skos:hasTopConcept <https://data.hetarchief.be/id/activity-type/update> ;
+    skos:prefLabel "Thesaurus activity-types"@nl .
