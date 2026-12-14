@@ -104,6 +104,19 @@
         "bewerken"@nl ;
     skos:topConceptOf <https://data.hetarchief.be/id/event-type> .
 
+<https://data.hetarchief.be/id/event-type/extraction> a skos:Concept ;
+    rdfs:subClassOf premis:Event ;
+    skos:altLabel "extractie"@nl ;
+    skos:definition "Extracting information, such as metadata, text or features, from a digital resource."@en,
+        "L'extraction d'informations, telles que des métadonnées, du texte ou des caractéristiques, d'une ressource numérique."@fr,
+        "Het onttrekken van informatie, zoals metadata, tekst of kenmerken, aan een digitale resource."@nl ;
+    skos:example "het automatisch genereren van ondertitels of trefwoorden uit een videobestand"@nl ;
+    skos:inScheme <https://data.hetarchief.be/id/event-type> ;
+    skos:prefLabel "extraction"@en,
+        "extraction"@fr,
+        "extraheren"@nl ;
+    skos:topConceptOf <https://data.hetarchief.be/id/event-type> .
+
 <https://data.hetarchief.be/id/event-type/format-identification> a skos:Concept ;
     rdfs:subClassOf premis:Event ;
     skos:altLabel "format identification"@en,
@@ -329,6 +342,7 @@
         <https://data.hetarchief.be/id/event-type/creation>,
         <https://data.hetarchief.be/id/event-type/decompression>,
         <https://data.hetarchief.be/id/event-type/editing>,
+        <https://data.hetarchief.be/id/event-type/extraction>,
         <https://data.hetarchief.be/id/event-type/format-identification>,
         <https://data.hetarchief.be/id/event-type/ingest>,
         <https://data.hetarchief.be/id/event-type/inspection>,
