@@ -511,6 +511,13 @@ ha:ServiceProvider a rdfs:Class ;
     rdfs:subClassOf ha:Organization ;
      .
 
+ha:ServiceStatus a rdfs:Class ;
+    rdfs:label "service status"@en, "dienststatus"@nl, "statut de service"@fr ;
+    skos:definition "A controlled concept stating whether an organization can use, has requested or uses a service."@en, "Een gecontroleerd begrip dat aangeeft of een organisatie een dienst kan gebruiken, heeft aangevraagd of gebruikt."@nl, "Un concept contrôlé indiquant si une organisation peut utiliser un service, l’a demandé ou l’utilise."@fr ;
+    rdfs:isDefinedBy ha: ;
+    rdfs:subClassOf skos:Concept ;
+     .
+
 ha:ServiceUsage a rdfs:Class ;
     rdfs:label "service usage"@en, "dienstafname"@nl, "utilisation de service"@fr ;
     skos:definition "The use of a service by an organization during a period of time, such as digital storage taken under an agreement with meemoo."@en, "Het gebruik van een dienst door een organisatie gedurende een periode, zoals digitale opslag die binnen een overeenkomst met meemoo wordt afgenomen."@nl, "L’utilisation d’un service par une organisation pendant une période donnée, telle que le stockage numérique utilisé dans le cadre d’un accord avec meemoo."@fr ;
@@ -842,6 +849,14 @@ ha:hasService a rdf:Property ;
     rdfs:range ha:Service ;
     rdfs:label "has service"@en, "heeft dienst"@nl, "a pour service"@fr ;
     skos:definition "Identifies the service that is used in a service usage."@en, "Identificeert de dienst die bij een dienstafname wordt gebruikt."@nl, "Identifie le service utilisé dans une utilisation de service."@fr ;
+     .
+
+ha:hasServiceStatus a rdf:Property ;
+    rdfs:domain ha:ServiceUsage ;
+    rdfs:isDefinedBy ha: ;
+    rdfs:range ha:ServiceStatus ;
+    rdfs:label "has service status"@en, "heeft dienststatus"@nl, "a pour statut de service"@fr ;
+    skos:definition "Identifies the status of a service usage, such as available, pending or active."@en, "Identificeert de status van een dienstafname, zoals beschikbaar, in aanvraag of in gebruik."@nl, "Identifie le statut d’une utilisation de service, tel que disponible, en cours de demande ou en cours d’utilisation."@fr ;
      .
 
 ha:hasServiceUsage a rdf:Property ;

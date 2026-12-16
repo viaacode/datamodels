@@ -1,0 +1,42 @@
+@prefix ha: <https://data.hetarchief.be/ns/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<https://data.hetarchief.be/id/service-status> a skos:ConceptScheme ;
+    skos:prefLabel "Service statuses"@en, "Dienststatussen"@nl, "Statuts de service"@fr ;
+    skos:definition "Controlled list of statuses that indicate whether a content partner can use, has requested or uses a service."@en, "Gecontroleerde lijst met statussen die aangeven of een contentpartner een dienst kan gebruiken, heeft aangevraagd of gebruikt."@nl, "Liste contrôlée des statuts indiquant si un partenaire de contenu peut utiliser un service, l’a demandé ou l’utilise."@fr ;
+    skos:hasTopConcept <https://data.hetarchief.be/id/service-status/available>, <https://data.hetarchief.be/id/service-status/not-available>, <https://data.hetarchief.be/id/service-status/pending>, <https://data.hetarchief.be/id/service-status/active>, <https://data.hetarchief.be/id/service-status/cancelled> .
+
+<https://data.hetarchief.be/id/service-status/available> a ha:ServiceStatus, skos:Concept ;
+    skos:definition "The service is available to the content partner. The content partner can use this service, but the service has not yet been activated for the content partner."@en, "De dienst is beschikbaar voor de contentpartner. De contentpartner kan gebruikmaken van deze dienst, maar de dienst is voor de contentpartner nog niet geactiveerd."@nl, "Le service est disponible pour le partenaire de contenu. Le partenaire de contenu peut utiliser ce service, mais le service n’a pas encore été activé pour lui."@fr ;
+    skos:inScheme <https://data.hetarchief.be/id/service-status> ;
+    skos:prefLabel "available"@en, "beschikbaar"@nl, "disponible"@fr ;
+    skos:topConceptOf <https://data.hetarchief.be/id/service-status> ;
+    .
+
+<https://data.hetarchief.be/id/service-status/not-available> a ha:ServiceStatus, skos:Concept ;
+    skos:definition "The content partner cannot make use of this service and therefore cannot request it."@en, "De contentpartner kan geen beroep doen op deze dienstverlening, en kan de dienst dus ook niet aanvragen."@nl, "Le partenaire de contenu ne peut pas recourir à ce service et ne peut donc pas non plus le demander."@fr ;
+    skos:inScheme <https://data.hetarchief.be/id/service-status> ;
+    skos:prefLabel "not available"@en, "niet beschikbaar"@nl, "non disponible"@fr ;
+    skos:topConceptOf <https://data.hetarchief.be/id/service-status> ;
+    .
+
+<https://data.hetarchief.be/id/service-status/pending> a ha:ServiceStatus, skos:Concept ;
+    skos:definition "The content partner has requested this service through the form."@en, "De contentpartner heeft deze dienst aangevraagd via het invulformulier."@nl, "Le partenaire de contenu a demandé ce service via le formulaire."@fr ;
+    skos:inScheme <https://data.hetarchief.be/id/service-status> ;
+    skos:prefLabel "pending"@en, "in aanvraag"@nl, "en cours de demande"@fr ;
+    skos:topConceptOf <https://data.hetarchief.be/id/service-status> ;
+    .
+
+<https://data.hetarchief.be/id/service-status/active> a ha:ServiceStatus, skos:Concept ;
+    skos:definition "The content partner uses this service."@en, "De contentpartner maakt gebruik van deze dienst."@nl, "Le partenaire de contenu utilise ce service."@fr ;
+    skos:inScheme <https://data.hetarchief.be/id/service-status> ;
+    skos:prefLabel "active"@en, "in gebruik"@nl, "en cours d’utilisation"@fr ;
+    skos:topConceptOf <https://data.hetarchief.be/id/service-status> ;
+    .
+
+<https://data.hetarchief.be/id/service-status/cancelled> a ha:ServiceStatus, skos:Concept ;
+    skos:definition "The content partner no longer uses this service."@en, "De contentpartner maakt geen gebruik meer van deze dienst."@nl, "Le partenaire de contenu n’utilise plus ce service."@fr ;
+    skos:inScheme <https://data.hetarchief.be/id/service-status> ;
+    skos:prefLabel "cancelled"@en, "stopgezet"@nl, "arrêté"@fr ;
+    skos:topConceptOf <https://data.hetarchief.be/id/service-status> ;
+    .
