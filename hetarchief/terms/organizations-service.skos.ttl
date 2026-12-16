@@ -1,0 +1,64 @@
+@prefix ha: <https://data.hetarchief.be/ns/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<https://data.hetarchief.be/id/service> a skos:ConceptScheme ;
+    skos:prefLabel "Services"@en, "Diensten"@nl, "Services"@fr ;
+    skos:definition "Controlled list of services provided by organizations, such as digitization, digital storage or access to archival content."@en, "Gecontroleerde lijst met diensten die organisaties aanbieden, zoals digitalisering, digitale opslag of toegang tot archiefinhoud."@nl, "Liste contrôlée des services fournis par des organisations, tels que la numérisation, le stockage numérique ou l’accès à des contenus archivistiques."@fr ;
+    skos:hasTopConcept <https://data.hetarchief.be/id/service/recording-digitization>, <https://data.hetarchief.be/id/service/heritage-object-digitization>, <https://data.hetarchief.be/id/service/digital-intake>, <https://data.hetarchief.be/id/service/visitor-space-publication>, <https://data.hetarchief.be/id/service/iiif-publication>, <https://data.hetarchief.be/id/service/heritage-database> .
+
+<https://data.hetarchief.be/id/collection/meemoo-services> a skos:Collection ;
+    skos:prefLabel "meemoo services"@en, "meemoo diensten"@nl, "Services de meemoo"@fr ;
+    skos:definition "The services from the services thesaurus that meemoo provides."@en, "De diensten uit de dienstenthesaurus die meemoo aanbiedt."@nl, "Les services du thésaurus des services que meemoo fournit."@fr ;
+    skos:member <https://data.hetarchief.be/id/service/recording-digitization>, <https://data.hetarchief.be/id/service/heritage-object-digitization>, <https://data.hetarchief.be/id/service/flemish-masterpieces-digitization>, <https://data.hetarchief.be/id/service/digital-intake>, <https://data.hetarchief.be/id/service/visitor-space-publication>, <https://data.hetarchief.be/id/service/iiif-publication>, <https://data.hetarchief.be/id/service/heritage-database> ;
+    .
+
+<https://data.hetarchief.be/id/service/recording-digitization> a ha:Service, skos:Concept ;
+    skos:definition "The conversion of recordings of sound, images or both on physical carriers into digital files."@en, "De omzetting van opnames van geluid, beelden of beide op fysieke dragers naar digitale bestanden."@nl, "La conversion d’enregistrements de sons, d’images ou des deux sur des supports physiques en fichiers numériques."@fr ;
+    skos:inScheme <https://data.hetarchief.be/id/service> ;
+    skos:prefLabel "Recording digitization"@en, "Digitalisering van opnames"@nl, "Numérisation d’enregistrements"@fr ;
+    skos:topConceptOf <https://data.hetarchief.be/id/service> ;
+    .
+
+<https://data.hetarchief.be/id/service/heritage-object-digitization> a ha:Service, skos:Concept ;
+    skos:definition "The capture of artworks and other heritage objects, such as paintings, sculptures or historical artefacts, as digital images or 3D models."@en, "Het vastleggen van kunstwerken en andere erfgoedobjecten, zoals schilderijen, beeldhouwwerken of historische voorwerpen, als digitale beelden of 3D-modellen."@nl, "La capture d’œuvres d’art et d’autres objets patrimoniaux, tels que des peintures, des sculptures ou des objets historiques, sous forme d’images numériques ou de modèles 3D."@fr ;
+    skos:inScheme <https://data.hetarchief.be/id/service> ;
+    skos:narrower <https://data.hetarchief.be/id/service/flemish-masterpieces-digitization> ;
+    skos:prefLabel "Heritage object digitization"@en, "Digitalisering van kunstwerken en erfgoedobjecten"@nl, "Numérisation d’œuvres d’art et d’objets patrimoniaux"@fr ;
+    skos:topConceptOf <https://data.hetarchief.be/id/service> ;
+    .
+
+<https://data.hetarchief.be/id/service/flemish-masterpieces-digitization> a ha:Service, skos:Concept ;
+    skos:broader <https://data.hetarchief.be/id/service/heritage-object-digitization> ;
+    skos:definition "The digitization of Flemish masterpieces: heritage objects of exceptional importance listed by the Flemish Community."@en, "De digitalisering van Vlaamse topstukken: erfgoedobjecten van uitzonderlijk belang die door de Vlaamse Gemeenschap zijn opgelijst."@nl, "La numérisation de chefs-d’œuvre flamands : des objets patrimoniaux d’importance exceptionnelle répertoriés par la Communauté flamande."@fr ;
+    skos:inScheme <https://data.hetarchief.be/id/service> ;
+    skos:prefLabel "Flemish masterpieces digitization"@en, "Digitalisering van Vlaamse topstukken"@nl, "Numérisation de chefs-d’œuvre flamands"@fr ;
+    .
+
+<https://data.hetarchief.be/id/service/digital-intake> a ha:Service, skos:Concept ;
+    skos:definition "The intake of digital files, such as born-digital content or files digitized elsewhere, into a digital archive."@en, "De opname van digitale bestanden, zoals digital born materiaal of elders gedigitaliseerde bestanden, in een digitaal archief."@nl, "L’intégration de fichiers numériques, tels que des contenus nativement numériques ou des fichiers numérisés ailleurs, dans une archive numérique."@fr ;
+    skos:inScheme <https://data.hetarchief.be/id/service> ;
+    skos:prefLabel "Digital intake"@en, "Digitale instroom"@nl, "Intégration numérique"@fr ;
+    skos:topConceptOf <https://data.hetarchief.be/id/service> ;
+    .
+
+<https://data.hetarchief.be/id/service/visitor-space-publication> a ha:Service, skos:Concept ;
+    skos:definition "The publication of digital objects in the visitor space of hetarchief.be, where visitors can consult archival content."@en, "De publicatie van digitale objecten in de bezoekersruimte van hetarchief.be, waar bezoekers archiefinhoud kunnen raadplegen."@nl, "La publication d’objets numériques dans l’espace visiteurs de hetarchief.be, où les visiteurs peuvent consulter des contenus archivistiques."@fr ;
+    skos:inScheme <https://data.hetarchief.be/id/service> ;
+    skos:prefLabel "Visitor space publication"@en, "Publicatie in de bezoekersruimte"@nl, "Publication dans l’espace visiteurs"@fr ;
+    skos:topConceptOf <https://data.hetarchief.be/id/service> ;
+    .
+
+<https://data.hetarchief.be/id/service/iiif-publication> a ha:Service, skos:Concept ;
+    skos:definition "The publication of digital objects through IIIF (International Image Interoperability Framework) APIs, so that other applications can display and reuse them."@en, "De publicatie van digitale objecten via IIIF-API's (International Image Interoperability Framework), zodat andere toepassingen ze kunnen tonen en hergebruiken."@nl, "La publication d’objets numériques via les API IIIF (International Image Interoperability Framework), afin que d’autres applications puissent les afficher et les réutiliser."@fr ;
+    skos:inScheme <https://data.hetarchief.be/id/service> ;
+    skos:prefLabel "IIIF publication"@en, "Publicatie via IIIF"@nl, "Publication via IIIF"@fr ;
+    skos:topConceptOf <https://data.hetarchief.be/id/service> ;
+    .
+
+<https://data.hetarchief.be/id/service/heritage-database> a ha:Service, skos:Concept ;
+    skos:definition "The provision of a database in which organizations register, describe and manage their heritage collections."@en, "Het aanbieden van een databank waarin organisaties hun erfgoedcollecties registreren, beschrijven en beheren."@nl, "La mise à disposition d’une base de données dans laquelle des organisations enregistrent, décrivent et gèrent leurs collections patrimoniales."@fr ;
+    skos:inScheme <https://data.hetarchief.be/id/service> ;
+    skos:prefLabel "Heritage database"@en, "Erfgoeddatabank"@nl, "Base de données patrimoniale"@fr ;
+    skos:topConceptOf <https://data.hetarchief.be/id/service> ;
+    .
+

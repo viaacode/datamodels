@@ -492,8 +492,10 @@ ha:RoleType a rdfs:Class ; # ! was ha:RoleName
 
 ha:Service a rdfs:Class ;
     rdfs:label "service"@en, "dienst"@nl, "service"@fr ;
-    skos:definition "An activity provided by an organization, such as digitization, digital storage or access to archival content."@en, "Een activiteit die een organisatie aanbiedt, zoals digitalisering, digitale opslag of toegang tot archiefinhoud."@nl, "Une activité fournie par une organisation, telle que la numérisation, le stockage numérique ou l’accès à des contenus archivistiques."@fr ;
+    skos:definition "A controlled concept naming a service provided by an organization, such as digitization, digital storage or access to archival content."@en, "Een gecontroleerd begrip dat een dienst benoemt die een organisatie aanbiedt, zoals digitalisering, digitale opslag of toegang tot archiefinhoud."@nl, "Un concept contrôlé nommant un service fourni par une organisation, tel que la numérisation, le stockage numérique ou l’accès à des contenus archivistiques."@fr ;
+    rdfs:isDefinedBy ha: ;
     rdfs:seeAlso schema:Service ;
+    rdfs:subClassOf skos:Concept ;
      .
 
 ha:ServiceConsumer a rdfs:Class ;
@@ -508,6 +510,20 @@ ha:ServiceProvider a rdfs:Class ;
     skos:definition "An organization supplying services or goods to meemoo, such as IT support or digitization."@en, "Een organisatie die diensten of goederen aan meemoo levert, zoals IT-ondersteuning of digitalisering."@nl, "Une organisation fournissant des services ou des biens à meemoo, tels que l’assistance informatique ou la numérisation."@fr ;
     rdfs:isDefinedBy ha: ;
     rdfs:subClassOf ha:Organization ;
+     .
+
+ha:ServiceStatus a rdfs:Class ;
+    rdfs:label "service status"@en, "dienststatus"@nl, "statut de service"@fr ;
+    skos:definition "A controlled concept stating whether an organization can use, has requested or uses a service."@en, "Een gecontroleerd begrip dat aangeeft of een organisatie een dienst kan gebruiken, heeft aangevraagd of gebruikt."@nl, "Un concept contrôlé indiquant si une organisation peut utiliser un service, l’a demandé ou l’utilise."@fr ;
+    rdfs:isDefinedBy ha: ;
+    rdfs:subClassOf skos:Concept ;
+     .
+
+ha:ServiceUsage a rdfs:Class ;
+    rdfs:label "service usage"@en, "dienstafname"@nl, "utilisation de service"@fr ;
+    skos:definition "The use of a service by an organization during a period of time, such as digital storage taken under an agreement with meemoo."@en, "Het gebruik van een dienst door een organisatie gedurende een periode, zoals digitale opslag die binnen een overeenkomst met meemoo wordt afgenomen."@nl, "L’utilisation d’un service par une organisation pendant une période donnée, telle que le stockage numérique utilisé dans le cadre d’un accord avec meemoo."@fr ;
+    rdfs:isDefinedBy ha: ;
+    rdfs:subClassOf ha:Thing ;
      .
 
 ha:Site a rdfs:Class, owl:Class ;
@@ -826,6 +842,30 @@ ha:hasFilmColorType a rdf:Property ;
     rdfs:label "has film colour type"@en, "heeft filmkleurtype"@nl, "a pour type de couleur du film"@fr ;
     skos:definition "Specifies the colour characteristics of a film image reel, such as colour, black and white or tinting."@en, "Geeft de kleurkenmerken van een filmdrager aan, zoals kleur, zwart-wit of tinting."@nl, "Indique les caractéristiques chromatiques d’un support film, telles que la couleur, le noir et blanc ou le teintage."@fr ;
     rdfs:seeAlso <http://dbpedia.org/ontology/filmColourType> ;
+     .
+
+ha:hasService a rdf:Property ;
+    rdfs:domain ha:ServiceUsage ;
+    rdfs:isDefinedBy ha: ;
+    rdfs:range ha:Service ;
+    rdfs:label "has service"@en, "heeft dienst"@nl, "a pour service"@fr ;
+    skos:definition "Identifies the service that is used in a service usage."@en, "Identificeert de dienst die bij een dienstafname wordt gebruikt."@nl, "Identifie le service utilisé dans une utilisation de service."@fr ;
+     .
+
+ha:hasServiceStatus a rdf:Property ;
+    rdfs:domain ha:ServiceUsage ;
+    rdfs:isDefinedBy ha: ;
+    rdfs:range ha:ServiceStatus ;
+    rdfs:label "has service status"@en, "heeft dienststatus"@nl, "a pour statut de service"@fr ;
+    skos:definition "Identifies the status of a service usage, such as available, pending or active."@en, "Identificeert de status van een dienstafname, zoals beschikbaar, in aanvraag of in gebruik."@nl, "Identifie le statut d’une utilisation de service, tel que disponible, en cours de demande ou en cours d’utilisation."@fr ;
+     .
+
+ha:hasServiceUsage a rdf:Property ;
+    rdfs:domain ha:Organization ;
+    rdfs:isDefinedBy ha: ;
+    rdfs:range ha:ServiceUsage ;
+    rdfs:label "has service usage"@en, "heeft dienstafname"@nl, "a pour utilisation de service"@fr ;
+    skos:definition "Relates an organization to its use of a service, such as digital storage."@en, "Verbindt een organisatie met haar gebruik van een dienst, zoals digitale opslag."@nl, "Relie une organisation à son utilisation d’un service, tel que le stockage numérique."@fr ;
      .
 
 ha:hasContactPoint a rdf:Property ;
